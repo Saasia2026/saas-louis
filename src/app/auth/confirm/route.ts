@@ -33,7 +33,12 @@ export async function GET(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.search = "";
   if (ok) {
-    url.pathname = next;
+    // `next` peut porter une requête et une ancre (l'offre cliquée avant de
+    // se connecter : /dashboard/credits?promo=…#packs).
+    const target = new URL(next, request.url);
+    url.pathname = target.pathname;
+    url.search = target.search;
+    url.hash = target.hash;
   } else {
     url.pathname = "/login";
     url.searchParams.set("error", "lien_invalide");

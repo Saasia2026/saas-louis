@@ -57,6 +57,8 @@ export function OfferPopup({
     if (!offers.length || read(CLOSED)) return;
     const turn = Number(read(TURN) ?? 0) || 0;
     const timer = window.setTimeout(() => {
+      // La fenêtre d'une offre est déjà ouverte sur la page des crédits.
+      if (new URLSearchParams(window.location.search).has("promo")) return;
       setOffer(offers[Math.min(turn, offers.length - 1)]);
       write(TURN, String(turn + 1));
     }, DELAY_MS);

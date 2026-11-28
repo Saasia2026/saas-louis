@@ -177,14 +177,16 @@ function Slider({
 
 // Achat : en un clic avec la carte enregistrée, sinon page de paiement Stripe.
 // `light` : sur la carte sombre de la grande recharge ; `inverted` : sur la
-// carte claire mise en avant.
-function BuyButton({
+// carte claire mise en avant ; `block` : pleine largeur, dans la fenêtre
+// d'offre (promo-dialog.tsx).
+export function BuyButton({
   pack,
   card,
   nonce,
   enabled,
   light = false,
   inverted = false,
+  block = false,
 }: {
   pack: CreditPack;
   card: Card;
@@ -192,15 +194,19 @@ function BuyButton({
   enabled: boolean;
   light?: boolean;
   inverted?: boolean;
+  block?: boolean;
 }) {
   const { t } = useI18n();
   const P = t.creditsPage;
   const brand = card ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : "";
-  const cls = light
-    ? c.buyLight
-    : inverted
-      ? "btn shrink-0 bg-bg px-6 py-3 text-base text-text hover:opacity-90"
-      : "btn btn-primary shrink-0 px-6 py-3 text-base";
+  const cls = block
+    ? `${c.subscribe} sheen`
+    : light
+      ? c.buyLight
+      : inverted
+        ? "btn shrink-0 bg-bg px-6 py-3 text-base text-text hover:opacity-90"
+        : "btn btn-primary shrink-0 px-6 py-3 text-base";
+  const other = block || light ? c.otherLight : "text-xs opacity-65 hover:opacity-100";
   if (!card) {
     return (
       <form action={buyCredits}>
@@ -212,7 +218,7 @@ function BuyButton({
     );
   }
   return (
-    <div className="flex shrink-0 flex-col items-end gap-1.5">
+    <div className={block ? "flex flex-col items-stretch gap-2 text-center" : "flex shrink-0 flex-col items-end gap-1.5"}>
       <form action={buyWithSavedCard}>
         <input type="hidden" name="pack" value={pack.id} />
         <input type="hidden" name="nonce" value={`${nonce}-${pack.id}`} />
@@ -222,7 +228,7 @@ function BuyButton({
       </form>
       <form action={buyCredits}>
         <input type="hidden" name="pack" value={pack.id} />
-        <button type="submit" disabled={!enabled} className={light ? c.otherLight : "text-xs opacity-65 hover:opacity-100"}>
+        <button type="submit" disabled={!enabled} className={other}>
           {P.otherCard}
         </button>
       </form>

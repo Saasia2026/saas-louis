@@ -9,6 +9,7 @@ import {
   formatPrice,
   subscriptionOff,
   subscriptionYearlySaving,
+  type BillingInterval,
 } from "@/lib/credit-packs";
 
 // Offres des pop-ups : uniquement de vraies offres, calculées depuis la grille
@@ -16,6 +17,12 @@ import {
 // forte : chaque page en montre une plus alléchante que la précédente, chacune
 // dans un format différent (petite carte, affiche, fenêtre au centre).
 export type OfferLook = "card" | "poster" | "spotlight";
+
+// Ce qu'une annonce vend : cliquée, elle ouvre la page des crédits avec une
+// fenêtre qui la reprend et propose cet achat précis (voir promoFor).
+export type OfferTarget =
+  | { kind: "plan"; planId: string; interval: BillingInterval }
+  | { kind: "pack"; packId: string };
 
 export type Offer = {
   id: string;
@@ -30,9 +37,26 @@ export type Offer = {
   href: string;
   // Photo de la carte (chemin complet).
   photo: string;
+  target?: OfferTarget;
 };
 
+// Annonce reprise sur la page des crédits, avec l'achat qu'elle propose.
+export type Promo = Pick<Offer, "id" | "title" | "text" | "figure" | "figureLabel" | "photo"> & {
+  kicker: string;
+  target: OfferTarget;
+};
+
+const PAGE = "/dashboard/credits";
+
+// Identifiant du bandeau du haut dans ?promo=.
+const BAR_ID = "yearly";
+
 const MAX_SUBSCRIPTION_OFF = Math.max(...SUBSCRIPTION_PLANS.map((plan) => subscriptionOff(plan, "year")));
+
+// Abonnement annuel à la plus forte remise : celui du bandeau et de la carte
+// « Moins cher, en abonnement ».
+const TOP_OFF_PLAN = SUBSCRIPTION_PLANS.find((plan) => subscriptionOff(plan, "year") === MAX_SUBSCRIPTION_OFF)!;
+const TOP_OFF_TARGET: OfferTarget = { kind: "plan", planId: TOP_OFF_PLAN.id, interval: "year" };
 
 // Recharge mise en avant : celle qui offre le plus de crédits en plus parmi
 // les tailles courantes (jusqu'à 5 000 crédits, comme sur la landing).
@@ -41,36 +65,48 @@ const BONUS_PACK = CREDIT_PACKS.filter((p) => p.credits <= 5000).sort((a, b) => 
 // Abonnement annuel qui fait économiser le plus sur un an.
 const BEST_PLAN = [...SUBSCRIPTION_PLANS].sort((a, b) => subscriptionYearlySaving(b, "year") - subscriptionYearlySaving(a, "year"))[0];
 
+// Lien d'une annonce : la page des crédits, avec ?promo= qui ouvre la fenêtre
+// de cette offre. Sans compte, on passe par la connexion, qui y ramène.
+function offerHref(id: string, target: OfferTarget, loggedIn: boolean) {
+  const path =
+    target.kind === "plan" ? `${PAGE}?billing=${target.interval}&promo=${id}` : `${PAGE}?promo=${id}#packs`;
+  return loggedIn ? path : `/login?next=${encodeURIComponent(path)}`;
+}
+
 // Bandeau du haut : la plus forte remise de l'abonnement annuel.
 export function offerBarFor(t: Dictionary, loggedIn: boolean) {
   const B = t.offerBar;
+  const off = fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF });
   return {
     chip: B.chip,
-    text: fmt(B.text, { off: fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF }) }),
-    short: fmt(B.short, { off: fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF }) }),
+    text: fmt(B.text, { off }),
+    short: fmt(B.short, { off }),
     cta: B.cta,
     close: B.close,
-    href: loggedIn ? "/dashboard/credits?billing=year" : "/login?next=/dashboard/credits",
+    href: offerHref(BAR_ID, TOP_OFF_TARGET, loggedIn),
   };
 }
 
 export function offersFor(t: Dictionary, locale: Locale, loggedIn: boolean): Offer[] {
   const intl = INTL_LOCALES[locale];
   const O = t.offers;
-  const credits = loggedIn ? "/dashboard/credits" : "/login?next=/dashboard/credits";
-  const yearly = loggedIn ? "/dashboard/credits?billing=year" : "/login?next=/dashboard/credits";
+  const off = fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF });
 
+  const subsTarget = TOP_OFF_TARGET;
   const first: Offer = loggedIn
     ? {
         id: "subs",
         look: "card",
         title: O.subsTitle,
-        text: fmt(t.landing.pricingSubs, { off: fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF }) }),
-        cta: t.landing.allPrices,
-        href: credits,
+        text: fmt(t.landing.pricingSubs, { off }),
+        figure: off,
+        cta: t.offerBar.cta,
+        href: offerHref("subs", subsTarget, loggedIn),
         photo: "/photos/blue-eye.jpg",
+        target: subsTarget,
       }
     : {
+        // L'offre, c'est le compte gratuit : elle mène à l'inscription.
         id: "signup",
         look: "card",
         title: O.signupTitle,
@@ -84,24 +120,29 @@ export function offersFor(t: Dictionary, locale: Locale, loggedIn: boolean): Off
 
   const bonus = bonusCredits(BONUS_PACK);
   if (bonus > 0) {
+    const target: OfferTarget = { kind: "pack", packId: BONUS_PACK.id };
+    const id = `pack-${BONUS_PACK.id}`;
     offers.push({
-      id: `pack-${BONUS_PACK.id}`,
+      id,
       look: "poster",
       title: fmt(O.packTitle, { credits: BONUS_PACK.credits.toLocaleString(intl), bonus: bonus.toLocaleString(intl) }),
       text: `${formatPrice(BONUS_PACK.amount, intl)} · ${fmt(t.landing.perEuro, { n: creditsPerEuro(BONUS_PACK) })}`,
       figure: `+${bonus.toLocaleString(intl)}`,
       figureLabel: O.packFigure,
-      cta: t.landing.allPrices,
-      href: credits,
+      cta: t.offerBar.cta,
+      href: offerHref(id, target, loggedIn),
       photo: "/photos/red-glass.jpg",
+      target,
     });
   }
 
   const saving = subscriptionYearlySaving(BEST_PLAN, "year");
   if (saving > 0) {
     const amount = formatPrice(saving, intl);
+    const target: OfferTarget = { kind: "plan", planId: BEST_PLAN.id, interval: "year" };
+    const id = `saving-${BEST_PLAN.id}`;
     offers.push({
-      id: `saving-${BEST_PLAN.id}`,
+      id,
       look: "spotlight",
       kicker: O.bestKicker,
       title: fmt(O.savingTitle, { amount }),
@@ -111,10 +152,41 @@ export function offersFor(t: Dictionary, locale: Locale, loggedIn: boolean): Off
       }),
       figure: fmt(t.creditsPage.off, { pct: subscriptionOff(BEST_PLAN, "year") }),
       cta: O.savingCta,
-      href: yearly,
+      href: offerHref(id, target, loggedIn),
       photo: "/photos/tongue.jpg",
+      target,
     });
   }
 
   return offers;
+}
+
+// Annonce désignée par ?promo= sur la page des crédits : celle du bandeau ou
+// d'un pop-up, avec l'achat à proposer. Identifiant inconnu : rien.
+export function promoFor(t: Dictionary, locale: Locale, id: unknown): Promo | null {
+  if (typeof id !== "string") return null;
+  if (id === BAR_ID) {
+    const off = fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF });
+    return {
+      id,
+      kicker: t.offerBar.chip,
+      title: t.offers.subsTitle,
+      text: fmt(t.offerBar.text, { off }),
+      figure: off,
+      photo: "/photos/mirror.jpg",
+      target: TOP_OFF_TARGET,
+    };
+  }
+  const offer = offersFor(t, locale, true).find((o) => o.id === id);
+  if (!offer?.target) return null;
+  return {
+    id: offer.id,
+    kicker: offer.kicker ?? t.offers.label,
+    title: offer.title,
+    text: offer.text,
+    figure: offer.figure,
+    figureLabel: offer.figureLabel,
+    photo: offer.photo,
+    target: offer.target,
+  };
 }

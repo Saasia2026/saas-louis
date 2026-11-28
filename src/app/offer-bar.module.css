@@ -1,6 +1,7 @@
-/* Bandeau d'offre en haut de page : blanc sur le site sombre, texte noir,
-   pastille et bouton noirs. Tant qu'il est là, --offer-bar vaut sa hauteur :
-   le corps de page et les éléments fixés en haut se décalent d'autant. */
+/* Bandeau d'offre en haut de page : dégradé violet qui glisse lentement (le
+   seul violet du site, voulu ici), texte et bouton presque noirs, pastille
+   blanche. Tant qu'il est là, --offer-bar vaut sa hauteur : le corps de page
+   et les éléments fixés en haut se décalent d'autant. */
 
 .bar {
   position: fixed;
@@ -13,10 +14,26 @@
   align-items: center;
   justify-content: center;
   padding: 0 2.75rem;
-  background: #ffffff;
-  color: #0c0c10;
+  /* Le motif se répète deux fois sur une image deux fois plus large que le
+     bandeau : la faire glisser d'une largeur boucle sans à-coup. */
+  background: linear-gradient(
+      90deg,
+      #b062f4 0%,
+      #d672f7 12.5%,
+      #ee88f6 25%,
+      #d672f7 37.5%,
+      #b062f4 50%,
+      #d672f7 62.5%,
+      #ee88f6 75%,
+      #d672f7 87.5%,
+      #b062f4 100%
+    )
+    0 0 / 200% 100%;
+  color: #170a22;
   font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
-  animation: bar-in 0.6s cubic-bezier(0.77, 0, 0.18, 1) both;
+  animation:
+    bar-in 0.6s cubic-bezier(0.77, 0, 0.18, 1) both,
+    bar-flow 9s linear infinite;
 }
 
 .link {
@@ -32,8 +49,8 @@
   flex: none;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: var(--brand);
-  color: #fff;
+  background: #fff;
+  color: #170a22;
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -62,7 +79,7 @@
   gap: 0.25rem;
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
-  background: #0c0c10;
+  background: #170a22;
   color: #fff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -86,15 +103,15 @@
   height: 1.8rem;
   place-items: center;
   border-radius: 999px;
-  color: rgb(12 12 16 / 0.6);
+  color: rgb(23 10 34 / 0.7);
   transition:
     background 0.2s,
     color 0.2s;
 }
 
 .close:hover {
-  background: rgb(12 12 16 / 0.08);
-  color: #0c0c10;
+  background: rgb(23 10 34 / 0.12);
+  color: #170a22;
 }
 
 .close svg {
@@ -130,6 +147,12 @@
 @keyframes bar-in {
   from {
     transform: translateY(-100%);
+  }
+}
+
+@keyframes bar-flow {
+  to {
+    background-position: 100% 0;
   }
 }
 

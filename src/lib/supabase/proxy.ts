@@ -34,13 +34,14 @@ export async function updateSession(request: NextRequest) {
   // Ne rien exécuter entre createServerClient et getClaims.
   const { data } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims);
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   if (!isLoggedIn && pathname.startsWith("/dashboard")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
-    url.searchParams.set("next", pathname);
+    // La requête suit (?promo= d'une offre, ?need= du studio).
+    url.searchParams.set("next", pathname + search);
     return redirectWithCookies(url, response);
   }
 
