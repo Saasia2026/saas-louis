@@ -35,8 +35,10 @@ import {
   resumeSubscription,
   savePayAsYouGo,
 } from "./actions";
+import { promoFor } from "@/app/offers";
 import { TitleLines } from "@/app/title-lines";
 import { PricingPlans } from "./pricing-plans";
+import { PromoDialog } from "./promo-dialog";
 import { TopupPacks } from "./topup-packs";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -166,6 +168,11 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
   const subscriptionPaid = subscription?.status === "active" || subscription?.status === "trialing";
   const canCancel = Boolean(subscription) && (!subscription?.ending || !subscriptionPaid);
   const subscribedPlan = subscription ? findSubscriptionPlan(subscription.planId) : undefined;
+  // Arrivée par le bandeau ou un pop-up d'offre (?promo=) : la fenêtre de
+  // cette offre s'ouvre par-dessus la page. Pas d'abonnement proposé à qui en
+  // a déjà un.
+  const requestedPromo = promoFor(t, locale, params.promo);
+  const promo = requestedPromo && !(requestedPromo.target.kind === "plan" && subscription) ? requestedPromo : null;
   // Clé à usage unique de l'achat en un clic (voir buyWithSavedCard).
   const nonce = crypto.randomUUID();
   const dateOf = (seconds: number) =>
@@ -521,6 +528,15 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
 
       <p className="mt-6 text-xs text-muted">{P.footer}</p>
       <p className="mt-1 text-xs text-faint">{P.refNote}</p>
+
+      {promo && (
+        <PromoDialog
+          promo={promo}
+          card={card ? { brand: card.brand, last4: card.last4 } : null}
+          nonce={nonce}
+          enabled={enabled}
+        />
+      )}
     </div>
   );
 }
