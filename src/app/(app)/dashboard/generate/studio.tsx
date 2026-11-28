@@ -1,16 +1,14 @@
 "use client";
 
-import { CalendarClock, Check, CirclePlay, Coins, Download, Film, History, Loader2, MonitorPlay, RefreshCw, TriangleAlert, WandSparkles, X } from "lucide-react";
+import { CalendarClock, Check, CirclePlay, Coins, Download, Film, History, Loader2, RefreshCw, Sparkles, TriangleAlert, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { fmt, INTL_LOCALES, plural } from "@/i18n/config";
 import { formatPrice, usageCharge } from "@/lib/credit-packs";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n/provider";
-import { VisibleVideos } from "@/app/visible-videos";
 import {
   DEFAULT_SWAP_QUALITY,
-  GENJUTSU_MIN_SECONDS,
   GENJUTSU_MODELS,
   SWAP_ENGINES,
   DEFAULT_GENJUTSU_MODEL,
@@ -36,18 +34,10 @@ import { clearDraft, loadDraft, saveDraft, type DraftFile } from "./draft";
 import { ExamplesPanel } from "./examples-panel";
 import { HistoryEmpty, HistoryList } from "./history-list";
 import { cancelSwap, redoSwapShot, startSwap } from "./swap-actions";
-import {
-  MODEL_ICON,
-  ModelBadge,
-  ModelCard,
-  ModeTabs,
-  Option,
-  PanelTabs,
-  SettingRow,
-  Tag,
-  type StudioMode,
-} from "./studio-controls";
-import { StylePicker, type StudioStyle } from "./style-picker";
+import { BarMenu, BarOption, StyleMenu } from "./bar-menus";
+import { PanelTabs } from "./studio-controls";
+import type { StudioStyle } from "./style-picker";
+import sb from "./studio-bar.module.css";
 import { SwapInput, keptSeconds, readDuration, uploadSwapFile, type SwapFile } from "./swap-input";
 import Link from "next/link";
 import { PromptText, RefStrip } from "../generation-details";
@@ -91,7 +81,6 @@ export function Studio({
   credits,
   payAsYouGo = false,
   engines,
-  presets = [],
   styles = [],
   history = [],
   resume,
@@ -110,7 +99,8 @@ export function Studio({
   payAsYouGo?: boolean;
   // Moteurs disponibles, le meilleur en premier.
   engines: SwapEngine[];
-  // Plans prêts (voir presets.ts), dont le clip est déjà signé.
+  // Plans prêts (voir presets.ts), dont le clip est déjà signé. Aucun n'est
+  // proposé pour l'instant : la barre ne les affiche pas.
   presets?: StudioPreset[];
   // Créations passées et en cours, de la plus récente à la plus ancienne.
   history?: SwapHistoryItem[];
@@ -139,21 +129,14 @@ export function Studio({
   const [quality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
   // Haute fidélité : méthode du mannequin, deux passes, au double du prix.
   const [chosenFidelity, setFidelity] = useState(false);
-  // Remplacer (Object Swap, le clip est retouché en place) ou transférer le
-  // mouvement (Motion Transfer, toute la scène est refaite : le personnage
-  // prend tout le corps, animal compris).
-  const [mode, setMode] = useState<StudioMode>("replace");
-  // Style optionnel (Restyle) : disponible dans tous les modes. Quand un
-  // style est choisi, le rendu passe en mode restyle côté API (B-Effect 2.0,
-  // une passe).
+  // Pas de mode à choisir : tout passe par le remplacement (Object Swap).
+  // Style optionnel (Restyle) : quand un style est choisi, le rendu passe en
+  // mode restyle côté API (B-Effect 2.0, une passe).
   const [style, setStyle] = useState<StudioStyle | null>(null);
   const restyle = Boolean(style);
   const model: GenjutsuModel = restyle ? "max" : chosenModel;
   const fidelity = chosenFidelity && !restyle;
   const settings = { model, quality, restyle };
-  // Transfert : photo d'un nouveau lieu, facultative. Sans elle, la scène est
-  // refaite d'après le décor du clip.
-  const [decorPhoto, setDecorPhoto] = useState<SwapFile | null>(null);
   // Le prompt unique : qui remplace qui et toute autre demande, reformulé
   // côté serveur (voir planSwapCast).
   const [prompt, setPrompt] = useState("");
@@ -164,17 +147,11 @@ export function Studio({
   // personnages.
   const engine: SwapEngine = "genjutsu";
   const available = engines.includes(engine);
-  const availablePresets = presets.filter((p) => p.people.length <= SWAP_MAX_CHARACTERS);
   // 8 images au plus (limite de Higgsfield) ; plan prêt : une par personne.
   // Restyle : 5 images de personnage au plus, facultatives.
   const maxImages = preset ? preset.people.length : restyle ? RESTYLE_MAX_IMAGES : GENJUTSU_MAX_IMAGES;
-  // Sans image, seule la photo du lieu peut suffire (Motion transfer) ; en
-  // Restyle (style choisi), les images sont facultatives.
-  const imagesReady = restyle
-    ? true
-    : preset
-      ? images.length >= preset.people.length
-      : images.length > 0 || (mode === "transfer" && Boolean(decorPhoto));
+  // Restyle (style choisi) : les images sont facultatives.
+  const imagesReady = restyle ? true : preset ? images.length >= preset.people.length : images.length > 0;
   // Personnages facturés (une fiche chacun) : connus d'avance pour un plan
   // prêt ; sinon au plus un par image, trois au plus. Le serveur débite la
   // distribution retenue, jamais plus que ce prix affiché.
@@ -210,16 +187,6 @@ export function Studio({
     ? cost
     : swapCredits(1, engine, undefined, castCount, settings, false, fidelity);
   const ready = Boolean(video) && imagesReady;
-  // Ce qu'il manque pour lancer, affiché au-dessus du bouton.
-  const missing = !video
-    ? t.studio.missingVideo
-    : !imagesReady
-      ? t.studio.missingCharacter
-      : null;
-
-  function changeMode(next: StudioMode) {
-    setMode(next);
-  }
   // Connecté mais à court de crédits : « Générer » mène aux packs.
   const short = !guest && ready && credits < gate && !payAsYouGo;
   // Paiement à l'usage : ce que la carte paiera, annoncé avant de lancer.
@@ -289,8 +256,8 @@ export function Studio({
     await saveDraft({
       video: draftFile(video),
       images: images.map(draftFile),
-      decor: decorPhoto && kept(decorPhoto) ? draftFile(decorPhoto) : null,
-      mode,
+      decor: null,
+      mode: "replace",
       styleId: style?.id,
       model: chosenModel,
       quality,
@@ -300,10 +267,8 @@ export function Studio({
     });
   }
 
-  // Mode d'un brouillon. Restyle : seulement si le mode est proposé ; le style
-  // revient s'il est encore au catalogue.
-  const restoreMode = useEffectEvent((draftMode: StudioMode, styleId?: string) => {
-    setMode(draftMode === "restyle" ? "replace" : draftMode);
+  // Style d'un brouillon : il revient s'il est encore au catalogue.
+  const restoreStyle = useEffectEvent((styleId?: string) => {
     setStyle(styles.find((s) => s.id === styleId) ?? null);
   });
 
@@ -340,13 +305,11 @@ export function Studio({
         const draftImages =
           draft.images ?? draft.characters?.flatMap((c) => [c.image, ...c.extras]) ?? [];
         const imgs = await Promise.all(draftImages.slice(0, GENJUTSU_MAX_IMAGES).map(restore));
-        const decor = draft.decor ? await restore(draft.decor) : null;
         if (cancelled || !restored || imgs.some((f) => !f)) return;
         const restoredImages = imgs as SwapFile[];
         setVideo(restored);
         setImages(start ? [start] : restoredImages);
-        setDecorPhoto(decor);
-        restoreMode(draft.mode, draft.styleId);
+        restoreStyle(draft.styleId);
         setModel(draft.model ?? DEFAULT_GENJUTSU_MODEL);
         // Un brouillon en 480p (qualité retirée du studio) repart en 720p.
         setQuality(
@@ -367,7 +330,7 @@ export function Studio({
           images: draftImages
             .slice(0, GENJUTSU_MAX_IMAGES)
             .map((d, i) => ({ ...d, path: restoredImages[i].path })),
-          decor: draft.decor && decor ? { ...draft.decor, path: decor.path } : null,
+          decor: null,
         });
       } finally {
         if (!cancelled) setRestoring(false);
@@ -382,12 +345,6 @@ export function Studio({
     if (!video) clearDraft();
   }, [video]);
 
-  function choosePreset(p: StudioPreset) {
-    setPreset(p);
-    setVideo({ path: p.path, previewUrl: p.previewUrl, seconds: p.seconds, start: 0 });
-    // Les images déjà déposées restent, une par personne du plan.
-    setImages((list) => list.slice(0, p.people.length));
-  }
 
   // Reprendre une démo : son clip entre dans le studio comme s'il venait
   // d'être déposé, il ne reste qu'à ajouter son personnage.
@@ -407,7 +364,6 @@ export function Studio({
     if (video) URL.revokeObjectURL(video.previewUrl);
     setVideo({ path, previewUrl, seconds, start: 0, file });
     setPreset(null);
-    setMode("replace");
     window.scrollTo({ top: 0, behavior: "smooth" });
     return true;
   }
@@ -425,10 +381,8 @@ export function Studio({
       setPreset(null);
     }
     setImages(item.refs.map((r) => ({ path: r.path, previewUrl: r.url })));
-    setDecorPhoto(item.decor ? { path: item.decor.path, previewUrl: item.decor.url } : null);
     // Rendu Restyle : son style revient s'il est encore au catalogue.
     const itemStyle = item.restyle ? styles.find((s) => s.id === item.restyle!.id) : undefined;
-    setMode(item.transfer ? "transfer" : "replace");
     setStyle(itemStyle ?? null);
     setModel(item.settings.model);
     setQuality(STUDIO_QUALITIES.includes(item.settings.quality) ? item.settings.quality : DEFAULT_SWAP_QUALITY);
@@ -487,8 +441,6 @@ export function Studio({
         model,
         quality,
         vessel: fidelity,
-        transfer: mode === "transfer",
-        decorImagePath: mode === "transfer" ? decorPhoto?.path : undefined,
         ...(restyle && style && { restyle: { presetId: style.id } }),
         instructions: prompt.trim() || undefined,
         // Passage choisi dans la fenêtre de découpe ; sans lui, le clip entier.
@@ -565,61 +517,18 @@ export function Studio({
   const modelName = (m: GenjutsuModel) => (m === "max" ? t.studio.modelMax : t.studio.modelStandard);
   const modelTagline = (m: GenjutsuModel) => (m === "max" ? t.studio.modelMaxTagline : t.studio.modelStandardTagline);
   const rate = (r: number) => fmt(t.studio.perSecond, { rate: r.toLocaleString(locale) });
-  // Restyle n'existe qu'avec B-Effect 2.0.
-  const modelOptions = (close: () => void) =>
-    GENJUTSU_MODELS.filter((m) => !restyle || m === "max").map((m) => (
-      <Option
-        key={m}
-        selected={model === m}
-        onSelect={() => {
-          setModel(m);
-          close();
-        }}
-        icon={MODEL_ICON[m]}
-        title={modelName(m)}
-        badge={m === "standard" ? t.studio.modelNew : undefined}
-        detail={
-          <>
-            <Tag>{fmt(t.studio.upTo, { res: "1080p" })}</Tag>
-            <Tag>
-              {fmt(t.studio.clipRange, {
-                min: Math.ceil(GENJUTSU_MIN_SECONDS),
-                max: SWAP_ENGINES.genjutsu.maxSeconds,
-              })}
-            </Tag>
-            <span className="basis-full">{modelTagline(m)}</span>
-          </>
-        }
-        aside={rate(swapMethodRate({ model: m, quality, restyle }, fidelity))}
-      />
-    ));
 
+  // La barre du studio : les deux dépôts et le prompt (SwapInput), puis les
+  // réglages en pastilles et le seul bouton rose, prix compris.
   const composer = (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         launch();
       }}
-      className={`composer overflow-hidden ${L.composer}`}
+      className={sb.wrap}
     >
-      <div className={L.tabs}>
-        <h1 className="sr-only">{t.studio.createTitle}</h1>
-        <ModeTabs
-          value={mode}
-          onChange={changeMode}
-          labels={{
-            replace: { title: t.studio.modeReplace, hint: t.studio.modeReplaceHint },
-            transfer: {
-              title: t.studio.modeTransfer,
-              hint: t.studio.modeTransferHint,
-              short: t.studio.modeTransferShort,
-            },
-            restyle: { title: t.studio.modeRestyle, hint: t.studio.modeRestyleHint },
-          }}
-        />
-      </div>
-      <div className={L.body}>
-      <div className="min-w-0">
+      <h1 className="sr-only">{t.studio.createTitle}</h1>
       <SwapInput
         userId={userId}
         video={video}
@@ -631,145 +540,105 @@ export function Studio({
         images={images}
         onImages={setImages}
         maxImages={maxImages}
-        presetPeople={preset?.people.map((p) => p.label[locale])}
+        imagesOptional={restyle}
         canTrim={!preset}
         maxSeconds={preset ? preset.seconds : maxSeconds}
-        decorPhoto={decorPhoto}
-        onDecorPhoto={setDecorPhoto}
-        showDecor={mode === "transfer"}
         prompt={prompt}
         onPrompt={setPrompt}
-      >
-        {styles.length > 0 && (
-          <StylePicker styles={styles} value={style} onChange={setStyle} onClear={() => setStyle(null)} />
-        )}
-      </SwapInput>
+        pills={
+          <>
+            {/* Un style ne tourne que sur B-Effect 2.0 : le moteur est alors fixé. */}
+            <BarMenu
+              icon={<Sparkles className={sb.accentIcon} />}
+              label={modelName(model)}
+              title={t.studio.modelLabel}
+              disabled={restyle}
+            >
+              {(close) =>
+                GENJUTSU_MODELS.map((m) => (
+                  <BarOption
+                    key={m}
+                    selected={model === m}
+                    title={modelName(m)}
+                    detail={modelTagline(m)}
+                    aside={rate(swapMethodRate({ model: m, quality, restyle }, fidelity))}
+                    onSelect={() => {
+                      setModel(m);
+                      close();
+                    }}
+                  />
+                ))
+              }
+            </BarMenu>
+            {styles.length > 0 && (
+              <StyleMenu
+                styles={styles}
+                value={style}
+                onChange={(next) => {
+                  setStyle(next);
+                  if (next) setImages((list) => list.slice(0, RESTYLE_MAX_IMAGES));
+                }}
+                label={t.studio.styleLabel}
+                title={t.studio.styleSelect}
+                noneLabel={t.studioBar.styleNone}
+              />
+            )}
+            <BarMenu label={quality} title={t.studio.qualityLabel}>
+              {(close) =>
+                STUDIO_QUALITIES.map((q) => (
+                  <BarOption
+                    key={q}
+                    selected={quality === q}
+                    title={q}
+                    aside={rate(swapMethodRate({ model, quality: q, restyle }, fidelity))}
+                    onSelect={() => {
+                      setQuality(q);
+                      close();
+                    }}
+                  />
+                ))
+              }
+            </BarMenu>
+          </>
+        }
+        action={
+          // Le prix est dans le bouton : rien d'autre à lire avant de lancer.
+          <button
+            type="submit"
+            disabled={!canSend}
+            title={
+              video ? fmt(t.studio.costFrom, { cost, credits: plural(cost, t.common.credit, t.common.credits) }) : undefined
+            }
+            className={`btn btn-accent ${sb.generate}`}
+          >
+            <span className={sb.generateLabel}>
+              {launching && <Loader2 className="animate-spin" />}
+              {t.studio.launch}
+            </span>
+            <span className={sb.price}>
+              <Coins aria-hidden />
+              {video ? costLabel : rate(swapMethodRate(settings, fidelity))}
+            </span>
+          </button>
+        }
+      />
 
-      {availablePresets.length > 0 && (
-        <div className="px-4 pb-2">
-          <p className="text-xs text-faint">{t.studio.presets}</p>
-          {/* Cartes verticales (les plans sont en 9:16) : la vidéo zoome
-              doucement au survol, bordure d'accent une fois choisie. */}
-          <VisibleVideos className="mt-2 flex gap-2 overflow-x-auto pb-1">
-            {availablePresets.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => choosePreset(p)}
-                aria-pressed={preset?.id === p.id}
-                className={`group relative aspect-[9/16] shrink-0 overflow-hidden rounded-2xl border bg-black bg-clip-padding text-left transition-[border-color,box-shadow] duration-200 ${
-                  preset?.id === p.id
-                    ? "border-accent shadow-[0_0_0_1px_var(--accent)]"
-                    : "border-line hover:border-line-strong"
-                } h-32`}
-              >
-                <video
-                  src={p.previewUrl}
-                  muted
-                  loop
-                  preload="metadata"
-                  playsInline
-                  webkit-playsinline=""
-                  disablePictureInPicture
-                  disableRemotePlayback
-                  className="pointer-events-none size-full scale-[1.01] object-cover transition-transform duration-500 [transition-timing-function:var(--ease-out)] group-hover:scale-[1.07]"
-                />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 pt-8 pb-2 text-[11px] leading-tight text-white">
-                  <span className="block truncate font-medium">{p.title[locale]}</span>
-                  <span className="block text-white/70">
-                    {fmt(plural(p.people.length, t.studio.presetPerson, t.studio.presetPeople), {
-                      n: p.people.length,
-                    })}{" "}
-                    · {p.seconds} s
-                  </span>
-                </span>
-              </button>
-            ))}
-          </VisibleVideos>
+      {/* Ce qu'il faut savoir avant de lancer, sous la barre. */}
+      {(restoring || short || byCard || (durationKnown && seconds > 15)) && (
+        <div className={sb.notes}>
+          {restoring && <p>{t.studio.restoring}</p>}
+          {short && <p className={sb.danger}>{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>}
+          {byCard && (
+            <p>
+              {fmt(t.studio.payByCard, {
+                n: gate - credits,
+                price: formatPrice(usageCharge(gate - credits).amount, INTL_LOCALES[locale]),
+              })}
+            </p>
+          )}
+          {durationKnown && seconds > 15 && <p className={sb.warning}>{t.studio.longClipWarning}</p>}
         </div>
       )}
-      </div>
-      <div className={L.engine}>
-        <ModelCard name={modelName(model)} tagline={modelTagline(model)} changeLabel={t.studio.changeModel}>
-          {modelOptions}
-        </ModelCard>
-      </div>
-      </div>
-
-      {/* Messages avant le lancement, au-dessus de la barre du bas. */}
-      <div className={`${L.notes} space-y-1.5 pt-3`}>
-        {restoring && <p className="text-xs text-muted">{t.studio.restoring}</p>}
-        {video && imagesReady && short && (
-          <p className="text-xs text-danger">{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>
-        )}
-        {byCard && (
-          <p className="text-xs text-muted">
-            {fmt(t.studio.payByCard, {
-              n: gate - credits,
-              price: formatPrice(usageCharge(gate - credits).amount, INTL_LOCALES[locale]),
-            })}
-          </p>
-        )}
-        {durationKnown && seconds > 15 && <p className="text-xs text-warning">{t.studio.longClipWarning}</p>}
-        {missing && !restoring && <p className="text-xs text-muted">{missing}</p>}
-      </div>
-
-      {/* Barre du bas : réglages (leur menu affiche les tarifs) et le
-          bouton, prix compris. */}
-      <div className={L.foot}>
-        <div className={L.setting}>
-        <SettingRow
-          label={t.studio.modelLabel}
-          value={
-            <>
-              {modelName(model)}
-              {model === "standard" && <ModelBadge>{t.studio.modelNew}</ModelBadge>}
-            </>
-          }
-        >
-          {modelOptions}
-        </SettingRow>
-        </div>
-        <div className={L.setting}>
-        <SettingRow label={t.studio.qualityLabel} value={quality}>
-          {(close) =>
-            STUDIO_QUALITIES.map((q) => (
-              <Option
-                key={q}
-                selected={quality === q}
-                onSelect={() => {
-                  setQuality(q);
-                  close();
-                }}
-                icon={MonitorPlay}
-                title={q}
-                aside={rate(swapMethodRate({ model, quality: q, restyle }, fidelity))}
-              />
-            ))
-          }
-        </SettingRow>
-        </div>
-        <div className={L.launch}>
-        {/* Le prix est dans le bouton : rien d'autre à lire avant de lancer. */}
-        <button
-          type="submit"
-          disabled={!canSend}
-          title={
-            video ? fmt(t.studio.costFrom, { cost, credits: plural(cost, t.common.credit, t.common.credits) }) : undefined
-          }
-          className="btn btn-accent"
-        >
-          {launching ? <Loader2 className="animate-spin" /> : <WandSparkles />}
-          {t.studio.launch}
-          {video && (
-            <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-sm tabular-nums">
-              <Coins className="size-3.5" />
-              {costLabel}
-            </span>
-          )}
-        </button>
-        </div>
-      </div>
     </form>
   );
 
@@ -803,7 +672,7 @@ export function Studio({
             references={{
               clip: video ? { path: video.path, url: video.previewUrl } : undefined,
               refs: images.map((img) => ({ path: img.path, url: img.previewUrl })),
-              decor: decorPhoto ? { path: decorPhoto.path, url: decorPhoto.previewUrl } : undefined,
+              decor: undefined,
             }}
             onReset={() => setPhase({ kind: "idle" })}
             onRedo={redo}
