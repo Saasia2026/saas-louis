@@ -10,7 +10,7 @@ import { PasswordForm } from "./password-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.meta.password} — TwinPost` };
+  return { title: `${t.meta.password} — Owarde` };
 }
 
 // Cible du lien de réinitialisation : /auth/confirm a déjà ouvert la session.
@@ -31,7 +31,7 @@ export default async function NewPasswordPage() {
       <BackdropPhoto src="/photos/chess.jpg" side="left" focus="50% 30%" />
       <header className="flex items-center justify-between px-5 pt-5 sm:px-8 lg:px-12" style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}>
         <Link href="/" className="font-wide text-[0.95rem] tracking-wide uppercase">
-          TwinPost
+          Owarde
         </Link>
         <LanguageSwitcher />
       </header>

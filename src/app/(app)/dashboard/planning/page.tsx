@@ -17,7 +17,7 @@ export const maxDuration = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.meta.planning} — TwinPost` };
+  return { title: `${t.meta.planning} — Owarde` };
 }
 
 export default async function PlanningPage(props: PageProps<"/dashboard/planning">) {

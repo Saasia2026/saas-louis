@@ -10,7 +10,7 @@ import { listSwapHistory } from "../swap-history";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.meta.videos} — TwinPost` };
+  return { title: `${t.meta.videos} — Owarde` };
 }
 
 export default async function VideosPage() {

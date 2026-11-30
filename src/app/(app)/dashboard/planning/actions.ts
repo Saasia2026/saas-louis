@@ -161,7 +161,7 @@ export async function schedulePost(_prev: ScheduleState, formData: FormData): Pr
   try {
     const { data: video, error } = await admin.storage.from(GENERATIONS_BUCKET).download(generation.storage_path);
     if (error || !video) throw new Error(error?.message ?? "vidéo introuvable");
-    const videoUrl = await uploadVideo(video, `twinpost-${row.id}.mp4`);
+    const videoUrl = await uploadVideo(video, `owarde-${row.id}.mp4`);
     const postId = await createScheduledPost({
       caption,
       videoUrl,

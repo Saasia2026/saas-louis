@@ -105,7 +105,7 @@ export function SideNav() {
   return (
     <aside className={sn.aside}>
       <Link href="/dashboard" className={sn.brand}>
-        TwinPost
+        Owarde
       </Link>
       <nav className={sn.nav}>
         <span

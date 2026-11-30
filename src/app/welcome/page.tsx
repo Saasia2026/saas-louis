@@ -11,7 +11,7 @@ import { Funnel } from "./funnel";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.welcome.title} — TwinPost` };
+  return { title: `${t.welcome.title} — Owarde` };
 }
 
 // La création d'un influenceur, dans le tunnel, attend son image.
@@ -40,7 +40,7 @@ export default async function WelcomePage(props: PageProps<"/welcome">) {
       <BackdropPhoto src="/photos/shelves.jpg" focus="50% 20%" />
       <header className="flex items-center justify-between px-5 pt-5 sm:px-8 lg:px-12" style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}>
         <Link href={next} className="font-wide text-[0.95rem] tracking-wide uppercase">
-          TwinPost
+          Owarde
         </Link>
         <LanguageSwitcher />
       </header>

@@ -145,7 +145,7 @@ function platformData(platform: SocialPlatform, caption: string) {
       };
     case "youtube":
       return {
-        title: (caption.split("\n")[0] || "TwinPost").slice(0, 100),
+        title: (caption.split("\n")[0] || "Owarde").slice(0, 100),
         visibility: "public",
         madeForKids: false,
         containsSyntheticMedia: true,
@@ -223,7 +223,7 @@ export type PostStats = {
 };
 
 // Publications récentes des comptes du profil, les plus vues d'abord (y
-// compris celles faites hors TwinPost). Option analytics de Zernio requise :
+// compris celles faites hors Owarde). Option analytics de Zernio requise :
 // sans elle, null.
 export async function topPosts(profileId: string, limit = 15): Promise<PostStats[] | null> {
   try {

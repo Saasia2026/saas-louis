@@ -83,7 +83,7 @@ export const es: Dictionary = {
     ctaFirst: "Crear mi primer vídeo",
     compareBefore: "Original",
     compareAfter: "Tu personaje",
-    mockWindow: "twinpost · Studio",
+    mockWindow: "owarde · Studio",
     mockRendering: "Reemplazo en curso",
     mockClip: "Clip grabado",
     mockClipMeta: "17 s · entrevista",
@@ -110,7 +110,7 @@ export const es: Dictionary = {
     featureList: [
       {
         title: "B-Effect y nada más",
-        text: "TwinPost usa un único motor: B-Effect. Conserva la actuación real, sin modelos baratos ni renders aproximados.",
+        text: "Owarde usa un único motor: B-Effect. Conserva la actuación real, sin modelos baratos ni renders aproximados.",
       },
       {
         title: "Reemplazar",
@@ -223,7 +223,7 @@ export const es: Dictionary = {
     close: "Cerrar",
     continue: "Continuar",
     intro: {
-      eyebrow: "Bienvenido a TwinPost",
+      eyebrow: "Bienvenido a Owarde",
       title: "Tu personaje. Cualquier vídeo.",
       text: "Tú grabas, tu personaje actúa: mismos gestos, mismo decorado, mismo sonido. Unas preguntas y te preparamos tu plan para petarlo en redes.",
       start: "Vamos",
@@ -743,7 +743,7 @@ export const es: Dictionary = {
       {
         title: "Qué hace el servicio",
         paragraphs: [
-          "TwinPost reemplaza a una persona de un clip de vídeo que subes por un personaje que aportas en foto. Los movimientos, el escenario, la cámara y el sonido vienen de tu clip.",
+          "Owarde reemplaza a una persona de un clip de vídeo que subes por un personaje que aportas en foto. Los movimientos, el escenario, la cámara y el sonido vienen de tu clip.",
           "El resultado lo genera una inteligencia artificial: nunca se garantiza que coincida con lo que imaginas y puede tener defectos visibles.",
         ],
       },
@@ -811,7 +811,7 @@ export const es: Dictionary = {
     notReady: "La publicación en redes llega pronto.",
     connectFirst: "Conecta primero una cuenta, en el panel de la derecha.",
     disconnect: "Desconectar",
-    disconnectConfirm: "¿Desconectar esta cuenta de TwinPost?",
+    disconnectConfirm: "¿Desconectar esta cuenta de Owarde?",
     reconnect: "Hay que reconectarla",
     platforms: {
       tiktok: "TikTok",
@@ -919,7 +919,7 @@ export const es: Dictionary = {
     popular: "Popular",
     buy: "Comprar",
     footer: "Los créditos de los packs no caducan. Un reemplazo que falla te devuelve sus créditos.",
-    productName: "TwinPost · {credits} créditos",
+    productName: "Owarde · {credits} créditos",
     payWith: "Pagar con {brand} •••• {last4}",
     otherCard: "Pagar con otra tarjeta",
     taglines: { basic: "Para empezar", pro: "Para publicar cada semana", creator: "Para crear a tiempo completo" },
@@ -968,7 +968,7 @@ export const es: Dictionary = {
       creditsPerMonth: "{credits} créditos al mes",
       creditsPerYear: "{credits} créditos de una vez, válidos un año",
       subscribe: "Suscribirme",
-      productName: "TwinPost · {label} · {credits} créditos por {period}",
+      productName: "Owarde · {label} · {credits} créditos por {period}",
       current: "Tu suscripción: {label} {period}",
       renews: "Próximo pago el {date}",
       ends: "Termina el {date}",

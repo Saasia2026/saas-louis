@@ -8,7 +8,7 @@ import { AuthForm } from "./auth-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.meta.login} — TwinPost` };
+  return { title: `${t.meta.login} — Owarde` };
 }
 
 // Connexion sur une vidéo plein cadre, comme la landing : l'accroche à
@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <BackdropPhoto src="/photos/red-glass.jpg" side="left" focus="50% 35%" />
       <header className="flex items-center justify-between px-5 pt-5 sm:px-8 lg:px-12" style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}>
         <Link href="/" className="font-wide text-[0.95rem] tracking-wide uppercase">
-          TwinPost
+          Owarde
         </Link>
         <LanguageSwitcher />
       </header>

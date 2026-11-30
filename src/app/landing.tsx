@@ -235,7 +235,7 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
 
       <header className={s.header}>
         <button type="button" className={s.logo} onClick={(e) => go(0, e.currentTarget)}>
-          TWINPOST
+          OWARDE
         </button>
         <nav className={s.nav} aria-label={c.home}>
           {labels.map((label, i) => (
@@ -416,7 +416,7 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
         </div>
         <p className={cx(s.legal, s.rise)}>
           <Link href="/conditions">{c.terms}</Link>
-          <span>© {new Date().getFullYear()} TwinPost</span>
+          <span>© {new Date().getFullYear()} Owarde</span>
         </p>
       </section>
 

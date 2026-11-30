@@ -9,7 +9,7 @@ import { getDictionary } from "@/i18n/server";
 // bas, le nom en capitales larges, puis le titre en deux temps en blanc.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "TwinPost";
+export const alt = "Owarde";
 
 export default async function OpengraphImage() {
   const [t, backdrop] = await Promise.all([
@@ -49,7 +49,7 @@ export default async function OpengraphImage() {
               "linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0.1) 35%, rgba(0,0,0,0.78)), linear-gradient(to right, rgba(0,0,0,0.45), rgba(0,0,0,0) 65%)",
           }}
         />
-        <div style={{ display: "flex", fontSize: 30, fontWeight: 900, letterSpacing: 2 }}>TWINPOST</div>
+        <div style={{ display: "flex", fontSize: 30, fontWeight: 900, letterSpacing: 2 }}>OWARDE</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 92, fontWeight: 800, lineHeight: 0.98, letterSpacing: -3 }}>{t.landing.titleTop}</div>
           <div style={{ fontSize: 92, fontWeight: 400, lineHeight: 0.98, letterSpacing: -2, color: "rgba(255,255,255,0.86)" }}>

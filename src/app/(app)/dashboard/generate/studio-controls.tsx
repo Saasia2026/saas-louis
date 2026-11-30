@@ -242,7 +242,7 @@ export function ModelCard({
       <div className="@container absolute inset-x-0 bottom-0 p-4">
         <p className="text-[0.6875rem] font-semibold text-white/70">{t.studio.poweredByLabel}</p>
         <p className="font-headline text-[10.5cqw] leading-none whitespace-nowrap text-white [text-shadow:0_1px_8px_rgb(0_0_0_/_0.6)]">
-          TwinPost <span className="text-shine text-white">{name}</span>
+          Owarde <span className="text-shine text-white">{name}</span>
         </p>
         <p className="mt-1 text-xs text-white/75">{tagline}</p>
       </div>

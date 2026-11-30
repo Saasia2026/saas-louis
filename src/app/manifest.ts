@@ -6,8 +6,8 @@ import { getDictionary } from "@/i18n/server";
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const t = await getDictionary();
   return {
-    name: "TwinPost",
-    short_name: "TwinPost",
+    name: "Owarde",
+    short_name: "Owarde",
     description: t.meta.description,
     // L'application s'ouvre sur le studio ; la page d'accueil reste le site.
     start_url: "/dashboard/generate",

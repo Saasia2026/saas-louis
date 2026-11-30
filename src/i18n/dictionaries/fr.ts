@@ -85,7 +85,7 @@ export const fr = {
     ctaFirst: "Créer ma première vidéo",
     compareBefore: "Original",
     compareAfter: "Ton personnage",
-    mockWindow: "twinpost · Studio",
+    mockWindow: "owarde · Studio",
     mockRendering: "Remplacement en cours",
     mockClip: "Clip filmé",
     mockClipMeta: "17 s · interview",
@@ -112,7 +112,7 @@ export const fr = {
     featureList: [
       {
         title: "B-Effect, et rien d'autre",
-        text: "TwinPost n'utilise qu'un moteur : B-Effect. Il garde le vrai jeu d'acteur, sans modèle au rabais ni rendu approximatif.",
+        text: "Owarde n'utilise qu'un moteur : B-Effect. Il garde le vrai jeu d'acteur, sans modèle au rabais ni rendu approximatif.",
       },
       {
         title: "Remplacer",
@@ -225,7 +225,7 @@ export const fr = {
     close: "Fermer",
     continue: "Continuer",
     intro: {
-      eyebrow: "Bienvenue sur TwinPost",
+      eyebrow: "Bienvenue sur Owarde",
       title: "Ton personnage. N'importe quelle vidéo.",
       text: "Tu filmes, ton personnage joue : mêmes gestes, même décor, même son. Quelques questions, et on te prépare ton plan pour exploser sur les réseaux.",
       start: "C'est parti",
@@ -745,7 +745,7 @@ export const fr = {
       {
         title: "Ce que fait le service",
         paragraphs: [
-          "TwinPost remplace une personne d'un clip vidéo que tu déposes par un personnage que tu fournis en photo. Les gestes, le décor, la caméra et le son viennent de ton clip.",
+          "Owarde remplace une personne d'un clip vidéo que tu déposes par un personnage que tu fournis en photo. Les gestes, le décor, la caméra et le son viennent de ton clip.",
           "Le résultat est généré par une intelligence artificielle : il n'est jamais garanti conforme à ce que tu imagines, et il peut comporter des défauts visibles.",
         ],
       },
@@ -813,7 +813,7 @@ export const fr = {
     notReady: "La publication sur les réseaux arrive bientôt.",
     connectFirst: "Connecte d'abord un compte, dans le panneau de droite.",
     disconnect: "Déconnecter",
-    disconnectConfirm: "Déconnecter ce compte de TwinPost ?",
+    disconnectConfirm: "Déconnecter ce compte de Owarde ?",
     reconnect: "À reconnecter",
     platforms: {
       tiktok: "TikTok",
@@ -920,7 +920,7 @@ export const fr = {
     popular: "Populaire",
     buy: "Acheter",
     footer: "Les crédits des packs n'expirent pas. Un remplacement qui échoue te rend ses crédits.",
-    productName: "TwinPost · {credits} crédits",
+    productName: "Owarde · {credits} crédits",
     payWith: "Payer avec {brand} •••• {last4}",
     otherCard: "Payer avec une autre carte",
     taglines: { basic: "Pour te lancer", pro: "Pour publier chaque semaine", creator: "Pour créer à plein temps" },
@@ -969,7 +969,7 @@ export const fr = {
       creditsPerMonth: "{credits} crédits par mois",
       creditsPerYear: "{credits} crédits d'un coup, valables un an",
       subscribe: "S'abonner",
-      productName: "TwinPost · {label} · {credits} crédits par {period}",
+      productName: "Owarde · {label} · {credits} crédits par {period}",
       current: "Ton abonnement : {label} {period}",
       renews: "Prochain paiement le {date}",
       ends: "Se termine le {date}",

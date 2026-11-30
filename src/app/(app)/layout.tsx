@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className={h.bar}>
         {/* Sur grand écran, le nom est dans le menu latéral. */}
         <Link href="/dashboard" className={`${h.brand} lg:hidden`}>
-          TwinPost
+          Owarde
         </Link>
         <div className="ml-4 hidden min-w-0 md:block lg:hidden">
           <MainNav />

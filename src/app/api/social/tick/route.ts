@@ -14,7 +14,7 @@ export const maxDuration = 120;
 
 const SYNC_BATCH = 50;
 const ALERT_EVERY_MS = 20 * 3_600_000;
-const SITE = process.env.NEXT_PUBLIC_APP_URL ?? "https://twinpost.video";
+const SITE = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.owarde.com";
 
 const FINAL = new Set(["published", "partial", "failed", "cancelled"]);
 
