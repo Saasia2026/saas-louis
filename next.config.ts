@@ -8,6 +8,9 @@ const lanAddresses = Object.values(networkInterfaces())
   .filter((net) => net && net.family === "IPv4" && !net.internal)
   .map((net) => net!.address);
 
+const OLD_HOSTS = ["twinpost.video", "www.twinpost.video"];
+const NEW_ORIGIN = "https://www.owarde.com";
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: lanAddresses,
   // ffmpeg-static résout son binaire depuis son propre dossier : il ne doit
@@ -18,9 +21,28 @@ const nextConfig: NextConfig = {
     "/api/swap/webhook": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/api/swap/tick": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
-  // La page Viralité n'existe plus : ses anciens liens mènent au studio.
   async redirects() {
-    return [{ source: "/dashboard/viral", destination: "/dashboard/generate", permanent: false }];
+    return [
+      // L'ancien domaine mène au nouveau, page pour page. Les routes /api y
+      // répondent toujours : les appels de serveur à serveur (tâches de fond,
+      // retours des fournisseurs) ne suivent pas une redirection.
+      ...OLD_HOSTS.flatMap((host) => [
+        {
+          source: "/",
+          has: [{ type: "host" as const, value: host }],
+          destination: NEW_ORIGIN,
+          permanent: true,
+        },
+        {
+          source: "/:path((?!api/).+)",
+          has: [{ type: "host" as const, value: host }],
+          destination: `${NEW_ORIGIN}/:path`,
+          permanent: true,
+        },
+      ]),
+      // La page Viralité n'existe plus : ses anciens liens mènent au studio.
+      { source: "/dashboard/viral", destination: "/dashboard/generate", permanent: false },
+    ];
   },
 };
 
