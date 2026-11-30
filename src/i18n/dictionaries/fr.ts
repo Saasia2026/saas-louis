@@ -793,6 +793,90 @@ export const fr = {
     ],
   },
 
+  privacy: {
+    eyebrow: "Confidentialité",
+    title: "Politique de confidentialité",
+    updated: "Dernière mise à jour : 30 novembre 2026",
+    link: "Confidentialité",
+    back: "Retour à l'accueil",
+    sections: [
+      {
+        title: "Qui traite tes données",
+        paragraphs: [
+          "Owarde est le service en ligne accessible sur owarde.com. Son éditeur est responsable des données décrites sur cette page.",
+          "Pour toute question ou demande à leur sujet, écris à {email}.",
+        ],
+      },
+      {
+        title: "Ce que nous recevons de toi",
+        paragraphs: [
+          "Ton compte : ton adresse e-mail. Si tu te connectes avec Google, Google nous transmet ton nom, ton adresse e-mail et ta photo de profil. Ton mot de passe n'est jamais lisible par nous.",
+          "Ce que tu déposes et ce que tu écris : les clips, les photos, les sons et les textes (demandes, descriptions, scénarios) que tu fournis pour modifier une vidéo ou pour en créer une de zéro, qu'il s'agisse d'une histoire, d'une publicité ou d'un film.",
+          "Ce que le service produit pour toi : les vidéos et les images générées, gardées dans ton espace.",
+          "Tes paiements : ils passent par Stripe. Nous ne voyons jamais ton numéro de carte, seulement sa marque, ses quatre derniers chiffres, sa date d'expiration et l'historique de tes achats.",
+          "Ton usage du service : l'historique de tes créations, ton solde de crédits, ta langue, tes réponses aux questions posées à l'inscription si tu y réponds, et le code partenaire si tu es arrivé par le lien d'un partenaire.",
+          "Tes réseaux sociaux, seulement si tu les connectes pour programmer des publications : l'identifiant des comptes connectés et les statistiques des vidéos publiées.",
+        ],
+      },
+      {
+        title: "Pourquoi nous les utilisons",
+        paragraphs: [
+          "Pour te fournir le service : créer tes vidéos, les garder à ta disposition, débiter et rendre tes crédits.",
+          "Pour te facturer et tenir la comptabilité que la loi exige.",
+          "Pour protéger le service : avant un lancement, un contrôle automatique vérifie que le clip et les images ne montrent ni mineur ni nudité, et que les règles d'utilisation sont respectées.",
+          "Pour te répondre quand tu nous écris, et pour t'envoyer les messages liés à ton compte.",
+          "Nous ne vendons pas tes données, nous ne faisons pas de publicité ciblée, et nous n'utilisons pas tes fichiers pour entraîner des modèles d'intelligence artificielle.",
+        ],
+      },
+      {
+        title: "À qui elles sont transmises",
+        paragraphs: [
+          "À nos prestataires techniques, uniquement pour faire fonctionner le service : Supabase (comptes, base de données et stockage des fichiers, sur des serveurs situés en Irlande), Vercel (hébergement du site et mesure d'audience), Stripe (paiement), Resend (envoi des e-mails) et Google (connexion avec ton compte Google).",
+          "Aux fournisseurs de modèles d'intelligence artificielle qui produisent les vidéos et les images, et à celui qui effectue les contrôles automatiques : ils reçoivent les clips, les images et les textes nécessaires à ta demande. Leur liste est disponible sur simple demande.",
+          "À Zernio, seulement si tu connectes un réseau social pour programmer des publications.",
+          "Plusieurs de ces prestataires sont établis aux États-Unis. Les transferts hors de l'Union européenne sont encadrés par les clauses contractuelles prévues par la Commission européenne.",
+        ],
+      },
+      {
+        title: "Combien de temps nous les gardons",
+        paragraphs: [
+          "Ton compte et son historique : tant que ton compte existe.",
+          "Tes fichiers et tes vidéos : tant que tu ne les supprimes pas. Tu peux les supprimer depuis ton espace, ou nous demander de le faire.",
+          "Tes factures et les données de paiement associées : pendant la durée exigée par la loi, même après la fermeture du compte.",
+          "Si tu fermes ton compte, tes fichiers et tes données personnelles sont supprimés, sauf ce que la loi nous oblige à conserver.",
+        ],
+      },
+      {
+        title: "Cookies et stockage dans ton navigateur",
+        paragraphs: [
+          "Le site n'utilise que des cookies nécessaires à son fonctionnement : celui qui te garde connecté, celui qui retient ta langue pendant un an, et celui qui retient un code partenaire pendant trente jours.",
+          "Ton navigateur garde aussi, sur ton appareil seulement, ton brouillon en cours dans le studio et quelques préférences d'affichage.",
+          "La mesure d'audience se fait sans cookie et sans te suivre d'un site à l'autre. Il n'y a aucun cookie publicitaire.",
+        ],
+      },
+      {
+        title: "Tes droits",
+        paragraphs: [
+          "Tu peux demander à consulter tes données, à les faire corriger, à les faire supprimer ou à en recevoir une copie. Tu peux aussi t'opposer à un traitement ou demander qu'il soit limité.",
+          "Écris à {email}. Nous répondons dans un délai d'un mois.",
+          "Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL (cnil.fr) ou l'autorité de protection des données de ton pays.",
+        ],
+      },
+      {
+        title: "Si tu apparais dans une vidéo",
+        paragraphs: [
+          "Les créateurs s'engagent à avoir l'accord des personnes filmées. Si tu apparais dans une vidéo déposée ou créée ici sans l'avoir accepté, écris à {email} : nous la retirerons.",
+        ],
+      },
+      {
+        title: "Évolution de cette page",
+        paragraphs: [
+          "Cette page est mise à jour quand le service change. La date en haut indique la dernière modification ; un changement important t'est signalé par e-mail ou sur le site.",
+        ],
+      },
+    ],
+  },
+
 
   videos: {
     eyebrow: "Bibliothèque",

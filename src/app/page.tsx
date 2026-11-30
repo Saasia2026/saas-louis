@@ -87,6 +87,7 @@ export default async function Home() {
           subsAfter,
           allPrices: L.allPrices,
           terms: t.terms.link,
+          privacy: t.privacy.link,
           nextScreen: L.nextScreen,
         }}
       />

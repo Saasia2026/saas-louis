@@ -9,3 +9,7 @@ export function siteUrl() {
       : "http://localhost:3000");
   return url.replace(/\/$/, "");
 }
+
+// Adresse de contact affichée sur les pages légales (demandes sur les
+// données, retrait d'une vidéo).
+export const CONTACT_EMAIL = "louis@twinpost.video";
