@@ -791,6 +791,90 @@ export const en: Dictionary = {
     ],
   },
 
+  privacy: {
+    eyebrow: "Privacy",
+    title: "Privacy policy",
+    updated: "Last updated: November 30, 2026",
+    link: "Privacy",
+    back: "Back to home",
+    sections: [
+      {
+        title: "Who handles your data",
+        paragraphs: [
+          "Owarde is the online service available at owarde.com. Its publisher is responsible for the data described on this page.",
+          "For any question or request about it, write to {email}.",
+        ],
+      },
+      {
+        title: "What we receive from you",
+        paragraphs: [
+          "Your account: your email address. If you sign in with Google, Google sends us your name, email address and profile picture. We can never read your password.",
+          "What you upload and what you write: the clips, photos, sounds and texts (requests, descriptions, scripts) you provide to edit a video or to create one from scratch, whether a story, an ad or a film.",
+          "What the service produces for you: the generated videos and images, kept in your space.",
+          "Your payments: they go through Stripe. We never see your card number, only its brand, last four digits, expiry date and your purchase history.",
+          "Your use of the service: your creation history, your credit balance, your language, your answers to the sign-up questions if you answer them, and the partner code if you arrived through a partner's link.",
+          "Your social accounts, only if you connect them to schedule posts: the identifier of the connected accounts and the statistics of the published videos.",
+        ],
+      },
+      {
+        title: "Why we use it",
+        paragraphs: [
+          "To provide the service: create your videos, keep them available to you, charge and refund your credits.",
+          "To bill you and keep the accounting records the law requires.",
+          "To protect the service: before a launch, an automatic check verifies that the clip and the images show neither a minor nor nudity, and that the rules of use are respected.",
+          "To answer you when you write to us, and to send you messages about your account.",
+          "We do not sell your data, we do not run targeted advertising, and we do not use your files to train artificial intelligence models.",
+        ],
+      },
+      {
+        title: "Who it is shared with",
+        paragraphs: [
+          "Our technical providers, only to run the service: Supabase (accounts, database and file storage, on servers located in Ireland), Vercel (site hosting and audience measurement), Stripe (payment), Resend (emails) and Google (sign-in with your Google account).",
+          "The providers of the artificial intelligence models that produce the videos and images, and the one that runs the automatic checks: they receive the clips, images and texts needed for your request. Their list is available on request.",
+          "Zernio, only if you connect a social network to schedule posts.",
+          "Several of these providers are based in the United States. Transfers outside the European Union are covered by the standard contractual clauses adopted by the European Commission.",
+        ],
+      },
+      {
+        title: "How long we keep it",
+        paragraphs: [
+          "Your account and its history: as long as your account exists.",
+          "Your files and videos: as long as you do not delete them. You can delete them from your space, or ask us to do it.",
+          "Your invoices and the related payment data: for the period required by law, even after the account is closed.",
+          "If you close your account, your files and personal data are deleted, except what the law requires us to keep.",
+        ],
+      },
+      {
+        title: "Cookies and storage in your browser",
+        paragraphs: [
+          "The site only uses cookies it needs to work: the one that keeps you signed in, the one that remembers your language for a year, and the one that remembers a partner code for thirty days.",
+          "Your browser also keeps, on your device only, your current draft in the studio and a few display preferences.",
+          "Audience measurement works without cookies and without following you from one site to another. There are no advertising cookies.",
+        ],
+      },
+      {
+        title: "Your rights",
+        paragraphs: [
+          "You can ask to see your data, have it corrected, have it deleted or receive a copy of it. You can also object to a processing or ask for it to be restricted.",
+          "Write to {email}. We answer within one month.",
+          "If you believe your rights are not respected, you can contact the CNIL (cnil.fr) or the data protection authority of your country.",
+        ],
+      },
+      {
+        title: "If you appear in a video",
+        paragraphs: [
+          "Creators commit to having the consent of the people filmed. If you appear in a video uploaded or created here without having agreed to it, write to {email}: we will remove it.",
+        ],
+      },
+      {
+        title: "Changes to this page",
+        paragraphs: [
+          "This page is updated when the service changes. The date at the top shows the last change; an important change is announced to you by email or on the site.",
+        ],
+      },
+    ],
+  },
+
 
   videos: {
     eyebrow: "Library",

@@ -791,6 +791,90 @@ export const es: Dictionary = {
     ],
   },
 
+  privacy: {
+    eyebrow: "Privacidad",
+    title: "Política de privacidad",
+    updated: "Última actualización: 30 de noviembre de 2026",
+    link: "Privacidad",
+    back: "Volver al inicio",
+    sections: [
+      {
+        title: "Quién trata tus datos",
+        paragraphs: [
+          "Owarde es el servicio en línea disponible en owarde.com. Su editor es responsable de los datos descritos en esta página.",
+          "Para cualquier pregunta o solicitud sobre ellos, escribe a {email}.",
+        ],
+      },
+      {
+        title: "Qué recibimos de ti",
+        paragraphs: [
+          "Tu cuenta: tu dirección de correo. Si inicias sesión con Google, Google nos transmite tu nombre, tu correo y tu foto de perfil. Nunca podemos leer tu contraseña.",
+          "Lo que subes y lo que escribes: los clips, las fotos, los sonidos y los textos (peticiones, descripciones, guiones) que aportas para modificar un vídeo o para crear uno desde cero, ya sea una historia, un anuncio o una película.",
+          "Lo que el servicio produce para ti: los vídeos y las imágenes generados, guardados en tu espacio.",
+          "Tus pagos: pasan por Stripe. Nunca vemos el número de tu tarjeta, solo su marca, sus cuatro últimos dígitos, su fecha de caducidad y el historial de tus compras.",
+          "Tu uso del servicio: el historial de tus creaciones, tu saldo de créditos, tu idioma, tus respuestas a las preguntas del registro si las contestas, y el código de socio si llegaste por el enlace de un socio.",
+          "Tus redes sociales, solo si las conectas para programar publicaciones: el identificador de las cuentas conectadas y las estadísticas de los vídeos publicados.",
+        ],
+      },
+      {
+        title: "Para qué los usamos",
+        paragraphs: [
+          "Para prestarte el servicio: crear tus vídeos, mantenerlos a tu disposición, cobrar y devolver tus créditos.",
+          "Para facturarte y llevar la contabilidad que exige la ley.",
+          "Para proteger el servicio: antes de un lanzamiento, un control automático comprueba que el clip y las imágenes no muestran ni menores ni desnudos, y que se respetan las normas de uso.",
+          "Para responderte cuando nos escribes, y para enviarte los mensajes relacionados con tu cuenta.",
+          "No vendemos tus datos, no hacemos publicidad dirigida y no usamos tus archivos para entrenar modelos de inteligencia artificial.",
+        ],
+      },
+      {
+        title: "A quién se transmiten",
+        paragraphs: [
+          "A nuestros proveedores técnicos, únicamente para que el servicio funcione: Supabase (cuentas, base de datos y almacenamiento de archivos, en servidores situados en Irlanda), Vercel (alojamiento del sitio y medición de audiencia), Stripe (pago), Resend (envío de correos) y Google (inicio de sesión con tu cuenta de Google).",
+          "A los proveedores de los modelos de inteligencia artificial que producen los vídeos y las imágenes, y al que realiza los controles automáticos: reciben los clips, las imágenes y los textos necesarios para tu petición. Su lista está disponible si la pides.",
+          "A Zernio, solo si conectas una red social para programar publicaciones.",
+          "Varios de estos proveedores están establecidos en Estados Unidos. Las transferencias fuera de la Unión Europea están cubiertas por las cláusulas contractuales tipo adoptadas por la Comisión Europea.",
+        ],
+      },
+      {
+        title: "Cuánto tiempo los conservamos",
+        paragraphs: [
+          "Tu cuenta y su historial: mientras exista tu cuenta.",
+          "Tus archivos y tus vídeos: mientras no los elimines. Puedes eliminarlos desde tu espacio, o pedirnos que lo hagamos.",
+          "Tus facturas y los datos de pago asociados: durante el plazo que exige la ley, incluso después de cerrar la cuenta.",
+          "Si cierras tu cuenta, tus archivos y tus datos personales se eliminan, salvo lo que la ley nos obliga a conservar.",
+        ],
+      },
+      {
+        title: "Cookies y almacenamiento en tu navegador",
+        paragraphs: [
+          "El sitio solo usa cookies necesarias para funcionar: la que mantiene tu sesión, la que recuerda tu idioma durante un año, y la que recuerda un código de socio durante treinta días.",
+          "Tu navegador también guarda, solo en tu dispositivo, tu borrador en curso en el estudio y algunas preferencias de visualización.",
+          "La medición de audiencia se hace sin cookies y sin seguirte de un sitio a otro. No hay ninguna cookie publicitaria.",
+        ],
+      },
+      {
+        title: "Tus derechos",
+        paragraphs: [
+          "Puedes pedir consultar tus datos, corregirlos, eliminarlos o recibir una copia. También puedes oponerte a un tratamiento o pedir que se limite.",
+          "Escribe a {email}. Respondemos en el plazo de un mes.",
+          "Si consideras que no se respetan tus derechos, puedes acudir a la CNIL (cnil.fr) o a la autoridad de protección de datos de tu país.",
+        ],
+      },
+      {
+        title: "Si apareces en un vídeo",
+        paragraphs: [
+          "Los creadores se comprometen a tener el consentimiento de las personas grabadas. Si apareces en un vídeo subido o creado aquí sin haberlo aceptado, escribe a {email}: lo retiraremos.",
+        ],
+      },
+      {
+        title: "Cambios en esta página",
+        paragraphs: [
+          "Esta página se actualiza cuando el servicio cambia. La fecha de arriba indica la última modificación; un cambio importante se te comunica por correo o en el sitio.",
+        ],
+      },
+    ],
+  },
+
 
   videos: {
     eyebrow: "Biblioteca",

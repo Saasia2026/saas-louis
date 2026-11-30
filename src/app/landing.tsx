@@ -51,6 +51,7 @@ export type LandingCopy = {
   subsAfter: string;
   allPrices: string;
   terms: string;
+  privacy: string;
   nextScreen: string;
 };
 
@@ -416,6 +417,7 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
         </div>
         <p className={cx(s.legal, s.rise)}>
           <Link href="/conditions">{c.terms}</Link>
+          <Link href="/confidentialite">{c.privacy}</Link>
           <span>© {new Date().getFullYear()} Owarde</span>
         </p>
       </section>
