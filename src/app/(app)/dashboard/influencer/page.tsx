@@ -7,7 +7,7 @@ import { InfluencerWorkspace } from "./workspace";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.meta.influencer} — TwinPost` };
+  return { title: `${t.meta.influencer} — Owarde` };
 }
 
 // La création attend l'image : 15 à 25 s chez fal, ~40 s à partir d'une photo.

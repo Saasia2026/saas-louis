@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Studio } from "../(app)/dashboard/generate/studio";
 
 export const metadata: Metadata = {
-  title: "Studio — TwinPost",
+  title: "Studio — Owarde",
 };
 
 // Studio ouvert sans compte : le visiteur dépose son clip et son personnage,

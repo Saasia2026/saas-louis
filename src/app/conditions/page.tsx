@@ -6,7 +6,7 @@ import { getDictionary } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.terms.title} — TwinPost` };
+  return { title: `${t.terms.title} — Owarde` };
 }
 
 // Conditions d'utilisation : ce que le créateur garantit sur le clip et le
@@ -32,7 +32,7 @@ export default async function TermsPage() {
           style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
         >
           <Link href="/" className="font-wide text-[0.95rem] tracking-wide uppercase">
-            TwinPost
+            Owarde
           </Link>
           <LanguageSwitcher />
         </header>

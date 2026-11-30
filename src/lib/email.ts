@@ -14,7 +14,7 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM ?? "TwinPost <alertes@twinpost.video>",
+      from: process.env.EMAIL_FROM ?? "Owarde <alertes@twinpost.video>",
       to: [input.to],
       subject: input.subject,
       html: input.html,

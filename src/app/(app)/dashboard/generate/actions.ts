@@ -136,7 +136,7 @@ export async function getGeneration(generationId: string): Promise<Result<Genera
     const [media, download] = await Promise.all([
       bucket.createSignedUrl(generation.storage_path, SIGNED_URL_TTL_SECONDS),
       bucket.createSignedUrl(generation.storage_path, SIGNED_URL_TTL_SECONDS, {
-        download: `twinpost-${generationId.slice(0, 8)}.${ext}`,
+        download: `owarde-${generationId.slice(0, 8)}.${ext}`,
       }),
     ]);
     view.mediaUrl = media.data?.signedUrl;

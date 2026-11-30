@@ -43,7 +43,7 @@ import { TopupPacks } from "./topup-packs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.meta.credits} — TwinPost` };
+  return { title: `${t.meta.credits} — Owarde` };
 }
 
 const ERRORS = ["unavailable", "checkout", "card", "nocard", "portal", "subscribed", "cancel"] as const;

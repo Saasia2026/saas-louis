@@ -333,7 +333,7 @@ export async function payShortfall(userId: string, needed: number) {
         payment_method: card.id,
         confirm: true,
         off_session: true,
-        description: `TwinPost — ${credits} crédits à l'usage`,
+        description: `Owarde — ${credits} crédits à l'usage`,
         metadata: { user_id: userId, kind: "usage", credits: String(credits) },
       },
       { idempotencyKey: `usage-${userId}-${crypto.randomUUID()}` },

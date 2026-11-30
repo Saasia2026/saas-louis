@@ -14,7 +14,7 @@ export default async function NotFound() {
       <BackdropPhoto src="/photos/mirror.jpg" focus="50% 40%" />
       <header className="flex items-center justify-between px-5 pt-5 sm:px-8 lg:px-12" style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}>
         <Link href="/" className="font-wide text-[0.95rem] tracking-wide uppercase">
-          TwinPost
+          Owarde
         </Link>
         <LanguageSwitcher />
       </header>

@@ -11,7 +11,7 @@ import { listSwapHistory } from "../swap-history";
 import { Studio, type Job } from "./studio";
 
 export const metadata: Metadata = {
-  title: "Studio — TwinPost", // Même nom dans les trois langues.
+  title: "Studio — Owarde", // Même nom dans les trois langues.
 };
 
 // Le découpage du clip, le suivi des plans et le montage passent par les

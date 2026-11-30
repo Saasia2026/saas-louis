@@ -12,7 +12,7 @@ export async function zernioProfileId(userId: string, create: boolean) {
     .eq("id", userId)
     .single();
   if (profile?.zernio_profile_id || !create) return profile?.zernio_profile_id ?? null;
-  const id = await createProfile(`TwinPost ${profile?.email ?? userId}`);
+  const id = await createProfile(`Owarde ${profile?.email ?? userId}`);
   // Deux créations simultanées : la première écrite gagne.
   const { data: saved } = await admin
     .from("profiles")

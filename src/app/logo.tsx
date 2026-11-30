@@ -13,7 +13,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="TwinPost"
+      aria-label="Owarde"
       className={`inline-flex items-center text-white uppercase ${className}`}
       style={{
         fontFamily: 'var(--font-archivo), "Helvetica Neue", Arial, sans-serif',
@@ -23,7 +23,7 @@ export function Logo({
         letterSpacing: "0.02em",
       }}
     >
-      TwinPost
+      Owarde
     </Link>
   );
 }

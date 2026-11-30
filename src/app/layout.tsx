@@ -33,17 +33,17 @@ const instrument = Instrument_Serif({
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
-  const title = `TwinPost — ${t.meta.title}`;
+  const title = `Owarde — ${t.meta.title}`;
   return {
     // Base des liens absolus : vignette de partage, sitemap, adresse canonique.
     metadataBase: new URL(siteUrl()),
     title: { default: title, template: "%s" },
     description: t.meta.description,
-    applicationName: "TwinPost",
+    applicationName: "Owarde",
     alternates: { canonical: "/" },
     openGraph: {
       type: "website",
-      siteName: "TwinPost",
+      siteName: "Owarde",
       locale,
       title,
       description: t.meta.description,
@@ -53,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: true, follow: true },
     // Installation sur l'écran d'accueil (voir manifest.ts).
     manifest: "/manifest.webmanifest",
-    appleWebApp: { capable: true, title: "TwinPost", statusBarStyle: "black-translucent" },
+    appleWebApp: { capable: true, title: "Owarde", statusBarStyle: "black-translucent" },
     icons: { apple: "/apple-icon.png" },
   };
 }

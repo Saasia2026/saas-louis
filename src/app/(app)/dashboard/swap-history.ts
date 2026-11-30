@@ -119,7 +119,7 @@ export async function listSwapHistory(limit = 24): Promise<SwapHistoryItem[]> {
         ? await Promise.all([
             bucket.createSignedUrl(path, SIGNED_URL_TTL_SECONDS),
             bucket.createSignedUrl(path, SIGNED_URL_TTL_SECONDS, {
-              download: `twinpost-${g.id.slice(0, 8)}.${path.split(".").pop()}`,
+              download: `owarde-${g.id.slice(0, 8)}.${path.split(".").pop()}`,
             }),
           ])
         : [null, null];
