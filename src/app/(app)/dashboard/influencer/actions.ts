@@ -3,12 +3,11 @@
 import { createSeedreamImage, falEnabled, uploadToFal } from "@/lib/fal";
 import { SWAP_INPUTS_BUCKET } from "@/lib/generation";
 import {
+  canCreateInfluencer,
   findPreset,
   influencerCredits,
   influencerPrompt,
-  isInfluencerGender,
-  isInfluencerKind,
-  INFLUENCER_DESCRIPTION_MAX,
+  INFLUENCER_PROMPT_MAX,
 } from "@/lib/influencer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -23,39 +22,37 @@ async function currentUserId() {
   return data?.claims?.sub ?? null;
 }
 
-// Crée un influenceur : crédits débités, image générée, rangée dans le
-// stockage du studio. En cas d'échec, les crédits sont rendus.
+// Crée un influenceur à partir d'une description libre : crédits débités,
+// image générée, rangée dans le stockage du studio. En cas d'échec, les
+// crédits sont rendus. `preset` : l'exemple dont la description est partie.
 export async function createInfluencer(input: {
-  kind: unknown;
-  gender: unknown;
-  description?: unknown;
+  prompt?: unknown;
   photoPath?: unknown;
   preset?: unknown;
 }): Promise<InfluencerResult> {
   const userId = await currentUserId();
   if (!userId) return { ok: false, error: "auth" };
   if (!falEnabled()) return { ok: false, error: "unavailable" };
-  // Exemple choisi : il décrit tout le personnage, type compris.
   const preset = input.preset ? findPreset(input.preset) : undefined;
   if (input.preset && !preset) return { ok: false, error: "invalid" };
-  const kind = preset?.kind ?? input.kind;
-  if (!isInfluencerKind(kind) || !isInfluencerGender(input.gender)) return { ok: false, error: "invalid" };
-  const description =
-    typeof input.description === "string" ? input.description.trim().slice(0, INFLUENCER_DESCRIPTION_MAX) : "";
+  const prompt = typeof input.prompt === "string" ? input.prompt.trim().slice(0, INFLUENCER_PROMPT_MAX) : "";
   // Photo de départ : seulement un fichier du dossier de l'utilisateur.
   const photoPath =
     typeof input.photoPath === "string" && input.photoPath.startsWith(`${userId}/`) && !input.photoPath.includes("..")
       ? input.photoPath
       : null;
   const fromPhoto = Boolean(photoPath);
+  if (!canCreateInfluencer(prompt, fromPhoto)) return { ok: false, error: "invalid" };
   const cost = influencerCredits(fromPhoto);
 
   const admin = createAdminClient();
   const { data: id, error } = await admin.rpc("start_influencer", {
     p_user_id: userId,
-    p_kind: kind,
-    p_gender: input.gender,
-    p_description: preset ? `[${preset.id}] ${description}`.trim() : description,
+    // Colonnes d'avant la description libre : la famille de l'exemple, ou
+    // « custom » ; plus de genre choisi.
+    p_kind: preset?.kind ?? "custom",
+    p_gender: "any",
+    p_description: preset ? `[${preset.id}] ${prompt}` : prompt,
     p_from_photo: fromPhoto,
     p_credits: cost,
   });
@@ -78,8 +75,10 @@ export async function createInfluencer(input: {
       imageUrl = await uploadToFal(await photo.arrayBuffer(), photo.type || "image/jpeg");
     }
 
-    const prompt = influencerPrompt({ kind, gender: input.gender, description, fromPhoto, preset });
-    const result = await createSeedreamImage({ prompt, imageUrl });
+    const result = await createSeedreamImage({
+      prompt: influencerPrompt({ prompt, fromPhoto, preset }),
+      imageUrl,
+    });
     if (!("url" in result) || !result.url) {
       await admin.rpc("fail_influencer", { p_id: id });
       return { ok: false, error: result.refused ? "refused" : "failed" };

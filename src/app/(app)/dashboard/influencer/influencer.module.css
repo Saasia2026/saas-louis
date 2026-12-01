@@ -250,19 +250,9 @@
 }
 
 /* Générateur, dans une carte de verre. */
+/* La barre de création : même largeur que celle du studio. */
 .composer {
-  margin-top: 3rem;
+  max-width: 900px;
+  margin: 2.5rem auto 0;
   scroll-margin-top: 6rem;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 1.75rem;
-  background: rgb(255 255 255 / 0.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-@media (min-width: 640px) {
-  .composer {
-    padding: 1.5rem;
-  }
 }

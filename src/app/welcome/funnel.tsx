@@ -273,7 +273,6 @@ export function Funnel({
                 <InfluencerCreator
                   userId={userId}
                   credits={credits}
-                  stacked
                   onCreated={setInfluencer}
                   onContinue={() => advance("create")}
                 />
