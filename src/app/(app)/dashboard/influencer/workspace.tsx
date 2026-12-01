@@ -13,8 +13,8 @@ import s from "./influencer.module.css";
 
 // Page Influenceur IA : titre centré, onglets « Exemples » et « Mes
 // influenceurs », deux rangées de portraits ronds qui défilent (un rond
-// « Créer » au milieu), puis le générateur. Un portrait d'exemple le choisit
-// dans le générateur ; un de ses influenceurs part dans le studio.
+// « Créer » au milieu), puis la barre de création. Un portrait d'exemple
+// remplit la description ; un de ses influenceurs part dans le studio.
 export function InfluencerWorkspace({
   userId,
   credits,
@@ -29,6 +29,7 @@ export function InfluencerWorkspace({
   const [items, setItems] = useState(initial);
   const [tab, setTab] = useState<"examples" | "mine">("examples");
   const [preset, setPreset] = useState<string | null>(null);
+  const [prompt, setPrompt] = useState("");
   const [, startDeleting] = useTransition();
   const track = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLDivElement>(null);
@@ -41,10 +42,7 @@ export function InfluencerWorkspace({
       key="create"
       type="button"
       className={s.create}
-      onClick={() => {
-        setPreset(null);
-        toComposer();
-      }}
+      onClick={toComposer}
     >
       <Sparkles />
       {I.createCircle}
@@ -60,7 +58,9 @@ export function InfluencerWorkspace({
       aria-label={I.example}
       className={s.face}
       onClick={() => {
-        setPreset(preset === p.id ? null : p.id);
+        // L'exemple remplit la description, à modifier librement.
+        setPreset(p.id);
+        setPrompt(p.prompt);
         toComposer();
       }}
     >
@@ -139,9 +139,10 @@ export function InfluencerWorkspace({
         <InfluencerCreator
           userId={userId}
           credits={credits}
+          prompt={prompt}
+          onPromptChange={setPrompt}
           preset={preset}
           onPresetChange={setPreset}
-          hideExamples
           onCreated={(created) => {
             setItems((list) => [created, ...list]);
           }}
