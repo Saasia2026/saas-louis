@@ -24,6 +24,5 @@ export async function deleteGeneration(id: string) {
   await supabase.storage.from(SWAP_INPUTS_BUCKET).remove([`${gen.user_id}/cuts/${gen.id}.mp4`]);
 
   await supabase.from("generations").delete().eq("id", id);
-  revalidatePath("/dashboard/videos");
   revalidatePath("/dashboard/generate");
 }

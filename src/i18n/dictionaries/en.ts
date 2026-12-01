@@ -8,7 +8,6 @@ export const en: Dictionary = {
     login: "Sign in",
     password: "New password",
     studio: "Studio",
-    videos: "My videos",
     credits: "Credits",
     planning: "Schedule",
     influencer: "AI influencer",
@@ -28,8 +27,8 @@ export const en: Dictionary = {
   shell: {
     newVideo: "New video",
     recharge: "Top up",
-    nav: { studio: "Studio", influencer: "AI influencer", videos: "My videos", planning: "Schedule", credits: "Credits" },
-    navHint: { studio: "Create a video", influencer: "Create a character", videos: "Your creations", planning: "Post to your socials", credits: "Balance and top-up" },
+    nav: { studio: "Studio", influencer: "AI influencer", planning: "Schedule", credits: "Credits" },
+    navHint: { studio: "Create a video", influencer: "Create a character", planning: "Post to your socials", credits: "Balance and top-up" },
     creditsSeconds: "≈ {n} s of 720p video",
     creditsMinutes: "≈ {n} min of 720p video",
   },
@@ -518,8 +517,8 @@ export const en: Dictionary = {
     keyframes: "Placing the character in each shot",
     shots: "Filming and checking the shots",
     swapping: "Replacing the character…",
-    genjutsuHint: "About {minutes} min · you can close this page, the video will arrive in My videos",
-    progressHint: "A few minutes · you'll find the video in My videos",
+    genjutsuHint: "About {minutes} min · you can close this page, the video will arrive in your studio history",
+    progressHint: "A few minutes · you'll find the video in your studio history",
     assembling: "Editing the video…",
     redoTitle: "A bad shot? Redo just that one:",
     shot: "Shot {n}",
@@ -534,7 +533,7 @@ export const en: Dictionary = {
     redoFailed: "{part}: the new take failed. The video is unchanged and your credits were refunded.",
     partRefused: "Refused by the content filter",
     partNotRendered: "Not rendered, original footage",
-    lateHint: "Taking longer than expected · the render keeps going even if you close the page, the video will arrive in My videos",
+    lateHint: "Taking longer than expected · the render keeps going even if you close the page, the video will arrive in your studio history",
     morePhotos: "More photos of character {n}, the same one (face, profile, back — {max} in total)",
     morePhotosSingle: "More photos of this same character (face, profile, back — {max} in total). Another character? “Add a character”.",
     presets: "Ready-made shots",
@@ -591,7 +590,7 @@ export const en: Dictionary = {
     cancelConfirm: "Stop this swap? Credits for sequences not rendered yet will be refunded.",
     cancelled: "Swap cancelled. Your credits were refunded, except for sequences already rendered.",
     failed: "The replacement failed. Your credits have been refunded.",
-    tooLong: "This is taking longer than expected. Come back in a few minutes: the video will be in My videos.",
+    tooLong: "This is taking longer than expected. Come back in a few minutes: the video will be in your studio history.",
   },
 
   account: {
@@ -887,10 +886,6 @@ export const en: Dictionary = {
 
 
   videos: {
-    eyebrow: "Library",
-    title: "My videos",
-    empty: "No videos yet. Drop a clip and a character into the studio.",
-    goStudio: "Go to the studio",
     running: "In progress…",
     incomplete: "Incomplete · {done}/{total} sequences replaced",
     resume: "Follow in the studio",
