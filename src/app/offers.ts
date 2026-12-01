@@ -3,7 +3,11 @@ import { fmt, INTL_LOCALES, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import {
   CREDIT_PACKS,
+  SIGNUP_CREDITS,
+  STARTER_PACK,
   SUBSCRIPTION_PLANS,
+  WELCOME_BONUS_PERCENT,
+  WELCOME_OFFER_HOURS,
   bonusCredits,
   creditsPerEuro,
   formatPrice,
@@ -47,6 +51,9 @@ export type Promo = Pick<Offer, "id" | "title" | "text" | "figure" | "figureLabe
 };
 
 const PAGE = "/dashboard/credits";
+
+// Identifiant de l'offre de bienvenue dans ?promo=.
+export const WELCOME_PROMO_ID = "welcome";
 
 // Identifiant du bandeau du haut dans ?promo=.
 const BAR_ID = "yearly";
@@ -110,7 +117,7 @@ export function offersFor(t: Dictionary, locale: Locale, loggedIn: boolean): Off
         id: "signup",
         look: "card",
         title: O.signupTitle,
-        text: t.login.freeCredits,
+        text: fmt(t.login.freeCredits, { n: SIGNUP_CREDITS }),
         cta: t.login.submitSignUp,
         href: "/login",
         photo: "/photos/blue-eye.jpg",
@@ -165,6 +172,22 @@ export function offersFor(t: Dictionary, locale: Locale, loggedIn: boolean): Off
 // d'un pop-up, avec l'achat à proposer. Identifiant inconnu : rien.
 export function promoFor(t: Dictionary, locale: Locale, id: unknown): Promo | null {
   if (typeof id !== "string") return null;
+  // Offre de bienvenue (bandeau à compte à rebours) : la recharge découverte,
+  // avec le bonus de la première recharge. La page ne l'ouvre que pour un
+  // compte qui y a encore droit.
+  if (id === WELCOME_PROMO_ID) {
+    const W = t.welcomeOffer;
+    return {
+      id,
+      kicker: W.chip,
+      title: fmt(W.promoTitle, { pct: WELCOME_BONUS_PERCENT }),
+      text: fmt(W.promoText, { hours: WELCOME_OFFER_HOURS }),
+      figure: `+${WELCOME_BONUS_PERCENT} %`,
+      figureLabel: W.figureLabel,
+      photo: "/photos/red-glass.jpg",
+      target: { kind: "pack", packId: STARTER_PACK.id },
+    };
+  }
   if (id === BAR_ID) {
     const off = fmt(t.creditsPage.off, { pct: MAX_SUBSCRIPTION_OFF });
     return {

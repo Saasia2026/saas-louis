@@ -6,6 +6,8 @@ import {
   findSubscriptionPlan,
   planCredits,
   usageCharge,
+  welcomeBonus,
+  welcomeDeadline,
   USAGE_DAILY_MAX_CENTS,
   USAGE_DAILY_MAX_CHARGES,
   type BillingInterval,
@@ -139,6 +141,38 @@ async function applyPurchase(input: {
   return data;
 }
 
+// Première recharge d'un compte : aucun achat encore, ni crédits
+// d'abonnement. `welcome` : l'inscription date de moins de 48 h, la recharge
+// reçoit le bonus de bienvenue (voir welcomeBonus). `deadline` : fin de
+// l'offre, en millisecondes.
+export async function firstPurchaseOffer(userId: string) {
+  const admin = createAdminClient();
+  const [{ data: profile }, { count }] = await Promise.all([
+    admin.from("profiles").select("created_at, subscription_credits").eq("id", userId).single(),
+    admin
+      .from("credit_purchases")
+      .select("stripe_session_id", { count: "exact", head: true })
+      .eq("user_id", userId),
+  ]);
+  const first = Boolean(profile) && !count && !((profile?.subscription_credits ?? 0) > 0);
+  const deadline = profile ? welcomeDeadline(profile.created_at) : 0;
+  return { first, welcome: first && Date.now() < deadline, deadline };
+}
+
+// Bonus de bienvenue posé à la création du paiement : accordé seulement si
+// c'est bien le premier achat du compte (un second paiement ouvert pendant
+// l'offre ne le reçoit pas), et jamais au-delà du bonus prévu pour ce pack.
+async function grantedBonus(userId: string, pack: CreditPack, raw: unknown, paymentId: string) {
+  const bonus = Number(raw);
+  if (!Number.isInteger(bonus) || bonus <= 0) return 0;
+  const { count } = await createAdminClient()
+    .from("credit_purchases")
+    .select("stripe_session_id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .neq("stripe_session_id", paymentId);
+  return count ? 0 : Math.min(bonus, welcomeBonus(pack));
+}
+
 // Crédite le compte d'une session Checkout payée (achat d'un pack).
 // Idempotent : le webhook et le retour sur la page de succès peuvent
 // l'appeler pour la même session. Le pack et l'utilisateur viennent des
@@ -156,7 +190,7 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
     id: session.id,
     userId,
     packId: pack.id,
-    credits: pack.credits,
+    credits: pack.credits + (await grantedBonus(userId, pack, session.metadata?.bonus_credits, session.id)),
     amount: session.amount_total ?? 0,
     currency: session.currency ?? "",
   });
@@ -189,7 +223,7 @@ export async function fulfillPaymentIntent(intent: Stripe.PaymentIntent) {
     id: intent.id,
     userId,
     packId: `${kind}-${pack.id}`,
-    credits: pack.credits,
+    credits: pack.credits + (await grantedBonus(userId, pack, intent.metadata.bonus_credits, intent.id)),
     amount: intent.amount_received,
     currency: intent.currency,
   });
@@ -250,6 +284,8 @@ export async function chargeSavedCard(input: {
   card: SavedCard;
   pack: CreditPack;
   kind: "auto" | "oneclick";
+  // Bonus de bienvenue de la première recharge (voir firstPurchaseOffer).
+  bonusCredits?: number;
   description: string;
   returnUrl?: string;
   idempotencyKey: string;
@@ -264,7 +300,12 @@ export async function chargeSavedCard(input: {
         payment_method: input.card.id,
         confirm: true,
         description: input.description,
-        metadata: { user_id: input.userId, pack_id: input.pack.id, kind: input.kind },
+        metadata: {
+          user_id: input.userId,
+          pack_id: input.pack.id,
+          kind: input.kind,
+          ...(input.bonusCredits ? { bonus_credits: String(input.bonusCredits) } : {}),
+        },
         ...(input.returnUrl
           ? { off_session: false, use_stripe_sdk: false, return_url: input.returnUrl }
           : { off_session: true }),

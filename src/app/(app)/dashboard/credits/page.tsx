@@ -12,6 +12,7 @@ import {
 import {
   activeSubscription,
   createStripe,
+  firstPurchaseOffer,
   fulfillCheckoutSession,
   fulfillInvoice,
   fulfillPaymentIntent,
@@ -35,7 +36,7 @@ import {
   resumeSubscription,
   savePayAsYouGo,
 } from "./actions";
-import { promoFor } from "@/app/offers";
+import { promoFor, WELCOME_PROMO_ID } from "@/app/offers";
 import { TitleLines } from "@/app/title-lines";
 import { PricingPlans } from "./pricing-plans";
 import { PromoDialog } from "./promo-dialog";
@@ -46,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t.meta.credits} — Owarde` };
 }
 
-const ERRORS = ["unavailable", "checkout", "card", "nocard", "portal", "subscribed", "cancel"] as const;
+const ERRORS = ["unavailable", "checkout", "card", "nocard", "portal", "subscribed", "cancel", "starter"] as const;
 
 // Voile du bandeau, sur la vidéo de fond : sombre en bas pour lire le solde.
 const HERO_VEIL = "linear-gradient(to bottom, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.25) 40%, rgb(0 0 0 / 0.78))";
@@ -156,12 +157,12 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
     .eq("id", userId)
     .single();
   const customerId = profile?.stripe_customer_id;
-  const [card, subscription] = enabled
-    ? await Promise.all([
-        savedCard(customerId).catch(() => null),
-        activeSubscription(customerId).catch(() => null),
-      ])
-    : [null, null];
+  const [card, subscription, firstOffer] = await Promise.all([
+    enabled ? savedCard(customerId).catch(() => null) : null,
+    enabled ? activeSubscription(customerId).catch(() => null) : null,
+    // Première recharge (recharge découverte) et offre de bienvenue de 48 h.
+    firstPurchaseOffer(userId),
+  ]);
   const payAsYouGo = Boolean(profile?.pay_as_you_go) && !profile?.auto_recharge_failed;
   // Abonnement à jour : la résiliation prend effet à la fin de la période
   // payée et peut être annulée. Paiement en échec : elle est immédiate.
@@ -172,7 +173,13 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
   // cette offre s'ouvre par-dessus la page. Pas d'abonnement proposé à qui en
   // a déjà un.
   const requestedPromo = promoFor(t, locale, params.promo);
-  const promo = requestedPromo && !(requestedPromo.target.kind === "plan" && subscription) ? requestedPromo : null;
+  const promo =
+    requestedPromo &&
+    !(requestedPromo.target.kind === "plan" && subscription) &&
+    // L'offre de bienvenue ne s'ouvre que pour un compte qui y a encore droit.
+    !(requestedPromo.id === WELCOME_PROMO_ID && !firstOffer.welcome)
+      ? requestedPromo
+      : null;
   // Clé à usage unique de l'achat en un clic (voir buyWithSavedCard).
   const nonce = crypto.randomUUID();
   const dateOf = (seconds: number) =>
@@ -442,7 +449,13 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
           </p>
         </div>
         <div className="mt-8">
-          <TopupPacks card={card ? { brand: card.brand, last4: card.last4 } : null} nonce={nonce} enabled={enabled} />
+          <TopupPacks
+            card={card ? { brand: card.brand, last4: card.last4 } : null}
+            nonce={nonce}
+            enabled={enabled}
+            starter={firstOffer.first}
+            welcomeUntil={firstOffer.welcome ? firstOffer.deadline : 0}
+          />
         </div>
       </section>
 
@@ -535,6 +548,7 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
           card={card ? { brand: card.brand, last4: card.last4 } : null}
           nonce={nonce}
           enabled={enabled}
+          welcome={firstOffer.welcome}
         />
       )}
     </div>
