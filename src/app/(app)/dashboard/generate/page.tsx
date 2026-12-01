@@ -26,7 +26,7 @@ function stalePendingBefore() {
 }
 
 export default async function GeneratePage(props: PageProps<"/dashboard/generate">) {
-  // ?v= : remplacement en cours rouvert depuis Mes vidéos ; ?reuse= : rendu à
+  // ?v= : remplacement en cours rouvert depuis l'historique ; ?reuse= : rendu à
   // reprendre dans le studio ; ?influencer= : personnage créé sur la page
   // Influenceur IA, posé comme image du personnage.
   const { v, reuse, influencer } = await props.searchParams;

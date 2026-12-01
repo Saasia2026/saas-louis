@@ -40,8 +40,10 @@ const nextConfig: NextConfig = {
           permanent: true,
         },
       ]),
-      // La page Viralité n'existe plus : ses anciens liens mènent au studio.
+      // Les pages Viralité et Mes vidéos n'existent plus : leurs anciens
+      // liens mènent au studio (les vidéos y sont dans l'onglet Historique).
       { source: "/dashboard/viral", destination: "/dashboard/generate", permanent: false },
+      { source: "/dashboard/videos", destination: "/dashboard/generate", permanent: false },
     ];
   },
 };

@@ -54,7 +54,7 @@ function genjutsuMinutes(seconds: number) {
 
 // Les séquences se rendent en même temps : quelques minutes, plus la file
 // d'attente du fournisseur. Compter large : au-delà, la vidéo se retrouve
-// dans Mes vidéos.
+// dans l'historique du studio.
 function pollTimeoutMs(job: Job) {
   return (30 * 60_000 + job.durationSeconds * 20_000) * (job.vessel ? 2 : 1);
 }
@@ -106,7 +106,7 @@ export function Studio({
   history?: SwapHistoryItem[];
   // Remplacement encore en cours, repris à l'ouverture de la page.
   resume?: Active;
-  // Rendu à reprendre dans le studio (« Réutiliser » depuis Mes vidéos).
+  // Rendu à reprendre dans le studio (« Réutiliser » depuis l'historique).
   reuseId?: string;
   // Influenceur IA choisi : il devient l'image du personnage, même si un
   // brouillon revient (son clip est gardé).
@@ -398,7 +398,7 @@ export function Studio({
     return () => clearTimeout(timer);
   }, []);
 
-  // « Réutiliser » depuis Mes vidéos : le rendu demandé est repris une fois.
+  // « Réutiliser » depuis l'historique : le rendu demandé est repris une fois.
   const reuseOnOpen = useEffectEvent(async () => {
     const item = history.find((h) => h.id === reuseId);
     if (!item) return;

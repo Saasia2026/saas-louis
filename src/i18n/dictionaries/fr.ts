@@ -10,7 +10,6 @@ export const fr = {
     login: "Connexion",
     password: "Nouveau mot de passe",
     studio: "Studio",
-    videos: "Mes vidéos",
     credits: "Crédits",
     planning: "Planning",
     influencer: "Influenceur IA",
@@ -30,8 +29,8 @@ export const fr = {
   shell: {
     newVideo: "Nouvelle vidéo",
     recharge: "Recharger",
-    nav: { studio: "Studio", influencer: "Influenceur IA", videos: "Mes vidéos", planning: "Planning", credits: "Crédits" },
-    navHint: { studio: "Créer une vidéo", influencer: "Créer un personnage", videos: "Tes créations", planning: "Publier sur les réseaux", credits: "Solde et recharge" },
+    nav: { studio: "Studio", influencer: "Influenceur IA", planning: "Planning", credits: "Crédits" },
+    navHint: { studio: "Créer une vidéo", influencer: "Créer un personnage", planning: "Publier sur les réseaux", credits: "Solde et recharge" },
     creditsSeconds: "≈ {n} s de vidéo en 720p",
     creditsMinutes: "≈ {n} min de vidéo en 720p",
   },
@@ -520,8 +519,8 @@ export const fr = {
     keyframes: "Personnage placé sur chaque plan",
     shots: "Tournage et vérification des plans",
     swapping: "Remplacement du personnage…",
-    genjutsuHint: "Environ {minutes} min · tu peux fermer cette page, la vidéo arrivera dans Mes vidéos",
-    progressHint: "Quelques minutes · tu retrouveras la vidéo dans Mes vidéos",
+    genjutsuHint: "Environ {minutes} min · tu peux fermer cette page, la vidéo arrivera dans l'historique du studio",
+    progressHint: "Quelques minutes · tu retrouveras la vidéo dans l'historique du studio",
     assembling: "Montage de la vidéo…",
     redoTitle: "Un plan raté ? Refais-le seul :",
     shot: "Plan {n}",
@@ -536,7 +535,7 @@ export const fr = {
     redoFailed: "{part} : le nouveau rendu a échoué. La vidéo n'a pas changé et tes crédits ont été rendus.",
     partRefused: "Refusée par le filtre de contenu",
     partNotRendered: "Non rendue, images d'origine",
-    lateHint: "Plus long que prévu · le rendu continue même page fermée, la vidéo arrivera dans Mes vidéos",
+    lateHint: "Plus long que prévu · le rendu continue même page fermée, la vidéo arrivera dans l'historique du studio",
     morePhotos: "Autres photos du personnage {n}, le même (visage, profil, dos — {max} en tout)",
     morePhotosSingle: "Autres photos de ce même personnage (visage, profil, dos — {max} en tout). Un autre personnage ? « Ajouter un personnage ».",
     presets: "Plans prêts",
@@ -593,7 +592,7 @@ export const fr = {
     cancelConfirm: "Arrêter ce remplacement ? Les crédits des séquences pas encore rendues te seront rendus.",
     cancelled: "Remplacement annulé. Tes crédits ont été rendus, sauf ceux des séquences déjà rendues.",
     failed: "Le remplacement a échoué. Tes crédits ont été rendus.",
-    tooLong: "C'est plus long que prévu. Reviens dans quelques minutes : la vidéo sera dans Mes vidéos.",
+    tooLong: "C'est plus long que prévu. Reviens dans quelques minutes : la vidéo sera dans l'historique du studio.",
   },
 
   account: {
@@ -889,10 +888,6 @@ export const fr = {
 
 
   videos: {
-    eyebrow: "Bibliothèque",
-    title: "Mes vidéos",
-    empty: "Aucune vidéo pour l'instant. Dépose un clip et un personnage dans le studio.",
-    goStudio: "Aller au studio",
     running: "En cours…",
     incomplete: "Incomplète · {done}/{total} séquences remplacées",
     resume: "Suivre dans le studio",

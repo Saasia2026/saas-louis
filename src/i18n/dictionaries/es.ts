@@ -8,7 +8,6 @@ export const es: Dictionary = {
     login: "Iniciar sesión",
     password: "Nueva contraseña",
     studio: "Studio",
-    videos: "Mis vídeos",
     credits: "Créditos",
     planning: "Planificación",
     influencer: "Influencer IA",
@@ -28,8 +27,8 @@ export const es: Dictionary = {
   shell: {
     newVideo: "Nuevo vídeo",
     recharge: "Recargar",
-    nav: { studio: "Studio", influencer: "Influencer IA", videos: "Mis vídeos", planning: "Planificación", credits: "Créditos" },
-    navHint: { studio: "Crear un vídeo", influencer: "Crear un personaje", videos: "Tus creaciones", planning: "Publicar en redes", credits: "Saldo y recarga" },
+    nav: { studio: "Studio", influencer: "Influencer IA", planning: "Planificación", credits: "Créditos" },
+    navHint: { studio: "Crear un vídeo", influencer: "Crear un personaje", planning: "Publicar en redes", credits: "Saldo y recarga" },
     creditsSeconds: "≈ {n} s de vídeo en 720p",
     creditsMinutes: "≈ {n} min de vídeo en 720p",
   },
@@ -518,8 +517,8 @@ export const es: Dictionary = {
     keyframes: "Colocando al personaje en cada plano",
     shots: "Rodaje y revisión de los planos",
     swapping: "Reemplazando al personaje…",
-    genjutsuHint: "Unos {minutes} min · puedes cerrar esta página, el vídeo llegará a Mis vídeos",
-    progressHint: "Unos minutos · encontrarás el vídeo en Mis vídeos",
+    genjutsuHint: "Unos {minutes} min · puedes cerrar esta página, el vídeo llegará al historial del studio",
+    progressHint: "Unos minutos · encontrarás el vídeo en el historial del studio",
     assembling: "Montando el vídeo…",
     redoTitle: "¿Un plano fallido? Rehazlo solo:",
     shot: "Plano {n}",
@@ -534,7 +533,7 @@ export const es: Dictionary = {
     redoFailed: "{part}: la nueva toma ha fallado. El vídeo no ha cambiado y se te han devuelto los créditos.",
     partRefused: "Rechazada por el filtro de contenido",
     partNotRendered: "Sin renderizar, imágenes originales",
-    lateHint: "Está tardando más de lo previsto · el render sigue aunque cierres la página, el vídeo llegará a Mis vídeos",
+    lateHint: "Está tardando más de lo previsto · el render sigue aunque cierres la página, el vídeo llegará al historial del studio",
     morePhotos: "Más fotos del personaje {n}, el mismo (cara, perfil, espalda — {max} en total)",
     morePhotosSingle: "Más fotos de este mismo personaje (cara, perfil, espalda — {max} en total). ¿Otro personaje? «Añadir un personaje».",
     presets: "Planos listos",
@@ -591,7 +590,7 @@ export const es: Dictionary = {
     cancelConfirm: "¿Detener este reemplazo? Se te devolverán los créditos de las secuencias aún no renderizadas.",
     cancelled: "Reemplazo cancelado. Se te devolvieron los créditos, salvo los de las secuencias ya renderizadas.",
     failed: "El reemplazo ha fallado. Te hemos devuelto los créditos.",
-    tooLong: "Está tardando más de lo previsto. Vuelve en unos minutos: el vídeo estará en Mis vídeos.",
+    tooLong: "Está tardando más de lo previsto. Vuelve en unos minutos: el vídeo estará en el historial del studio.",
   },
 
   account: {
@@ -887,10 +886,6 @@ export const es: Dictionary = {
 
 
   videos: {
-    eyebrow: "Biblioteca",
-    title: "Mis vídeos",
-    empty: "Todavía no hay vídeos. Sube un clip y un personaje en el estudio.",
-    goStudio: "Ir al estudio",
     running: "En curso…",
     incomplete: "Incompleto · {done}/{total} secuencias reemplazadas",
     resume: "Seguir en el estudio",
