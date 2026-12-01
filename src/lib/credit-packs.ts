@@ -42,10 +42,11 @@ export const SLIDER_PACKS: readonly CreditPack[] = [
 ];
 export const CREDIT_PACKS: readonly CreditPack[] = [...TOPUP_PACKS, ...SLIDER_PACKS];
 
-// Crédits offerts à l'inscription : de quoi lancer un premier essai de 4 s en
-// B-Effect 720p (9 crédits la seconde) sans payer. Aligné avec le défaut de
-// profiles.credits_remaining (migration signup_trial_credits).
-export const SIGNUP_CREDITS = 36;
+// Crédits offerts à l'inscription : de quoi créer quelques influenceurs IA
+// (2 crédits l'image), pas un rendu vidéo. Un rendu offert se reprendrait à
+// volonté en recréant un compte. Aligné avec le défaut de
+// profiles.credits_remaining.
+export const SIGNUP_CREDITS = 12;
 
 // Recharge découverte : le premier achat d'un compte, une seule fois (une
 // vidéo de 15 s en B-Effect 720p). Hors de CREDIT_PACKS : le tarif de

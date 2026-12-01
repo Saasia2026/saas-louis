@@ -204,7 +204,7 @@ export const es: Dictionary = {
     submitSignIn: "Iniciar sesión",
     submitSignUp: "Crear mi cuenta",
     code: "Código de socio (opcional)",
-    freeCredits: "{n} créditos gratis al registrarte: tu primera prueba es gratis",
+    freeCredits: "{n} créditos gratis al registrarte: crea tu influencer IA gratis",
     fromStudio: "Tu proyecto está guardado: inicia sesión para lanzar la generación.",
     invalidLink: "Este enlace de confirmación no es válido o ha caducado.",
     google: "Continuar con Google",

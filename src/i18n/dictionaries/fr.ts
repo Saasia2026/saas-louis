@@ -206,7 +206,7 @@ export const fr = {
     submitSignIn: "Se connecter",
     submitSignUp: "Créer mon compte",
     code: "Code partenaire (facultatif)",
-    freeCredits: "{n} crédits offerts à l'inscription : ton premier essai est gratuit",
+    freeCredits: "{n} crédits offerts à l'inscription : crée ton influenceur IA gratuitement",
     fromStudio: "Ton projet est gardé : connecte-toi pour lancer la génération.",
     invalidLink: "Ce lien de confirmation est invalide ou a expiré.",
     google: "Continuer avec Google",
