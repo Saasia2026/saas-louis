@@ -601,6 +601,7 @@ export const en: Dictionary = {
   },
   // Studio (démo) : une seule barre en verre, clip, images, consigne, réglages.
   studioBar: {
+    promptCount: "{n} / {max} characters",
     clipTitle: "Add the video to transform",
     clipHint: "4.5 to {max} seconds",
     clipReady: "Ready to transform",

@@ -198,6 +198,11 @@ export function klingBilledSeconds(partSeconds: number[]) {
 export const SWAP_MAX_BYTES = 500 * 1024 * 1024;
 export const SWAP_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+// Prompt du créateur au studio. Genjutsu refuse un prompt de plus de 10 000
+// caractères, et le site ajoute ses propres consignes autour du texte du
+// créateur (jusqu'à ~4 000) : 6 000 laisse la marge.
+export const SWAP_PROMPT_MAX = 6000;
+
 // Format d'affichage le plus proche de celui du clip (voir probeVideo).
 export const FORMATS = [{ value: "9:16" }, { value: "1:1" }, { value: "16:9" }] as const;
 

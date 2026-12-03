@@ -603,6 +603,7 @@ export const fr = {
   },
   // Studio (démo) : une seule barre en verre, clip, images, consigne, réglages.
   studioBar: {
+    promptCount: "{n} / {max} caractères",
     clipTitle: "Ajoute la vidéo à transformer",
     clipHint: "4,5 à {max} secondes",
     clipReady: "Prêt à être transformé",
