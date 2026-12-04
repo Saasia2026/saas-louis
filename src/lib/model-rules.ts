@@ -21,7 +21,7 @@ export type ModelField =
   | { key: string; kind: "int"; min: number; max: number; default?: number; required?: boolean }
   | { key: string; kind: "bool"; default: boolean; required?: boolean };
 
-export type ModelFamily = { family: string; name: string; maker: string | null; variants: CatalogModel[] };
+export type ModelFamily = { family: string; name: string; maker: string | null; variants: CatalogModel[]; featured?: boolean };
 
 export type ModelPrice = { a: number | string; u: "s" | "img"; c?: Record<string, string> };
 
@@ -45,6 +45,9 @@ export function defaultParams(model: CatalogModel): ModelParams {
   const params: ModelParams = {};
   for (const f of model.fields) {
     if (f.kind === "enum") {
+      // Cinema Studio : un choix sans valeur par défaut reste sur « Auto »
+      // (non envoyé), comme dans l'outil de référence.
+      if (model.variant === "cinema" && f.default === undefined) continue;
       // Durée : 5 s si proposée, sinon la plus courte ; qualité : 720p si
       // proposée ; le reste : la valeur par défaut de l'API.
       if (f.key === "duration") params[f.key] = f.options.includes("5") ? "5" : f.options[0];

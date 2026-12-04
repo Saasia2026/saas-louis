@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MegaNav, type MegaLink } from "./mega-menu";
 import s from "./site-header.module.css";
 
 // En-tête du site, le même sur l'accueil et dans l'espace connecté : le logo
@@ -8,7 +9,7 @@ import s from "./site-header.module.css";
 // les autres en gris), puis à droite ce que la page y pose (langue, solde,
 // compte, bouton d'entrée).
 
-export type HeaderLink = { href: string; label: string; active?: boolean; title?: string; badge?: string };
+export type HeaderLink = MegaLink;
 
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
@@ -37,20 +38,7 @@ export function SiteHeader({
           <LogoMark />
           <span className={s.word}>Owarde</span>
         </Link>
-        <nav className={s.nav}>
-          {links.map((l) => (
-            <Link
-              key={l.href + l.label}
-              href={l.href}
-              title={l.title}
-              aria-current={l.active ? "page" : undefined}
-              className={`${s.link} ${l.active ? s.active : ""}`}
-            >
-              {l.label}
-              {l.badge && <span className={s.badge}>{l.badge}</span>}
-            </Link>
-          ))}
-        </nav>
+        <MegaNav links={links} navClass={s.nav} linkClass={s.link} activeClass={s.active} badgeClass={s.badge} />
         <div className={s.right}>{children}</div>
       </div>
     </header>

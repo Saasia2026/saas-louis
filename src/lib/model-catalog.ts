@@ -46,6 +46,7 @@ export function familiesForPage(page: CreatePage): ModelFamily[] {
     return i < 0 ? FEATURED.length : i;
   };
   const variantOrder: ModelVariant[] = ["text", "image", "reference", "frames", "edit", "extend", "remake", "motion", "cinema", "ads"];
+  for (const f of map.values()) f.featured = FEATURED.includes(f.family);
   for (const f of map.values()) f.variants.sort((a, b) => variantOrder.indexOf(a.variant) - variantOrder.indexOf(b.variant));
   return [...map.values()].sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
 }
