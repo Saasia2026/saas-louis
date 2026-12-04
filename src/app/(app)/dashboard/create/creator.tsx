@@ -1,25 +1,29 @@
 "use client";
 
-import { AlertTriangle, ChevronDown, Download, Loader2, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  Download,
+  FastForward,
+  Loader2,
+  Move,
+  Plus,
+  RefreshCcw,
+  RotateCcw,
+  Trash2,
+  Wand2,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import {
-  defaultParams,
-  modelCredits,
-  startingCredits,
-  type CatalogModel,
-  type CreatePage,
-  type MediaKind,
-  type ModelFamily,
-  type ModelField,
-  type ModelParams,
-} from "@/lib/model-rules";
-import { createClient } from "@/lib/supabase/client";
-import { uploadSwapFile } from "../generate/swap-input";
-import { checkCreations, deleteCreation, startCreation, type CreationView } from "./actions";
+import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
+import type { CreationView } from "./actions";
+import { ModelMenu } from "./model-menu";
+import { ACCEPT, useCreation } from "./use-creation";
 import s from "./creator.module.css";
 
 // Visuels des trois étapes de « Comment ça marche », pris dans nos propres
@@ -31,25 +35,13 @@ const ILLUSTRATIONS: Record<CreatePage, [string, string, string]> = {
   cinema: ["/photos/chess.jpg", "/demos/demo-18-hd.jpg", "/photos/shelves.jpg"],
 };
 
-type Upload = { path: string; url: string; kind: MediaKind; seconds?: number };
-
-const ACCEPT: Record<MediaKind, string> = {
-  image: "image/jpeg,image/png,image/webp",
-  video: "video/*",
-  audio: "audio/*",
-};
-
-// Durée d'un clip lue par le navigateur, pour afficher le prix (le serveur
-// la remesure au lancement).
-function readSeconds(url: string) {
-  return new Promise<number | undefined>((resolve) => {
-    const v = document.createElement("video");
-    v.preload = "metadata";
-    v.onloadedmetadata = () => resolve(Number.isFinite(v.duration) ? v.duration : undefined);
-    v.onerror = () => resolve(undefined);
-    v.src = url;
-  });
-}
+// Outils de « Modifier une vidéo », chacun lié aux modèles qui le proposent.
+const TOOLS: { id: "edit" | "extend" | "remake" | "motion"; icon: LucideIcon }[] = [
+  { id: "edit", icon: Wand2 },
+  { id: "extend", icon: FastForward },
+  { id: "remake", icon: RefreshCcw },
+  { id: "motion", icon: Move },
+];
 
 export function Creator({
   page,
@@ -57,152 +49,65 @@ export function Creator({
   initial,
   userId,
   credits,
+  start,
+  tool,
 }: {
   page: CreatePage;
   families: ModelFamily[];
   initial: CreationView[];
   userId: string;
   credits: number;
+  start?: string;
+  tool?: string;
 }) {
   const { t } = useI18n();
   const c = t.create;
-  const router = useRouter();
   const label = (key: string) => (c.fields as Record<string, string>)[key] ?? key.replace(/_/g, " ");
-
-  const [familyId, setFamilyId] = useState(families[0]?.family ?? "");
-  const family = families.find((f) => f.family === familyId) ?? families[0];
-  const [modelId, setModelId] = useState(family?.variants[0]?.id ?? "");
-  const model: CatalogModel | undefined = family?.variants.find((m) => m.id === modelId) ?? family?.variants[0];
-
-  const [params, setParams] = useState<ModelParams>(() => (model ? defaultParams(model) : {}));
-  const [media, setMedia] = useState<Record<string, Upload[]>>({});
-  const [uploading, setUploading] = useState<Record<string, boolean>>({});
-  const [items, setItems] = useState(initial);
-  const [error, setError] = useState<{ text: string; topUp?: boolean } | null>(null);
+  // Modifier une vidéo : la liste des outils, puis l'outil choisi avec ses
+  // seuls modèles.
+  const editing = page === "video-edit";
+  const activeTool = editing ? TOOLS.find((x) => x.id === tool) : undefined;
+  const scoped = useMemo(() => {
+    if (!activeTool) return families;
+    return families
+      .map((f) => ({ ...f, variants: f.variants.filter((v) => v.variant === activeTool.id) }))
+      .filter((f) => f.variants.length > 0);
+  }, [activeTool, families]);
+  const {
+    family,
+    model,
+    params,
+    setParams,
+    media,
+    uploading,
+    busyUpload,
+    items,
+    error,
+    pending,
+    cost,
+    missing,
+    selectModel,
+    addFiles,
+    removeFile,
+    generate: launch,
+    reuse: reuseItem,
+    remove,
+    nameOf,
+  } = useCreation({ families: scoped, initial, userId, start });
   const [picker, setPicker] = useState(false);
   const [tab, setTab] = useState<"history" | "how">(initial.length ? "history" : "how");
-  const [pending, startTransition] = useTransition();
-
-  // Changement de modèle : réglages par défaut du nouveau, la consigne et
-  // les fichiers déjà déposés restent s'il les accepte.
-  function selectModel(next: CatalogModel, keep?: ModelParams) {
-    setModelId(next.id);
-    setFamilyId(next.family);
-    const base = defaultParams(next);
-    const merged: ModelParams = { ...base };
-    for (const f of next.fields) {
-      const v = keep?.[f.key] ?? params[f.key];
-      if (v === undefined) continue;
-      if (f.kind === "enum" && !f.options.includes(v)) continue;
-      if (f.kind === "media") continue;
-      merged[f.key] = v;
-    }
-    setParams(merged);
-    setMedia((m) => {
-      const out: Record<string, Upload[]> = {};
-      for (const f of next.fields) if (f.kind === "media" && m[f.key]) out[f.key] = m[f.key].slice(0, f.max);
-      return out;
-    });
-    setError(null);
-  }
-
-  const clipSeconds = useMemo(() => {
-    if (!model) return undefined;
-    for (const f of model.fields) {
-      if (f.kind === "media" && f.media === "video" && media[f.key]?.[0]) return media[f.key][0].seconds;
-    }
-    return undefined;
-  }, [model, media]);
-  const hasVideoInput = Boolean(model?.fields.some((f) => f.kind === "media" && f.media === "video" && media[f.key]?.length));
-  const cost = model ? modelCredits(model, params, { inputSeconds: clipSeconds, hasVideoInput }) : 0;
-
-  const missing = model
-    ? model.fields.some((f) =>
-        f.kind === "media" ? f.required && !media[f.key]?.length : f.kind === "prompt" && f.required && !params.prompt?.trim(),
-      )
-    : true;
-  const busyUpload = Object.values(uploading).some(Boolean);
-
-  async function addFiles(field: Extract<ModelField, { kind: "media" }>, files: FileList | null) {
-    if (!files?.length) return;
-    const room = field.max - (media[field.key]?.length ?? 0);
-    const list = Array.from(files).slice(0, Math.max(0, room));
-    if (!list.length) return;
-    setUploading((u) => ({ ...u, [field.key]: true }));
-    setError(null);
-    const supabase = createClient();
-    const done: Upload[] = [];
-    for (const file of list) {
-      const path = await uploadSwapFile(supabase, userId, file);
-      if (!path) {
-        setError({ text: c.errors.upload });
-        continue;
-      }
-      const url = URL.createObjectURL(file);
-      done.push({ path, url, kind: field.media, seconds: field.media === "video" ? await readSeconds(url) : undefined });
-    }
-    setMedia((m) => ({ ...m, [field.key]: [...(m[field.key] ?? []), ...done].slice(0, field.max) }));
-    setUploading((u) => ({ ...u, [field.key]: false }));
-  }
-
-  function removeFile(key: string, index: number) {
-    setMedia((m) => ({ ...m, [key]: (m[key] ?? []).filter((_, i) => i !== index) }));
-  }
-
-  function generate() {
-    if (!model || pending) return;
-    setError(null);
-    startTransition(async () => {
-      const res = await startCreation({
-        model: model.id,
-        params,
-        media: Object.fromEntries(Object.entries(media).map(([k, v]) => [k, v.map((u) => u.path)])),
-      });
-      if (!res.ok) {
-        const text =
-          res.error === "credits" ? fmt(c.errors.credits, { n: res.need ?? cost }) : c.errors[res.error];
-        setError({ text, topUp: res.error === "credits" });
-        return;
-      }
-      setItems((list) => [res.creation, ...list]);
-      setTab("history");
-      router.refresh(); // crédits à jour dans l'en-tête
-    });
-  }
-
-  // Suivi des rendus en cours, toutes les 5 s.
-  const running = items.filter((i) => i.status === "pending" || i.status === "processing").map((i) => i.id);
-  const runningKey = running.join(",");
-  useEffect(() => {
-    if (!runningKey) return;
-    const timer = setInterval(async () => {
-      const fresh = await checkCreations(runningKey.split(","));
-      if (!fresh.length) return;
-      const byId = new Map(fresh.map((f) => [f.id, f]));
-      setItems((list) => list.map((i) => byId.get(i.id) ?? i));
-      if (fresh.some((f) => f.status === "failed")) router.refresh();
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [runningKey, router]);
-
-  function reuse(item: CreationView) {
-    for (const f of families) {
-      const m = f.variants.find((v) => v.id === item.model);
-      if (m) {
-        selectModel(m, item.params);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-    }
-  }
-
-  async function remove(id: string) {
-    if (await deleteCreation(id)) setItems((list) => list.filter((i) => i.id !== id));
-  }
+  const generate = () => launch(() => setTab("history"));
+  const reuse = (item: CreationView) => {
+    if (reuseItem(item)) window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   if (!family || !model) return null;
   const promptField = model.fields.find((f) => f.kind === "prompt");
-  const mediaFields = model.fields.filter((f): f is Extract<ModelField, { kind: "media" }> => f.kind === "media");
+  // Image de début avant celle de fin.
+  const late = (key: string) => (/last|end/.test(key) ? 1 : 0);
+  const mediaFields = model.fields
+    .filter((f): f is Extract<ModelField, { kind: "media" }> => f.kind === "media")
+    .sort((a, b) => late(a.key) - late(b.key));
   const textFields = model.fields.filter((f) => f.kind === "text");
   const settings = model.fields.filter((f) => f.kind === "enum" || f.kind === "int");
   const toggles = model.fields.filter((f): f is Extract<ModelField, { kind: "bool" }> => f.kind === "bool");
@@ -223,7 +128,26 @@ export function Creator({
             </div>
           )}
 
-          <button type="button" className={s.modelCard} onClick={() => setPicker(true)}>
+          {editing && !activeTool ? (
+            <ToolList families={families} />
+          ) : (
+            <>
+          {activeTool && (
+            <div className={s.toolBanner}>
+              <span className={s.toolIcon}>
+                <activeTool.icon size={18} />
+              </span>
+              <span className={s.toolText}>
+                <span className={s.toolTitle}>{c.tools[activeTool.id].title}</span>
+                <span className={s.toolSub}>{c.tools[activeTool.id].text}</span>
+              </span>
+              <Link href="/dashboard/video/edit" className={s.change}>
+                {c.change}
+              </Link>
+            </div>
+          )}
+          <div className={s.modelAnchor}>
+          <button type="button" className={s.modelCard} aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
             <span className={s.modelText}>
               <span className={s.modelKicker}>{family.maker ?? c.pickModel}</span>
               <span className={s.modelName}>{family.name}</span>
@@ -233,6 +157,19 @@ export function Creator({
               <ChevronDown size={14} />
             </span>
           </button>
+          {picker && (
+            <ModelMenu
+              families={scoped}
+              current={family.family}
+              className={s.menuSide}
+              onPick={(f) => {
+                selectModel(f.variants[0]);
+                setPicker(false);
+              }}
+              onClose={() => setPicker(false)}
+            />
+          )}
+          </div>
 
           {family.variants.length > 1 && (
             <div className={s.variants}>
@@ -392,6 +329,8 @@ export function Creator({
           <p className={s.balance}>
             {credits} cr
           </p>
+            </>
+          )}
         </div>
       </aside>
 
@@ -433,7 +372,7 @@ export function Creator({
               <Result
                 key={item.id}
                 item={item}
-                name={families.find((f) => f.variants.some((v) => v.id === item.model))?.name ?? item.model}
+                name={nameOf(item)}
                 onReuse={() => reuse(item)}
                 onDelete={() => remove(item.id)}
               />
@@ -442,22 +381,11 @@ export function Creator({
         )}
       </section>
 
-      {picker && (
-        <ModelPicker
-          families={families}
-          current={family.family}
-          onPick={(f) => {
-            selectModel(f.variants[0]);
-            setPicker(false);
-          }}
-          onClose={() => setPicker(false)}
-        />
-      )}
     </div>
   );
 }
 
-function Result({
+export function Result({
   item,
   name,
   onReuse,
@@ -518,61 +446,30 @@ function Result({
   );
 }
 
-function ModelPicker({
-  families,
-  current,
-  onPick,
-  onClose,
-}: {
-  families: ModelFamily[];
-  current: string;
-  onPick: (f: ModelFamily) => void;
-  onClose: () => void;
-}) {
+function ToolList({ families }: { families: ModelFamily[] }) {
   const { t } = useI18n();
   const c = t.create;
-  const [query, setQuery] = useState("");
-  const list = families.filter((f) =>
-    `${f.name} ${f.maker ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const offered = new Set(families.flatMap((f) => f.variants.map((v) => v.variant)));
   return (
-    <div className={s.overlay} onClick={onClose}>
-      <div className={s.dialog} role="dialog" aria-label={c.pickModel} onClick={(e) => e.stopPropagation()}>
-        <div className={s.dialogHead}>
-          <span className={s.dialogTitle}>{c.pickModel}</span>
-          <button type="button" className={s.close} aria-label={c.remove} onClick={onClose}>
-            <X size={16} />
-          </button>
-        </div>
-        <label className={s.search}>
-          <Search size={15} />
-          <input autoFocus value={query} placeholder={c.search} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <div className={s.options}>
-          {list.map((f) => (
-            <button
-              key={f.family}
-              type="button"
-              className={f.family === current ? s.optionOn : s.option}
-              onClick={() => onPick(f)}
-            >
-              <span className={s.optionName}>{f.name}</span>
-              <span className={s.optionMeta}>
-                {f.maker ? `${f.maker} · ` : ""}
-                {f.variants.map((v) => c.variants[v.variant]).join(", ")}
-              </span>
-              <span className={s.optionPrice}>
-                {fmt(c.from, { n: Math.min(...f.variants.map((v) => startingCredits(v))) })}
-              </span>
-            </button>
-          ))}
-        </div>
+    <>
+      <div className={s.toolsHead}>
+        <span className={s.toolsKicker}>{c.toolsTitle}</span>
+        <span className={s.toolsText}>{c.toolsText}</span>
       </div>
-    </div>
+      <div className={s.toolList}>
+        {TOOLS.filter((x) => offered.has(x.id)).map(({ id, icon: Icon }) => (
+          <Link key={id} href={`/dashboard/video/edit?tool=${id}`} className={s.toolRow}>
+            <span className={s.toolIcon}>
+              <Icon size={18} />
+            </span>
+            <span className={s.toolText}>
+              <span className={s.toolTitle}>{c.tools[id].title}</span>
+              <span className={s.toolSub}>{c.tools[id].text}</span>
+            </span>
+            <ChevronRight size={16} className={s.toolChevron} />
+          </Link>
+        ))}
+      </div>
+    </>
   );
 }

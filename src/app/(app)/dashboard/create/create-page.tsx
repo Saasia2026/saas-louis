@@ -4,7 +4,9 @@ import { getDictionary } from "@/i18n/server";
 import { familiesForPage, type CreatePage } from "@/lib/model-catalog";
 import { createClient } from "@/lib/supabase/server";
 import { listCreations } from "./actions";
+import { CinemaStudio } from "./cinema-studio";
 import { Creator } from "./creator";
+import { ImageStudio } from "./image-studio";
 
 const PATHS: Record<CreatePage, string> = {
   image: "/dashboard/image",
@@ -19,18 +21,47 @@ export async function createMetadata(page: CreatePage): Promise<Metadata> {
 }
 
 // Page de création commune : modèles de la page, solde et historique.
-export async function CreatePageView({ page }: { page: CreatePage }) {
+// Réglages lus dans l'adresse : ?model= (modèle ou famille) et ?tool=
+// (outil de « Modifier une vidéo »).
+function one(v: string | string[] | undefined) {
+  return typeof v === "string" ? v : undefined;
+}
+
+export async function CreatePageView({
+  page,
+  searchParams,
+  edit,
+}: {
+  page: CreatePage;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  edit?: boolean;
+}) {
+  const query = (await searchParams) ?? {};
+  const start = one(query.model);
+  const tool = one(query.tool);
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) redirect(`/login?next=${PATHS[page]}`);
+  if (!auth?.claims) redirect(`/login?next=${edit ? "/dashboard/image/edit" : PATHS[page]}`);
 
   const [{ data: profile }, initial] = await Promise.all([
     supabase.from("profiles").select("credits_remaining").eq("id", auth.claims.sub).single(),
     listCreations(page).catch(() => []),
   ]);
 
+  if (page === "image") {
+    return (
+      <ImageStudio families={familiesForPage(page)} initial={initial} userId={auth.claims.sub} start={start} edit={edit} />
+    );
+  }
+
+  if (page === "cinema") {
+    return <CinemaStudio families={familiesForPage(page)} initial={initial} userId={auth.claims.sub} />;
+  }
+
   return (
     <Creator
+      start={start}
+      tool={tool}
       page={page}
       families={familiesForPage(page)}
       initial={initial}
