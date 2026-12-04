@@ -7,9 +7,9 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 1.75rem;
-  background: #0c0c10;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 1.25rem;
+  background: #1c1e21;
   color: #fff;
   color-scheme: dark;
 }
@@ -23,6 +23,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0.22;
+  filter: saturate(0.5);
 }
 
 .plan::after,
@@ -42,7 +44,7 @@
 }
 
 .plan::after {
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.15) 35%, rgb(8 8 12 / 0.92) 75%);
+  background: linear-gradient(to bottom, rgb(28 30 33 / 0.2), #1c1e21 60%);
 }
 
 @media (min-width: 640px) {
@@ -59,21 +61,19 @@
 }
 
 .planName {
-  font-family: var(--font-archivo);
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 800;
-  font-stretch: 88%;
   letter-spacing: -0.025em;
-  font-size: 3rem;
+  font-size: 2.25rem;
   line-height: 1;
+  text-transform: uppercase;
 }
 
 .tagline {
   margin-top: 0.4rem;
-  font-family: var(--font-instrument), Georgia, serif;
-  font-style: italic;
-  font-size: 1.35rem;
-  line-height: 1.15;
-  color: rgb(255 255 255 / 0.88);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #828282;
 }
 
 .pill {
@@ -81,11 +81,12 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #0c0c10;
-  font-size: 0.8rem;
+  border-radius: 0.375rem;
+  background: #f43f5e;
+  color: #fff;
+  font-size: 0.75rem;
   font-weight: 700;
+  text-transform: uppercase;
 }
 
 .pill svg {
@@ -98,16 +99,14 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: 999px;
-  background: rgb(14 14 20 / 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border-radius: 0.625rem;
+  background: #131416;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 
 .sizes button {
   padding: 0.3rem 0.8rem;
-  border-radius: 999px;
+  border-radius: 0.5rem;
   font-size: 0.85rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -122,8 +121,8 @@
 }
 
 .sizes button[aria-checked="true"] {
-  background: #fff;
-  color: #0c0c10;
+  background: #2a2d32;
+  color: #fff;
 }
 
 .priceRow {
@@ -136,7 +135,7 @@
 }
 
 .ref {
-  font-family: var(--font-archivo);
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 700;
   font-size: 1.6rem;
   color: rgb(255 255 255 / 0.5);
@@ -145,11 +144,10 @@
 }
 
 .price {
-  font-family: var(--font-archivo);
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 800;
-  font-stretch: 88%;
   letter-spacing: -0.02em;
-  font-size: 3.6rem;
+  font-size: 3rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -157,7 +155,7 @@
 .per {
   font-size: 0.95rem;
   font-weight: 500;
-  color: rgb(255 255 255 / 0.78);
+  color: #828282;
 }
 
 .subscribe {
@@ -168,18 +166,18 @@
   gap: 0.4rem 0.75rem;
   width: 100%;
   margin-top: 1.25rem;
-  padding: 1rem 1.25rem;
-  border-radius: 999px;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.75rem;
   background: var(--brand-fill);
   box-shadow: var(--brand-shadow);
   color: var(--on-brand);
   font-size: 1.05rem;
   font-weight: 700;
-  transition: transform 0.25s cubic-bezier(0.77, 0, 0.18, 1);
+  transition: filter 0.15s;
 }
 
 .subscribe:hover:not(:disabled) {
-  transform: translateY(-2px);
+  filter: brightness(0.9);
 }
 
 .subscribe:disabled {
@@ -191,10 +189,10 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  background: #0c0c10;
-  color: #fff;
-  font-size: 0.8rem;
+  border-radius: 0.375rem;
+  background: #1a1a1a;
+  color: #f43f5e;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -205,7 +203,7 @@
 }
 
 .big::after {
-  background: linear-gradient(to right, rgb(8 8 12 / 0.92), rgb(8 8 12 / 0.7) 55%, rgb(8 8 12 / 0.45));
+  background: linear-gradient(to right, #1c1e21 40%, rgb(28 30 33 / 0.6));
 }
 
 @media (min-width: 640px) {
@@ -215,9 +213,8 @@
 }
 
 .bigTitle {
-  font-family: var(--font-archivo);
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 800;
-  font-stretch: 88%;
   letter-spacing: -0.025em;
   font-size: clamp(2.2rem, 5vw, 3.2rem);
   line-height: 1;
@@ -225,18 +222,17 @@
 }
 
 .bigTitle em {
-  font-family: var(--font-instrument), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-stretch: 100%;
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-style: normal;
+  color: #f43f5e;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 0.375rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
   font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -249,16 +245,15 @@
 }
 
 .bigPrice {
-  font-family: var(--font-archivo);
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 800;
-  font-stretch: 88%;
   font-size: clamp(2.2rem, 5vw, 3.2rem);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .muted {
-  color: rgb(255 255 255 / 0.6);
+  color: #828282;
 }
 
 /* Curseur : rail de verre, remplissage blanc, poignée blanche. */
@@ -266,17 +261,17 @@
   position: relative;
   height: 2.75rem;
   margin-top: 0.75rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.75rem;
+  background: #131416;
+  border: 1px solid rgb(255 255 255 / 0.05);
 }
 
 .fill {
   position: absolute;
   inset-block: 0;
   left: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.55), #fff);
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #be123c, #f43f5e);
   transition: width 0.2s ease-out;
 }
 
@@ -297,9 +292,9 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 999px;
+  border-radius: 0.75rem;
   background: #fff;
-  color: #0c0c10;
+  color: #1a1a1a;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
   transform: translateX(-50%);
   pointer-events: none;
@@ -320,18 +315,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.85rem 1.6rem;
-  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
   background: #fff;
-  color: #0c0c10;
+  color: #1a1a1a;
+  box-shadow: inset 0 -3px 0 0 rgb(0 0 0 / 0.15);
   font-size: 1rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 0.25s cubic-bezier(0.77, 0, 0.18, 1);
+  transition: filter 0.15s;
 }
 
 .buyLight:hover:not(:disabled) {
-  transform: translateY(-2px);
+  filter: brightness(0.9);
 }
 
 .buyLight:disabled {

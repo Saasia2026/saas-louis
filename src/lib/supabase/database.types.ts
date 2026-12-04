@@ -450,6 +450,65 @@ export type Database = {
           },
         ]
       }
+      creations: {
+        Row: {
+          created_at: string
+          credits_cost: number
+          error: string | null
+          id: string
+          model: string
+          output: string
+          outputs: string[]
+          page: string
+          params: Json
+          prompt: string | null
+          request_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credits_cost?: number
+          error?: string | null
+          id?: string
+          model: string
+          output: string
+          outputs?: string[]
+          page: string
+          params?: Json
+          prompt?: string | null
+          request_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits_cost?: number
+          error?: string | null
+          id?: string
+          model?: string
+          output?: string
+          outputs?: string[]
+          page?: string
+          params?: Json
+          prompt?: string | null
+          request_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       influencers: {
         Row: {
           created_at: string
@@ -1048,6 +1107,7 @@ export type Database = {
         Returns: number
       }
       fail_generation: { Args: { p_generation_id: string }; Returns: undefined }
+      fail_creation: { Args: { p_error?: string; p_id: string }; Returns: undefined }
       fail_influencer: { Args: { p_id: string }; Returns: undefined }
       fail_virality_analysis: { Args: { p_id: string }; Returns: undefined }
       feed_track: {
@@ -1081,6 +1141,18 @@ export type Database = {
           p_metadata?: Json
           p_prompt: string
           p_twin_id: string
+        }
+        Returns: string
+      }
+      start_creation: {
+        Args: {
+          p_credits: number
+          p_model: string
+          p_output: string
+          p_page: string
+          p_params: Json
+          p_prompt: string
+          p_user_id: string
         }
         Returns: string
       }

@@ -1,0 +1,8383 @@
+[
+ {
+  "id": "alibaba/happy-horse/image-to-video",
+  "family": "alibaba/happy-horse",
+  "name": "Happy Horse 1.0",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.28,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/happy-horse/reference-to-video",
+  "family": "alibaba/happy-horse",
+  "name": "Happy Horse 1.0",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.28,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/happy-horse/text-to-video",
+  "family": "alibaba/happy-horse",
+  "name": "Happy Horse 1.0",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.28,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/happy-horse/v1.1/image-to-video",
+  "family": "alibaba/happy-horse/v1.1",
+  "name": "Happy Horse 1.1",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.18,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/happy-horse/v1.1/reference-to-video",
+  "family": "alibaba/happy-horse/v1.1",
+  "name": "Happy Horse 1.1",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.18,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/happy-horse/v1.1/text-to-video",
+  "family": "alibaba/happy-horse/v1.1",
+  "name": "Happy Horse 1.1",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.18,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/qwen-image-3/edit",
+  "family": "alibaba/qwen-image-3",
+  "name": "Qwen Image 3",
+  "maker": "Alibaba",
+  "output": "image",
+  "variant": "edit",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 3
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k"
+    ],
+    "default": "1k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:3",
+     "3:2",
+     "3:4",
+     "4:3",
+     "7:9",
+     "9:7",
+     "9:16",
+     "16:9",
+     "21:9"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.04,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/qwen-image-3/text-to-image",
+  "family": "alibaba/qwen-image-3",
+  "name": "Qwen Image 3",
+  "maker": "Alibaba",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k"
+    ],
+    "default": "1k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:3",
+     "3:2",
+     "3:4",
+     "4:3",
+     "7:9",
+     "9:7",
+     "9:16",
+     "16:9",
+     "21:9"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.04,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/wan-3.0-prime/image-to-video",
+  "family": "alibaba/wan-3.0-prime",
+  "name": "Wan 3.0 Prime",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.051,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.105,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.21,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/wan-3.0-prime/reference-to-video",
+  "family": "alibaba/wan-3.0-prime",
+  "name": "Wan 3.0 Prime",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.051,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.1013,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.051,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.105,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.2084,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.105,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.21,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.4341,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.21,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/wan-3.0-prime/text-to-video",
+  "family": "alibaba/wan-3.0-prime",
+  "name": "Wan 3.0 Prime",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.051,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.105,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.21,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/wan-3.0/image-to-video",
+  "family": "alibaba/wan-3.0",
+  "name": "Wan 3.0",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0375,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.15,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/wan-3.0/reference-to-video",
+  "family": "alibaba/wan-3.0",
+  "name": "Wan 3.0",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0375,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.0747,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.0375,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.1493,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.15,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.3011,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.15,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   }
+  ]
+ },
+ {
+  "id": "alibaba/wan-3.0/text-to-video",
+  "family": "alibaba/wan-3.0",
+  "name": "Wan 3.0",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0375,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.15,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.0/image-to-video",
+  "family": "bytedance/seedance-2.0",
+  "name": "Seedance 2.0",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0804,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.1735,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.4293,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 0.8907,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.0/reference-to-video",
+  "family": "bytedance/seedance-2.0",
+  "name": "Seedance 2.0",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 3
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 9
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 3
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0991,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.0804,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.0991,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2128,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.1735,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.2128,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.5183,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.4293,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.5183,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 1.0669,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.8907,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 1.0669,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.0/text-to-video",
+  "family": "bytedance/seedance-2.0",
+  "name": "Seedance 2.0",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0804,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.1735,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.4293,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 0.8907,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.5/image-to-video",
+  "family": "bytedance/seedance-2.5",
+  "name": "Seedance 2.5",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1177,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.2647,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.6518,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.5/reference-to-video",
+  "family": "bytedance/seedance-2.5",
+  "name": "Seedance 2.5",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1387,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.1177,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.1387,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2647,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.6518,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.5/text-to-video",
+  "family": "bytedance/seedance-2.5",
+  "name": "Seedance 2.5",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "output_format",
+    "kind": "enum",
+    "options": [
+     "mp4",
+     "mov"
+    ],
+    "default": "mp4"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1177,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.2647,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.6518,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.5/video-edit",
+  "family": "bytedance/seedance-2.5",
+  "name": "Seedance 2.5",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1387,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.5/video-extend",
+  "family": "bytedance/seedance-2.5",
+  "name": "Seedance 2.5",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "extend",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1387,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedream/v5.0/pro/edit",
+  "family": "bytedance/seedream/v5.0/pro",
+  "name": "Seedream 5.0 Pro",
+  "maker": "ByteDance",
+  "output": "image",
+  "variant": "edit",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "1.5k",
+     "2k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "4:3",
+     "16:9",
+     "3:2",
+     "21:9",
+     "3:4",
+     "9:16",
+     "2:3"
+    ],
+    "default": "1:1"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.054,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.054,
+    "u": "img",
+    "c": {
+     "resolution": "1.5k"
+    }
+   },
+   {
+    "a": 0.108,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedream/v5.0/pro/text-to-image",
+  "family": "bytedance/seedream/v5.0/pro",
+  "name": "Seedream 5.0 Pro",
+  "maker": "ByteDance",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "1.5k",
+     "2k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "4:3",
+     "16:9",
+     "3:2",
+     "21:9",
+     "3:4",
+     "9:16",
+     "2:3"
+    ],
+    "default": "1:1"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.054,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.054,
+    "u": "img",
+    "c": {
+     "resolution": "1.5k"
+    }
+   },
+   {
+    "a": 0.108,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "higgsfield-ai/soul/standard",
+  "family": "higgsfield-ai/soul",
+  "name": "Soul",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "batch_size",
+    "kind": "enum",
+    "options": [
+     "1",
+     "4"
+    ],
+    "default": "1",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "9:16",
+     "16:9",
+     "4:3",
+     "3:4",
+     "1:1",
+     "2:3",
+     "3:2"
+    ],
+    "default": "4:3"
+   },
+   {
+    "key": "enhance_prompt",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0938,
+    "u": "img",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1875,
+    "u": "img",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "higgsfield-ai/soul/v2/image-to-image",
+  "family": "higgsfield-ai/soul/v2",
+  "name": "Soul 2",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "edit",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "batch_size",
+    "kind": "enum",
+    "options": [
+     "1",
+     "4"
+    ],
+    "default": "1",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "9:16",
+     "16:9",
+     "4:3",
+     "3:4",
+     "1:1",
+     "2:3",
+     "3:2"
+    ],
+    "default": "4:3"
+   },
+   {
+    "key": "enhance_prompt",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0032,
+    "u": "img",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.0057,
+    "u": "img",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "higgsfield-ai/soul/v2/standard",
+  "family": "higgsfield-ai/soul/v2",
+  "name": "Soul 2",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "batch_size",
+    "kind": "enum",
+    "options": [
+     "1",
+     "4"
+    ],
+    "default": "1",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "9:16",
+     "16:9",
+     "4:3",
+     "3:4",
+     "1:1",
+     "2:3",
+     "3:2"
+    ],
+    "default": "4:3"
+   },
+   {
+    "key": "enhance_prompt",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0032,
+    "u": "img",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.0057,
+    "u": "img",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "higgsfield/ads-studio/v1.0",
+  "family": "higgsfield/ads-studio",
+  "name": "Ads Studio",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "ads",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "niche",
+    "kind": "text"
+   },
+   {
+    "key": "language",
+    "kind": "text"
+   },
+   {
+    "key": "target_audience",
+    "kind": "text"
+   },
+   {
+    "key": "batch_size",
+    "kind": "int",
+    "min": 1,
+    "max": 8,
+    "default": 1
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "4:5",
+     "5:4",
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "21:9",
+     "3:2",
+     "2:3",
+     "2:1",
+     "1:2"
+    ],
+    "default": "1:1"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.084,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "higgsfield/cinema-studio/4.0",
+  "family": "higgsfield/cinema-studio",
+  "name": "Cinema Studio 4.0",
+  "maker": "Owarde",
+  "output": "video",
+  "variant": "cinema",
+  "page": "cinema",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "era",
+    "kind": "enum",
+    "options": [
+     "1960s",
+     "1980s",
+     "1990s",
+     "2000s",
+     "2020s"
+    ]
+   },
+   {
+    "key": "genre",
+    "kind": "enum",
+    "options": [
+     "epic",
+     "drama",
+     "noir",
+     "comedy",
+     "horror",
+     "action"
+    ]
+   },
+   {
+    "key": "light",
+    "kind": "enum",
+    "options": [
+     "silhouette",
+     "practicals",
+     "window",
+     "overhead-fall",
+     "contre-jour",
+     "soft-cross"
+    ]
+   },
+   {
+    "key": "pacing",
+    "kind": "enum",
+    "options": [
+     "chaotic",
+     "dynamic",
+     "calm",
+     "single-shot"
+    ]
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "camera_lens",
+    "kind": "enum",
+    "options": [
+     "clean-sharp",
+     "anamorphic",
+     "vintage-anamorphic",
+     "warm-vintage",
+     "halation-vintage"
+    ]
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "camera_model",
+    "kind": "enum",
+    "options": [
+     "modern",
+     "35mm-film",
+     "8mm-film",
+     "dv-camcorder"
+    ]
+   },
+   {
+    "key": "color_palette",
+    "kind": "enum",
+    "options": [
+     "static-noon",
+     "twilight-fable",
+     "back-row-kissing-seats",
+     "on-the-other-side-of-the-porthole",
+     "the-emerald-ambush",
+     "highway-standoff",
+     "the-faded-fresco",
+     "oil-ochre",
+     "the-mountain-convent",
+     "ghost-in-the-code",
+     "pink-velvet",
+     "two-days-to-the-horizon",
+     "industrial-fog",
+     "stairs-go-up",
+     "field-post",
+     "home-is-the-next-gas-station",
+     "glossy-flesh",
+     "the-crimson-ballet",
+     "neon-rain-at-midnight",
+     "the-morning-after-rain",
+     "the-iron-borough",
+     "the-ground",
+     "the-investigation",
+     "turquoise-mirage",
+     "a-dream-in-color",
+     "breakfast-on-schedule",
+     "favela-gold",
+     "a-hotel-for-one",
+     "after-dark",
+     "crimson-vigi",
+     "the-neighbors-saw-everything",
+     "the-grey-channel",
+     "mirage-at-noon",
+     "bubblegum-boulevard",
+     "yellow-room",
+     "the-earth-keeps-things-reluctantly",
+     "tropic-fever-dream",
+     "bioluminescent-night",
+     "dont-turn-it-off-im-watching",
+     "the-silk-curtain-falls",
+     "the-butterfly",
+     "playtime",
+     "wallpaper-romance",
+     "overtime",
+     "the-way-home-is-longer",
+     "everyone-speaks-in-whispers",
+     "runaway-summer",
+     "amber-wasteland",
+     "the-circus",
+     "gasoline-sunset"
+    ]
+   },
+   {
+    "key": "camera_aperture",
+    "kind": "enum",
+    "options": [
+     "f14-wide-open",
+     "f4-moderate",
+     "f11-deep-focus"
+    ]
+   },
+   {
+    "key": "camera_movement",
+    "kind": "enum",
+    "options": [
+     "snorricam",
+     "robot-arm",
+     "tilt-up",
+     "rack-focus",
+     "tilt-down",
+     "pov",
+     "pan-left",
+     "crane-up",
+     "pan-right",
+     "crane-down",
+     "side-tracking",
+     "pedestal-up",
+     "pedestal-down",
+     "handheld",
+     "tracking",
+     "drone-orbit",
+     "dolly-zoom",
+     "aerial-pullback",
+     "static-shot",
+     "bullet-time",
+     "whip-pan",
+     "slow-zoom-in",
+     "arc-left",
+     "slow-zoom-out",
+     "arc-right",
+     "truck-right",
+     "dolly-in",
+     "truck-left",
+     "dolly-out",
+     "slider-right",
+     "crush-zoom",
+     "slider-left",
+     "helicopter-shot"
+    ]
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.2057,
+    "u": "s",
+    "c": {
+     "resolution": "480p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.4623,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   }
+  ]
+ },
+ {
+  "id": "ideogram/v4.0",
+  "family": "ideogram",
+  "name": "Ideogram 4.0",
+  "maker": "Ideogram",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "1:2",
+     "2:1",
+     "2:3",
+     "3:2",
+     "4:5",
+     "5:4",
+     "9:16",
+     "16:9",
+     "5:8",
+     "8:5",
+     "3:4",
+     "4:3",
+     "9:22",
+     "22:9",
+     "9:23",
+     "23:9",
+     "3:8",
+     "8:3",
+     "5:12",
+     "12:5",
+     "1:3",
+     "3:1"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "rendering_speed",
+    "kind": "enum",
+    "options": [
+     "TURBO",
+     "DEFAULT",
+     "QUALITY"
+    ],
+    "default": "DEFAULT"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.03,
+    "u": "img"
+   }
+  ]
+ },
+ {
+  "id": "kling-image/v4.0/edit",
+  "family": "kling-image/v4.0",
+  "name": "Kling Image 4.0",
+  "maker": "Kling",
+  "output": "image",
+  "variant": "edit",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "2k",
+     "4k",
+     "8k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3",
+     "21:9",
+     "auto"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.063,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   },
+   {
+    "a": 0.094,
+    "u": "img",
+    "c": {
+     "resolution": "4k"
+    }
+   },
+   {
+    "a": 0.157,
+    "u": "img",
+    "c": {
+     "resolution": "8k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-image/v4.0/edit/series",
+  "family": "kling-image/v4.0/series",
+  "name": "Kling Image 4.0 Series",
+  "maker": "Kling",
+  "output": "image",
+  "variant": "edit",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "2k",
+     "4k",
+     "8k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3",
+     "21:9",
+     "auto"
+    ],
+    "default": "auto"
+   },
+   {
+    "key": "series_amount",
+    "required": true,
+    "kind": "int",
+    "min": 2,
+    "max": 10
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.063,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   },
+   {
+    "a": 0.094,
+    "u": "img",
+    "c": {
+     "resolution": "4k"
+    }
+   },
+   {
+    "a": 0.157,
+    "u": "img",
+    "c": {
+     "resolution": "8k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-image/v4.0/text-to-image",
+  "family": "kling-image/v4.0",
+  "name": "Kling Image 4.0",
+  "maker": "Kling",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "2k",
+     "4k",
+     "8k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3",
+     "21:9",
+     "auto"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.063,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   },
+   {
+    "a": 0.094,
+    "u": "img",
+    "c": {
+     "resolution": "4k"
+    }
+   },
+   {
+    "a": 0.157,
+    "u": "img",
+    "c": {
+     "resolution": "8k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-image/v4.0/text-to-image/series",
+  "family": "kling-image/v4.0/series",
+  "name": "Kling Image 4.0 Series",
+  "maker": "Kling",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "2k",
+     "4k",
+     "8k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3",
+     "21:9",
+     "auto"
+    ],
+    "default": "auto"
+   },
+   {
+    "key": "series_amount",
+    "required": true,
+    "kind": "int",
+    "min": 2,
+    "max": 10
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.063,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   },
+   {
+    "a": 0.094,
+    "u": "img",
+    "c": {
+     "resolution": "4k"
+    }
+   },
+   {
+    "a": 0.157,
+    "u": "img",
+    "c": {
+     "resolution": "8k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/motion-control/pro",
+  "family": "kling-video/motion-control/pro",
+  "name": "Kling 2.6 Motion Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "motion",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "keep_original_sound",
+    "kind": "enum",
+    "options": [
+     "yes",
+     "no"
+    ],
+    "default": "yes"
+   },
+   {
+    "key": "character_orientation",
+    "kind": "enum",
+    "options": [
+     "image",
+     "video"
+    ],
+    "default": "video"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0779,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "kling-video/motion-control/std",
+  "family": "kling-video/motion-control/std",
+  "name": "Kling 2.6 Motion",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "motion",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "keep_original_sound",
+    "kind": "enum",
+    "options": [
+     "yes",
+     "no"
+    ],
+    "default": "yes"
+   },
+   {
+    "key": "character_orientation",
+    "kind": "enum",
+    "options": [
+     "image",
+     "video"
+    ],
+    "default": "video"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0523,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "kling-video/o3/first-last-frame",
+  "family": "kling-video/o3",
+  "name": "Kling O3",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "frames",
+  "page": "video",
+  "fields": [
+   {
+    "key": "last_frame_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "first_frame_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro",
+     "4k"
+    ],
+    "default": "pro"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "off"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ]
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0683,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.086,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0911,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1075,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0683,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.086,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0911,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1075,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/o3/image-reference",
+  "family": "kling-video/o3",
+  "name": "Kling O3",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "last_frame_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "first_frame_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro",
+     "4k"
+    ],
+    "default": "std"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "off"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ]
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0683,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.086,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0911,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1075,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0683,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.086,
+    "u": "s",
+    "c": {
+     "sound": "off",
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0911,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1075,
+    "u": "s",
+    "c": {
+     "sound": "on",
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/o3/video-edit",
+  "family": "kling-video/o3",
+  "name": "Kling O3",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 4
+   },
+   {
+    "key": "video_urls",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro",
+     "4k"
+    ],
+    "default": "pro"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0945,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1263,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/o3/video-reference",
+  "family": "kling-video/o3",
+  "name": "Kling O3",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "remake",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 4
+   },
+   {
+    "key": "video_urls",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro"
+    ],
+    "default": "pro"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 10,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ]
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0945,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1263,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0945,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1263,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/omni/first-last-frame",
+  "family": "kling-video/omni",
+  "name": "Kling Omni",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "frames",
+  "page": "video",
+  "fields": [
+   {
+    "key": "last_frame_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "first_frame_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro"
+    ],
+    "default": "pro"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0632,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.0837,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0632,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.0837,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0632,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.0837,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/omni/image-reference",
+  "family": "kling-video/omni",
+  "name": "Kling Omni",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro"
+    ],
+    "default": "pro"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 10,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0632,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.0837,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0632,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.0837,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/omni/video-edit",
+  "family": "kling-video/omni",
+  "name": "Kling Omni",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 4
+   },
+   {
+    "key": "video_urls",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro"
+    ],
+    "default": "pro"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0945,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1252,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/omni/video-reference",
+  "family": "kling-video/omni",
+  "name": "Kling Omni",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "remake",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 4
+   },
+   {
+    "key": "video_urls",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "mode",
+    "kind": "enum",
+    "options": [
+     "std",
+     "pro"
+    ],
+    "default": "pro"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 10,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0945,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1252,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   },
+   {
+    "a": 0.0945,
+    "u": "s",
+    "c": {
+     "mode": "std"
+    }
+   },
+   {
+    "a": 0.1252,
+    "u": "s",
+    "c": {
+     "mode": "pro"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v2.5-turbo/pro/image-to-video",
+  "family": "kling-video/v2.5-turbo/pro",
+  "name": "Kling 2.5 Turbo Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0525,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v2.5-turbo/pro/text-to-video",
+  "family": "kling-video/v2.5-turbo/pro",
+  "name": "Kling 2.5 Turbo Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0525,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v2.5-turbo/standard/image-to-video",
+  "family": "kling-video/v2.5-turbo/standard",
+  "name": "Kling 2.5 Turbo",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0315,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v2.6/pro/image-to-video",
+  "family": "kling-video/v2.6/pro",
+  "name": "Kling 2.6 Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ]
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0666,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1332,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0666,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1332,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0666,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1332,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v2.6/pro/text-to-video",
+  "family": "kling-video/v2.6/pro",
+  "name": "Kling 2.6 Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0666,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1332,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0666,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1332,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0666,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1332,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0-turbo/image-to-video",
+  "family": "kling-video/v3.0-turbo",
+  "name": "Kling 3.0 Turbo",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0839,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1049,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0-turbo/text-to-video",
+  "family": "kling-video/v3.0-turbo",
+  "name": "Kling 3.0 Turbo",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0839,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1049,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0/4k/image-to-video",
+  "family": "kling-video/v3.0/4k",
+  "name": "Kling 3.0 4K",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "last_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.3151,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0/4k/text-to-video",
+  "family": "kling-video/v3.0/4k",
+  "name": "Kling 3.0 4K",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.3151,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0/pro/image-to-video",
+  "family": "kling-video/v3.0/pro",
+  "name": "Kling 3.0 Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "last_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0962,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1443,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0962,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1443,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0/pro/text-to-video",
+  "family": "kling-video/v3.0/pro",
+  "name": "Kling 3.0 Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0962,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1443,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0962,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1443,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0/std/image-to-video",
+  "family": "kling-video/v3.0/std",
+  "name": "Kling 3.0",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "last_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0714,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1071,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   },
+   {
+    "a": 0.0714,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1071,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3.0/std/text-to-video",
+  "family": "kling-video/v3.0/std",
+  "name": "Kling 3.0",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "sound",
+    "kind": "enum",
+    "options": [
+     "on",
+     "off"
+    ],
+    "default": "on"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0714,
+    "u": "s",
+    "c": {
+     "sound": "off"
+    }
+   },
+   {
+    "a": 0.1071,
+    "u": "s",
+    "c": {
+     "sound": "on"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3/motion-control/pro",
+  "family": "kling-video/v3/motion-control/pro",
+  "name": "Kling 3.0 Motion Pro",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "motion",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "keep_original_sound",
+    "kind": "enum",
+    "options": [
+     "yes",
+     "no"
+    ],
+    "default": "yes"
+   },
+   {
+    "key": "character_orientation",
+    "kind": "enum",
+    "options": [
+     "image",
+     "video"
+    ],
+    "default": "video"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1189,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v3/motion-control/std",
+  "family": "kling-video/v3/motion-control/std",
+  "name": "Kling 3.0 Motion",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "motion",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "keep_original_sound",
+    "kind": "enum",
+    "options": [
+     "yes",
+     "no"
+    ],
+    "default": "yes"
+   },
+   {
+    "key": "character_orientation",
+    "kind": "enum",
+    "options": [
+     "image",
+     "video"
+    ],
+    "default": "video"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.092,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0-flash/image-to-video",
+  "family": "kling-video/v4.0-flash",
+  "name": "Kling 4.0 Flash",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 20,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.094,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0-flash/reference-to-video",
+  "family": "kling-video/v4.0-flash",
+  "name": "Kling 4.0 Flash",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 20,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "9:16",
+     "1:1",
+     "adaptive"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.094,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.094,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.063,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.094,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0-flash/text-to-video",
+  "family": "kling-video/v4.0-flash",
+  "name": "Kling 4.0 Flash",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 20,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.094,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0-flash/video-edit",
+  "family": "kling-video/v4.0-flash",
+  "name": "Kling 4.0 Flash",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 20,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "9:16",
+     "1:1",
+     "adaptive"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.063,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.063,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.063,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0/image-to-video",
+  "family": "kling-video/v4.0",
+  "name": "Kling 4.0",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 8
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "dynamic_range",
+    "kind": "enum",
+    "options": [
+     "sdr",
+     "hdr"
+    ],
+    "default": "sdr"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1257,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.1257,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.1879,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.2349,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr"
+    }
+   },
+   {
+    "a": 0.1879,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.2349,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr"
+    }
+   },
+   {
+    "a": 0.549,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.627,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr"
+    }
+   },
+   {
+    "a": 0.549,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.627,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0/reference-to-video",
+  "family": "kling-video/v4.0",
+  "name": "Kling 4.0",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "9:16",
+     "1:1",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "dynamic_range",
+    "kind": "enum",
+    "options": [
+     "sdr",
+     "hdr"
+    ],
+    "default": "sdr"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1257,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.1544,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.1879,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.2349,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.2336,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2806,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.549,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.627,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.329,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.368,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0/text-to-video",
+  "family": "kling-video/v4.0",
+  "name": "Kling 4.0",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "9:16",
+     "1:1"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "dynamic_range",
+    "kind": "enum",
+    "options": [
+     "sdr",
+     "hdr"
+    ],
+    "default": "sdr"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1257,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.1257,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.1879,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.2349,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr"
+    }
+   },
+   {
+    "a": 0.1879,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.2349,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr"
+    }
+   },
+   {
+    "a": 0.549,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.627,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr"
+    }
+   },
+   {
+    "a": 0.549,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr"
+    }
+   },
+   {
+    "a": 0.627,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kling-video/v4.0/video-edit",
+  "family": "kling-video/v4.0",
+  "name": "Kling 4.0",
+  "maker": "Kling",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 3,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p",
+     "4k"
+    ],
+    "default": "1080p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "9:16",
+     "1:1",
+     "adaptive"
+    ],
+    "default": "adaptive"
+   },
+   {
+    "key": "dynamic_range",
+    "kind": "enum",
+    "options": [
+     "sdr",
+     "hdr"
+    ],
+    "default": "sdr"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.1544,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.1544,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2336,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2806,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2336,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.2806,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "dynamic_range": "hdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.329,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.368,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.329,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "sdr",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.368,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "dynamic_range": "hdr",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "lightricks/ltx-2.5/image-to-video/fast",
+  "family": "lightricks/ltx-2.5/fast",
+  "name": "LTX 2.5 Fast",
+  "maker": "Lightricks",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "fps",
+    "kind": "enum",
+    "options": [
+     "24",
+     "25",
+     "48",
+     "50"
+    ],
+    "default": "25",
+    "numeric": true
+   },
+   {
+    "key": "duration",
+    "required": true,
+    "kind": "enum",
+    "options": [
+     "6",
+     "8",
+     "10"
+    ],
+    "default": "6",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p",
+     "2k",
+     "4k"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "camera_movement",
+    "kind": "enum",
+    "options": [
+     "dolly_in",
+     "dolly_out",
+     "dolly_left",
+     "dolly_right",
+     "jib_up",
+     "jib_down",
+     "static",
+     "focus_shift"
+    ]
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.09,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.13,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 0.19,
+    "u": "s",
+    "c": {
+     "resolution": "2k"
+    }
+   },
+   {
+    "a": 0.3,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "lightricks/ltx-2.5/image-to-video/pro",
+  "family": "lightricks/ltx-2.5/pro",
+  "name": "LTX 2.5 Pro",
+  "maker": "Lightricks",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "fps",
+    "kind": "enum",
+    "options": [
+     "24",
+     "25",
+     "50"
+    ],
+    "default": "25",
+    "numeric": true
+   },
+   {
+    "key": "duration",
+    "required": true,
+    "kind": "enum",
+    "options": [
+     "6",
+     "8",
+     "10"
+    ],
+    "default": "6",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "camera_movement",
+    "kind": "enum",
+    "options": [
+     "dolly_in",
+     "dolly_out",
+     "dolly_left",
+     "dolly_right",
+     "jib_up",
+     "jib_down",
+     "static",
+     "focus_shift"
+    ]
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.17,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "lightricks/ltx-2.5/text-to-video/fast",
+  "family": "lightricks/ltx-2.5/fast",
+  "name": "LTX 2.5 Fast",
+  "maker": "Lightricks",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "fps",
+    "kind": "enum",
+    "options": [
+     "24",
+     "25",
+     "48",
+     "50"
+    ],
+    "default": "25",
+    "numeric": true
+   },
+   {
+    "key": "duration",
+    "required": true,
+    "kind": "enum",
+    "options": [
+     "6",
+     "8",
+     "10"
+    ],
+    "default": "6",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p",
+     "2k",
+     "4k"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "camera_movement",
+    "kind": "enum",
+    "options": [
+     "dolly_in",
+     "dolly_out",
+     "dolly_left",
+     "dolly_right",
+     "jib_up",
+     "jib_down",
+     "static",
+     "focus_shift"
+    ]
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.09,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.13,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 0.19,
+    "u": "s",
+    "c": {
+     "resolution": "2k"
+    }
+   },
+   {
+    "a": 0.3,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "lightricks/ltx-2.5/text-to-video/pro",
+  "family": "lightricks/ltx-2.5/pro",
+  "name": "LTX 2.5 Pro",
+  "maker": "Lightricks",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "fps",
+    "kind": "enum",
+    "options": [
+     "24",
+     "25",
+     "50"
+    ],
+    "default": "25",
+    "numeric": true
+   },
+   {
+    "key": "duration",
+    "required": true,
+    "kind": "enum",
+    "options": [
+     "6",
+     "8",
+     "10"
+    ],
+    "default": "6",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "camera_movement",
+    "kind": "enum",
+    "options": [
+     "dolly_in",
+     "dolly_out",
+     "dolly_left",
+     "dolly_right",
+     "jib_up",
+     "jib_down",
+     "static",
+     "focus_shift"
+    ]
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.17,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "marketing-studio/image",
+  "family": "marketing-studio/image",
+  "name": "Marketing Image",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 16
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "quality",
+    "kind": "enum",
+    "options": [
+     "low",
+     "medium",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k",
+     "4k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "16:9",
+     "9:16",
+     "21:9"
+    ],
+    "default": "auto"
+   },
+   {
+    "key": "enhance_prompt",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0162,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.0222,
+    "u": "img",
+    "c": {
+     "resolution": "2k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.7219,
+    "u": "img",
+    "c": {
+     "resolution": "4k",
+     "quality": "high"
+    }
+   }
+  ]
+ },
+ {
+  "id": "marketing-studio/image/flare",
+  "family": "marketing-studio/image/flare",
+  "name": "Marketing Image Flare",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 16
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "quality",
+    "kind": "enum",
+    "options": [
+     "low",
+     "medium",
+     "high",
+     "xhigh",
+     "max"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k",
+     "4k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "16:9",
+     "9:16",
+     "21:9"
+    ],
+    "default": "auto"
+   },
+   {
+    "key": "enhance_prompt",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0126,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.0162,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.0222,
+    "u": "img",
+    "c": {
+     "resolution": "2k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.7219,
+    "u": "img",
+    "c": {
+     "resolution": "4k",
+     "quality": "max"
+    }
+   }
+  ]
+ },
+ {
+  "id": "marketing-studio/image/sunburst",
+  "family": "marketing-studio/image/sunburst",
+  "name": "Marketing Image Sunburst",
+  "maker": "Owarde",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 16
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "quality",
+    "kind": "enum",
+    "options": [
+     "low",
+     "medium",
+     "high",
+     "xhigh",
+     "max"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k",
+     "4k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "16:9",
+     "9:16",
+     "21:9"
+    ],
+    "default": "auto"
+   },
+   {
+    "key": "enhance_prompt",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0126,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.0162,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.0222,
+    "u": "img",
+    "c": {
+     "resolution": "2k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.7219,
+    "u": "img",
+    "c": {
+     "resolution": "4k",
+     "quality": "max"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/h3-highspeed/image-to-video",
+  "family": "minimax/h3-highspeed",
+  "name": "MiniMax H3 Highspeed",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480P",
+     "768P"
+    ],
+    "default": "768P"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "adaptive",
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/h3-highspeed/reference-to-video",
+  "family": "minimax/h3-highspeed",
+  "name": "MiniMax H3 Highspeed",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 3
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 9
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 3
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480P",
+     "768P"
+    ],
+    "default": "768P"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "adaptive",
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/h3-highspeed/text-to-video",
+  "family": "minimax/h3-highspeed",
+  "name": "MiniMax H3 Highspeed",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480P",
+     "768P"
+    ],
+    "default": "768P"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "adaptive",
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/h3-lite/image-to-video",
+  "family": "minimax/h3-lite",
+  "name": "MiniMax H3 Lite",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480P",
+     "768P"
+    ],
+    "default": "768P"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "adaptive",
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/h3-lite/reference-to-video",
+  "family": "minimax/h3-lite",
+  "name": "MiniMax H3 Lite",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 3
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 9
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 3
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480P",
+     "768P"
+    ],
+    "default": "768P"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/h3-lite/text-to-video",
+  "family": "minimax/h3-lite",
+  "name": "MiniMax H3 Lite",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480P",
+     "768P"
+    ],
+    "default": "768P"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "adaptive",
+     "21:9",
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "480P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   },
+   {
+    "a": 0.04,
+    "u": "s",
+    "c": {
+     "resolution": "768P"
+    }
+   }
+  ]
+ },
+ {
+  "id": "minimax/hailuo-2.3/standard/image-to-video",
+  "family": "minimax/hailuo-2.3/standard",
+  "name": "Hailuo 2.3",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "6",
+     "10"
+    ],
+    "default": "6",
+    "numeric": true
+   },
+   {
+    "key": "prompt_optimizer",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0467,
+    "u": "s"
+   },
+   {
+    "a": 0.056,
+    "u": "s"
+   }
+  ]
+ },
+ {
+  "id": "minimax/hailuo-2.3/standard/text-to-video",
+  "family": "minimax/hailuo-2.3/standard",
+  "name": "Hailuo 2.3",
+  "maker": "MiniMax",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "6",
+     "10"
+    ],
+    "default": "6",
+    "numeric": true
+   },
+   {
+    "key": "prompt_optimizer",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0467,
+    "u": "s",
+    "c": {
+     "resolution": "768p"
+    }
+   },
+   {
+    "a": 0.056,
+    "u": "s",
+    "c": {
+     "resolution": "768p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pixverse/v6/image-to-video",
+  "family": "pixverse/v6",
+  "name": "PixVerse V6",
+  "maker": "PixVerse",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 1,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "360p",
+     "540p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "360p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.035,
+    "u": "s",
+    "c": {
+     "resolution": "360p",
+     "generate_audio": "true"
+    }
+   },
+   {
+    "a": 0.035,
+    "u": "s",
+    "c": {
+     "resolution": "540p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.045,
+    "u": "s",
+    "c": {
+     "resolution": "540p",
+     "generate_audio": "true"
+    }
+   },
+   {
+    "a": 0.045,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "generate_audio": "true"
+    }
+   },
+   {
+    "a": 0.09,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.115,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "generate_audio": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pixverse/v6/text-to-video",
+  "family": "pixverse/v6",
+  "name": "PixVerse V6",
+  "maker": "PixVerse",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 1,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "360p",
+     "540p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.025,
+    "u": "s",
+    "c": {
+     "resolution": "360p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.035,
+    "u": "s",
+    "c": {
+     "resolution": "360p",
+     "generate_audio": "true"
+    }
+   },
+   {
+    "a": 0.035,
+    "u": "s",
+    "c": {
+     "resolution": "540p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.045,
+    "u": "s",
+    "c": {
+     "resolution": "540p",
+     "generate_audio": "true"
+    }
+   },
+   {
+    "a": 0.045,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "generate_audio": "true"
+    }
+   },
+   {
+    "a": 0.09,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "generate_audio": "false"
+    }
+   },
+   {
+    "a": 0.115,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "generate_audio": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "recraft/v4.1/pro/text-to-image",
+  "family": "recraft/v4.1/pro",
+  "name": "Recraft V4.1 Pro",
+  "maker": "Recraft",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "2k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:1",
+     "1:2",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "5:4",
+     "4:5",
+     "6:10",
+     "14:10",
+     "10:14",
+     "16:9",
+     "9:16"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "output_format",
+    "kind": "enum",
+    "options": [
+     "jpg",
+     "png",
+     "webp"
+    ],
+    "default": "jpg"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.21,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "recraft/v4.1/text-to-image",
+  "family": "recraft/v4.1",
+  "name": "Recraft V4.1",
+  "maker": "Recraft",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k"
+    ],
+    "default": "1k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:1",
+     "1:2",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "5:4",
+     "4:5",
+     "6:10",
+     "14:10",
+     "10:14",
+     "16:9",
+     "9:16"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "output_format",
+    "kind": "enum",
+    "options": [
+     "jpg",
+     "png",
+     "webp"
+    ],
+    "default": "jpg"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.035,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "recraft/v4.1/utility/pro/text-to-image",
+  "family": "recraft/v4.1/utility/pro",
+  "name": "Recraft V4.1 Utility Pro",
+  "maker": "Recraft",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "2k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:1",
+     "1:2",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "5:4",
+     "4:5",
+     "6:10",
+     "14:10",
+     "10:14",
+     "16:9",
+     "9:16"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "output_format",
+    "kind": "enum",
+    "options": [
+     "jpg",
+     "png",
+     "webp"
+    ],
+    "default": "jpg"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.21,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "recraft/v4.1/utility/text-to-image",
+  "family": "recraft/v4.1/utility",
+  "name": "Recraft V4.1 Utility",
+  "maker": "Recraft",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k"
+    ],
+    "default": "1k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:1",
+     "1:2",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "5:4",
+     "4:5",
+     "6:10",
+     "14:10",
+     "10:14",
+     "16:9",
+     "9:16"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "output_format",
+    "kind": "enum",
+    "options": [
+     "jpg",
+     "png",
+     "webp"
+    ],
+    "default": "jpg"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.035,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wan/v2.6/image-to-video",
+  "family": "wan/v2.6",
+  "name": "Wan 2.6",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_url",
+    "kind": "media",
+    "media": "audio",
+    "max": 1
+   },
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10",
+     "15"
+    ],
+    "default": "5",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0752,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.0752,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1129,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wan/v2.6/reference-to-video",
+  "family": "wan/v2.6",
+  "name": "Wan 2.6",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "video_urls",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 3
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10"
+    ],
+    "default": "5",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0752,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1129,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wan/v2.6/text-to-video",
+  "family": "wan/v2.6",
+  "name": "Wan 2.6",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_url",
+    "kind": "media",
+    "media": "audio",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "enum",
+    "options": [
+     "5",
+     "10",
+     "15"
+    ],
+    "default": "5",
+    "numeric": true
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "multi_shots",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.0752,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1129,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wan/v2.7/image-to-video",
+  "family": "wan/v2.7",
+  "name": "Wan 2.7",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_url",
+    "kind": "media",
+    "media": "audio",
+    "max": 1
+   },
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1125,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wan/v2.7/reference-to-video",
+  "family": "wan/v2.7",
+  "name": "Wan 2.7",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 10,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1125,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 0.1125,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "wan/v2.7/text-to-video",
+  "family": "wan/v2.7",
+  "name": "Wan 2.7",
+  "maker": "Alibaba",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_url",
+    "kind": "media",
+    "media": "audio",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "negative_prompt",
+    "kind": "text"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 2,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "1:1",
+     "4:3",
+     "3:4"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.075,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.1125,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xai/grok-imagine-image-2.0",
+  "family": "xai/grok-imagine-image-2.0",
+  "name": "Grok Imagine 2.0",
+  "maker": "xAI",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "quality",
+    "kind": "enum",
+    "options": [
+     "low",
+     "medium"
+    ],
+    "default": "medium"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k"
+    ],
+    "default": "1k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "1:2",
+     "2:1",
+     "3:2",
+     "2:3",
+     "4:3",
+     "3:4",
+     "16:9",
+     "9:16"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.04,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "img",
+    "c": {
+     "resolution": "1k",
+     "quality": "medium"
+    }
+   },
+   {
+    "a": 0.06,
+    "u": "img",
+    "c": {
+     "resolution": "2k",
+     "quality": "low"
+    }
+   },
+   {
+    "a": 0.08,
+    "u": "img",
+    "c": {
+     "resolution": "2k",
+     "quality": "medium"
+    }
+   }
+  ]
+ },
+ {
+  "id": "xai/grok-imagine-video/v1.5/reference-to-video",
+  "family": "xai/grok-imagine-video/v1.5",
+  "name": "Grok Imagine Video 1.5",
+  "maker": "xAI",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_url",
+    "kind": "media",
+    "media": "audio",
+    "max": 1
+   },
+   {
+    "key": "image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 7
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 1,
+    "max": 15,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "default": "480p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3"
+    ],
+    "default": "auto"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.08,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.08,
+    "u": "s",
+    "c": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.14,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.25,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 0.25,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "z-image/turbo",
+  "family": "z-image",
+  "name": "Z-Image Turbo",
+  "maker": "Alibaba",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k"
+    ],
+    "default": "1k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "1:1",
+     "2:3",
+     "3:2",
+     "3:4",
+     "4:3",
+     "7:9",
+     "9:7",
+     "9:16",
+     "16:9",
+     "21:9"
+    ],
+    "default": "1:1"
+   },
+   {
+    "key": "prompt_extend",
+    "kind": "bool",
+    "default": false
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.015,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.015,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ }
+]

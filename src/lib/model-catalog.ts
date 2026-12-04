@@ -1,0 +1,52 @@
+// Catalogue des modèles de l'API (image et vidéo), côté serveur : réglages
+// de chaque modèle et barème. Construit par scripts/build-model-catalog.mjs
+// à partir du relevé de l'API ; ne pas éditer model-catalog.json à la main.
+import "server-only";
+import raw from "./model-catalog.json";
+import type { CatalogModel, CreatePage, ModelFamily, ModelVariant } from "./model-rules";
+
+export * from "./model-rules";
+
+export const MODEL_CATALOG = raw as unknown as CatalogModel[];
+
+const BY_ID = new Map(MODEL_CATALOG.map((m) => [m.id, m]));
+
+export function findModel(id: unknown): CatalogModel | undefined {
+  return typeof id === "string" ? BY_ID.get(id) : undefined;
+}
+
+export function modelsForPage(page: CreatePage) {
+  return MODEL_CATALOG.filter((m) => m.page === page);
+}
+
+// Familles d'une page dans l'ordre d'affichage : les plus récentes et les
+// plus demandées d'abord, le reste par nom.
+const FEATURED = [
+  "bytedance/seedance-2.5",
+  "kling-video/v4.0",
+  "kling-video/v4.0-flash",
+  "alibaba/wan-3.0-prime",
+  "bytedance/seedream/v5.0/pro",
+  "kling-image/v4.0",
+  "higgsfield-ai/soul/v2",
+  "xai/grok-imagine-image-2.0",
+  "kling-video/o3",
+  "kling-video/v3/motion-control/pro",
+];
+
+export function familiesForPage(page: CreatePage): ModelFamily[] {
+  const map = new Map<string, ModelFamily>();
+  for (const m of modelsForPage(page)) {
+    const f = map.get(m.family) ?? { family: m.family, name: m.name, maker: m.maker, variants: [] };
+    f.variants.push(m);
+    map.set(m.family, f);
+  }
+  const order = (f: ModelFamily) => {
+    const i = FEATURED.indexOf(f.family);
+    return i < 0 ? FEATURED.length : i;
+  };
+  const variantOrder: ModelVariant[] = ["text", "image", "reference", "frames", "edit", "extend", "remake", "motion", "cinema", "ads"];
+  for (const f of map.values()) f.variants.sort((a, b) => variantOrder.indexOf(a.variant) - variantOrder.indexOf(b.variant));
+  return [...map.values()].sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
+}
+

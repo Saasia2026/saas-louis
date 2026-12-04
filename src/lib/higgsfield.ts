@@ -488,3 +488,58 @@ export async function getHiggsfieldPrediction(id: string): Promise<PredictionSta
     error: error.slice(0, 200) || undefined,
   };
 }
+
+// ——— Modèles du catalogue (pages Image, Vidéo, Modifier, Cinéma) ———
+// Un envoi par rendu, jamais retenté ici : un doublon serait payé deux fois.
+export async function submitHiggsfieldModel(slug: string, body: Record<string, unknown>) {
+  const response = await fetch(`${BASE_URL}/${slug}`, {
+    method: "POST",
+    headers: headers(),
+    signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await failure("création", response);
+  const { request_id } = (await response.json()) as { request_id?: string };
+  if (!request_id) throw new Error("Higgsfield création : réponse sans identifiant");
+  return request_id;
+}
+
+export type ModelRequestState =
+  | { status: "running" }
+  | { status: "done"; urls: string[] }
+  | { status: "failed"; refused: boolean; outOfCredit: boolean; error?: string };
+
+// État d'un rendu du catalogue : les images arrivent dans `images`, les
+// vidéos dans `video`.
+export async function getHiggsfieldModelRequest(requestId: string): Promise<ModelRequestState> {
+  const response = await fetch(`${BASE_URL}/requests/${requestId}/status`, {
+    headers: headers(),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) {
+    if (response.status >= 500 || response.status === 429) return { status: "running" };
+    throw await failure("suivi", response);
+  }
+  const body = (await response.json()) as {
+    status: "queued" | "in_progress" | "completed" | "failed" | "nsfw" | "canceled";
+    video?: { url?: string };
+    images?: { url?: string }[];
+    image?: { url?: string };
+    error?: unknown;
+  };
+  if (body.status === "queued" || body.status === "in_progress") return { status: "running" };
+  if (body.status === "completed") {
+    const urls = [body.video?.url, body.image?.url, ...(body.images ?? []).map((i) => i.url)].filter(
+      (u): u is string => typeof u === "string" && u.length > 0,
+    );
+    if (urls.length) return { status: "done", urls };
+  }
+  const error = typeof body.error === "string" ? body.error : body.error ? JSON.stringify(body.error) : "";
+  if (error) console.error("higgsfield", requestId, body.status, error.slice(0, 300));
+  return {
+    status: "failed",
+    refused: body.status === "nsfw",
+    outOfCredit: /credit balance/i.test(error),
+    error: error.slice(0, 200) || undefined,
+  };
+}

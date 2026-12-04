@@ -75,6 +75,7 @@ const OUTPUT_TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   mp4: "video/mp4",
+  mov: "video/quicktime",
 };
 
 export function isTerminal(status: PredictionStatus) {
