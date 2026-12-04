@@ -30,9 +30,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
-import type { ModelFamily, ModelField } from "@/lib/model-rules";
+import type { CatalogModel, MediaKind, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { Result } from "./creator";
+import { ModelMenu } from "./model-menu";
 import s from "./studio.module.css";
 import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 
@@ -111,13 +112,20 @@ export function CinemaStudio({
   const { t } = useI18n();
   const k = t.cinemaStudio;
   const c = t.create;
-  const studio = useCreation({ families, initial, userId });
-  const { model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
+  const studio = useCreation({ families, initial, userId, page: "cinema" });
+  const { family, model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [cameraTab, setCameraTab] = useState<"setup" | "movement">("setup");
   const files = useRef<HTMLInputElement>(null);
+  const [menu, setMenu] = useState(false);
+  const modelPill = useRef<HTMLSpanElement>(null);
 
-  if (!model) return null;
+  if (!family || !model) return null;
+  // Réglages de cinéma (film, caméra, palette, lumière) seulement pour le
+  // modèle Cinema Studio ; les autres modèles vidéo gardent leurs propres
+  // réglages, comme sur la référence.
+  const isCinema = model.variant === "cinema";
+  const label = (key: string) => (c.fields as Record<string, string>)[key] ?? key.replace(/_/g, " ");
   const field = (key: string) => model.fields.find((f): f is EnumField => f.key === key && f.kind === "enum");
   const valueLabel = (key: string, value?: string) =>
     value ? ((k.values as Record<string, Record<string, string>>)[key]?.[value] ?? value) : k.auto;
@@ -140,6 +148,45 @@ export function CinemaStudio({
   function reset(keys: string[]) {
     for (const key of keys) setParam(key, undefined);
   }
+
+  // Types de fichiers que lit chaque version : déposer une image sur un
+  // modèle « texte » passe sur sa version qui la lit.
+  const kindsOf = (m: CatalogModel) => new Set(m.fields.flatMap((f) => (f.kind === "media" ? [f.media] : [])));
+  const familyKinds = new Set(family.variants.flatMap((v) => [...kindsOf(v)]));
+
+  function pickFiles(list: FileList | null) {
+    if (!list?.length || !model || !family) return;
+    const kindOf = (f: File): MediaKind =>
+      f.type.startsWith("video/") ? "video" : f.type.startsWith("audio/") ? "audio" : "image";
+    const kind = kindOf(list[0]);
+    if (kindsOf(model).has(kind)) {
+      void studio.addAny(list);
+      return;
+    }
+    const target = family.variants.find((v) => kindsOf(v).has(kind));
+    const f = target?.fields.find((x): x is MediaField => x.kind === "media" && x.media === kind);
+    if (!target || !f) return;
+    studio.selectModel(target);
+    void studio.addFiles(f, Array.from(list).filter((file) => kindOf(file) === kind));
+  }
+
+  function pickFamily(next: ModelFamily) {
+    // Garde la même sorte de version (texte, image…) quand le modèle l'a.
+    const same = next.variants.find((v) => v.variant === model?.variant);
+    studio.selectModel(same ?? next.variants[0]);
+    setMenu(false);
+  }
+
+  const settings = model.fields.filter(
+    (f): f is Extract<ModelField, { kind: "enum" | "int" }> =>
+      (f.kind === "enum" || f.kind === "int") && f.key !== "duration",
+  );
+  const toggles = model.fields.filter(
+    (f): f is Extract<ModelField, { kind: "bool" }> => f.kind === "bool" && f.key !== "generate_audio",
+  );
+  const texts = model.fields.filter((f) => f.kind === "text");
+  const plain = new Set(["aspect_ratio", "resolution"]);
+  const durationEnum = field("duration");
 
   return (
     <div className={s.page}>
@@ -185,45 +232,47 @@ export function CinemaStudio({
         )}
         <div className={s.composer}>
           <div className={s.main}>
-            <div className={s.chips}>
-              <Chip
-                label={k.references}
-                value={`${refCount}/${refMax}`}
-                onClick={() => files.current?.click()}
-                thumb={
-                  firstImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={firstImage.url} alt="" />
-                  ) : busyUpload ? (
-                    <Loader2 size={16} className={s.spin} />
-                  ) : (
-                    <Plus size={16} />
-                  )
-                }
-              />
-              <Chip label={k.film} value={filmValue || k.auto} thumb={<Clapperboard size={16} />} onClick={() => setDialog("film")} />
-              <Chip
-                label={k.camera}
-                value={valueLabel("camera_model", params.camera_model)}
-                thumb={<Film size={16} />}
-                onClick={() => {
-                  setCameraTab("setup");
-                  setDialog("camera");
-                }}
-              />
-              <Chip
-                label={k.palette}
-                value={palette?.name ?? k.auto}
-                thumb={palette ? <PaletteArt colors={palette.colors} small /> : <span className={s.autoSwatch} />}
-                onClick={() => setDialog("palette")}
-              />
-              <Chip
-                label={k.light}
-                value={valueLabel("light", params.light)}
-                thumb={<LightScene light={params.light ?? "auto"} small />}
-                onClick={() => setDialog("light")}
-              />
-            </div>
+            {isCinema && (
+              <div className={s.chips}>
+                <Chip
+                  label={k.references}
+                  value={`${refCount}/${refMax}`}
+                  onClick={() => files.current?.click()}
+                  thumb={
+                    firstImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={firstImage.url} alt="" />
+                    ) : busyUpload ? (
+                      <Loader2 size={16} className={s.spin} />
+                    ) : (
+                      <Plus size={16} />
+                    )
+                  }
+                />
+                <Chip label={k.film} value={filmValue || k.auto} thumb={<Clapperboard size={16} />} onClick={() => setDialog("film")} />
+                <Chip
+                  label={k.camera}
+                  value={valueLabel("camera_model", params.camera_model)}
+                  thumb={<Film size={16} />}
+                  onClick={() => {
+                    setCameraTab("setup");
+                    setDialog("camera");
+                  }}
+                />
+                <Chip
+                  label={k.palette}
+                  value={palette?.name ?? k.auto}
+                  thumb={palette ? <PaletteArt colors={palette.colors} small /> : <span className={s.autoSwatch} />}
+                  onClick={() => setDialog("palette")}
+                />
+                <Chip
+                  label={k.light}
+                  value={valueLabel("light", params.light)}
+                  thumb={<LightScene light={params.light ?? "auto"} small />}
+                  onClick={() => setDialog("light")}
+                />
+              </div>
+            )}
 
             {uploads.length > 0 && (
               <div className={s.refs}>
@@ -249,7 +298,7 @@ export function CinemaStudio({
               className={s.prompt}
               rows={2}
               value={params.prompt ?? ""}
-              placeholder={k.placeholder}
+              placeholder={isCinema ? k.placeholder : c.placeholder}
               maxLength={5000}
               onChange={(e) => setParam("prompt", e.target.value)}
               onKeyDown={(e) => {
@@ -257,43 +306,136 @@ export function CinemaStudio({
               }}
             />
 
+            {!isCinema && texts.length > 0 && (
+              <div className={s.textRow}>
+                {texts.map((f) => (
+                  <input
+                    key={f.key}
+                    className={s.textInput}
+                    value={params[f.key] ?? ""}
+                    placeholder={label(f.key)}
+                    maxLength={300}
+                    onChange={(e) => setParam(f.key, e.target.value || undefined)}
+                  />
+                ))}
+              </div>
+            )}
+
             <div className={s.bar}>
-              <button type="button" className={s.round} aria-label={k.add} title={`${k.add} · ${k.addHint}`} onClick={() => files.current?.click()}>
-                <Plus size={16} />
+              <button
+                type="button"
+                className={s.round}
+                disabled={familyKinds.size === 0 || busyUpload}
+                aria-label={k.add}
+                title={familyKinds.size ? `${k.add} · ${k.addHint}` : c.textOnly}
+                onClick={() => files.current?.click()}
+              >
+                {busyUpload ? <Loader2 size={16} className={s.spin} /> : <Plus size={16} />}
               </button>
               <input
                 ref={files}
                 type="file"
                 hidden
                 multiple
-                accept={[ACCEPT.image, ACCEPT.video, ACCEPT.audio].join(",")}
+                accept={[...familyKinds].map((kind) => ACCEPT[kind]).join(",")}
                 onChange={(e) => {
-                  void studio.addAny(e.target.files);
+                  pickFiles(e.target.files);
                   e.target.value = "";
                 }}
               />
-              <button
-                type="button"
-                className={params.camera_movement ? s.pillOn : s.pill}
-                onClick={() => {
-                  setCameraTab("movement");
-                  setDialog("camera");
-                }}
-              >
-                <Move size={14} />
-                {params.camera_movement ? valueLabel("camera_movement", params.camera_movement) : k.movement}
-              </button>
-              <span className={s.modelName}>{model.name}</span>
-              {resolution && (
-                <SelectPill value={params.resolution ?? ""} options={resolution.options} onChange={(v) => setParam("resolution", v)} />
+              {isCinema && (
+                <button
+                  type="button"
+                  className={params.camera_movement ? s.pillOn : s.pill}
+                  onClick={() => {
+                    setCameraTab("movement");
+                    setDialog("camera");
+                  }}
+                >
+                  <Move size={14} />
+                  {params.camera_movement ? valueLabel("camera_movement", params.camera_movement) : k.movement}
+                </button>
               )}
-              {aspect && (
-                <SelectPill value={params.aspect_ratio ?? ""} options={aspect.options} onChange={(v) => setParam("aspect_ratio", v)} />
+              <span ref={modelPill} className={s.anchor}>
+                <button type="button" className={s.pillOn} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+                  <span className={s.mark}>{(family.maker ?? family.name)[0]}</span>
+                  {family.name}
+                  <ChevronDown size={12} />
+                </button>
+                {menu && (
+                  <ModelMenu
+                    families={families}
+                    current={family.family}
+                    anchor={modelPill}
+                    placement="up"
+                    onPick={pickFamily}
+                    onClose={() => setMenu(false)}
+                  />
+                )}
+              </span>
+              {family.variants.length > 1 && (
+                <SelectPill
+                  value={model.id}
+                  options={family.variants.map((v) => v.id)}
+                  format={(id) => {
+                    const v = family.variants.find((x) => x.id === id);
+                    return v ? c.variants[v.variant] : id;
+                  }}
+                  onChange={(id) => {
+                    const v = family.variants.find((x) => x.id === id);
+                    if (v) studio.selectModel(v);
+                  }}
+                />
               )}
-              {duration && (
+              {isCinema ? (
+                <>
+                  {resolution && (
+                    <SelectPill value={params.resolution ?? ""} options={resolution.options} onChange={(v) => setParam("resolution", v)} />
+                  )}
+                  {aspect && (
+                    <SelectPill value={params.aspect_ratio ?? ""} options={aspect.options} onChange={(v) => setParam("aspect_ratio", v)} />
+                  )}
+                </>
+              ) : (
+                <>
+                  {settings.map((f) => {
+                    const options =
+                      f.kind === "enum"
+                        ? f.options
+                        : Array.from({ length: Math.min(30, f.max - f.min + 1) }, (_, i) => String(f.min + i));
+                    return (
+                      <SelectPill
+                        key={f.key}
+                        value={params[f.key] ?? ""}
+                        options={options}
+                        format={plain.has(f.key) ? undefined : (v) => `${label(f.key)} ${v}`}
+                        onChange={(v) => setParam(f.key, v)}
+                      />
+                    );
+                  })}
+                  {toggles.map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      className={params[f.key] === "true" ? s.pillOn : s.pill}
+                      aria-pressed={params[f.key] === "true"}
+                      onClick={() => setParam(f.key, params[f.key] === "true" ? "false" : "true")}
+                    >
+                      {label(f.key)}
+                    </button>
+                  ))}
+                </>
+              )}
+              {(duration || durationEnum) && (
                 <SelectPill
                   value={params.duration ?? ""}
-                  options={Array.from({ length: duration.max - duration.min + 1 }, (_, i) => String(duration.min + i))}
+                  options={
+                    durationEnum
+                      ? durationEnum.options
+                      : duration
+                        ? Array.from({ length: duration.max - duration.min + 1 }, (_, i) => String(duration.min + i))
+                        : []
+                  }
                   format={(v) => fmt(c.seconds, { n: v })}
                   onChange={(v) => setParam("duration", v)}
                 />
@@ -327,7 +469,7 @@ export function CinemaStudio({
         </div>
       </div>
 
-      {dialog === "film" && (
+      {isCinema && dialog === "film" && (
         <FilmDialog
           fields={["genre", "era", "pacing"].map((key) => field(key)).filter((f): f is EnumField => Boolean(f))}
           params={params}
@@ -337,7 +479,7 @@ export function CinemaStudio({
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === "camera" && (
+      {isCinema && dialog === "camera" && (
         <CameraDialog
           tab={cameraTab}
           onTab={setCameraTab}
@@ -350,7 +492,7 @@ export function CinemaStudio({
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === "palette" && (
+      {isCinema && dialog === "palette" && (
         <GridDialog
           title={k.palette}
           options={field("color_palette")?.options ?? []}
@@ -363,7 +505,7 @@ export function CinemaStudio({
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === "light" && (
+      {isCinema && dialog === "light" && (
         <GridDialog
           title={k.light}
           options={field("light")?.options ?? []}

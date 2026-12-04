@@ -153,10 +153,18 @@ async function sendToProvider(admin: ReturnType<typeof createAdminClient>, path:
   return uploadToHiggsfield(await data.arrayBuffer(), type);
 }
 
+// Page où le rendu est rangé : celle du modèle, sauf les modèles vidéo
+// lancés depuis le Cinema Studio, qui restent dans son historique.
+function pageFor(model: CatalogModel, asked: unknown): CreatePage {
+  if (asked === "cinema" && (model.page === "video" || model.page === "cinema")) return "cinema";
+  return model.page;
+}
+
 // Lance un rendu : réglages nettoyés, prix calculé ici d'après le barème
 // (jamais celui du navigateur), crédits débités, fichiers envoyés, requête
 // partie. En cas d'échec, les crédits sont rendus.
 export async function startCreation(input: {
+  page?: unknown;
   model?: unknown;
   params?: unknown;
   media?: unknown;
@@ -195,7 +203,7 @@ export async function startCreation(input: {
   const { data: id, error } = await admin.rpc("start_creation", {
     p_user_id: userId,
     p_model: model.id,
-    p_page: model.page,
+    p_page: pageFor(model, input.page),
     p_output: model.output,
     p_prompt: params.prompt ?? "",
     p_params: params,

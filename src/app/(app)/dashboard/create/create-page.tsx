@@ -55,7 +55,12 @@ export async function CreatePageView({
   }
 
   if (page === "cinema") {
-    return <CinemaStudio families={familiesForPage(page)} initial={initial} userId={auth.claims.sub} />;
+    // Cinema Studio 4.0 en tête, puis tous les modèles vidéo.
+    const families = [
+      ...familiesForPage("cinema").map((f) => ({ ...f, featured: true })),
+      ...familiesForPage("video"),
+    ];
+    return <CinemaStudio families={families} initial={initial} userId={auth.claims.sub} />;
   }
 
   return (
