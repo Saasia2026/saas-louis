@@ -8,6 +8,7 @@ import {
   defaultParams,
   modelCredits,
   type CatalogModel,
+  type CreatePage,
   type MediaKind,
   type ModelFamily,
   type ModelField,
@@ -61,11 +62,13 @@ export function useCreation({
   initial,
   userId,
   start,
+  page,
 }: {
   families: ModelFamily[];
   initial: CreationView[];
   userId: string;
   start?: string;
+  page?: CreatePage;
 }) {
   const { t } = useI18n();
   const c = t.create;
@@ -177,6 +180,7 @@ export function useCreation({
     setError(null);
     startTransition(async () => {
       const res = await startCreation({
+        page,
         model: model.id,
         params,
         media: Object.fromEntries(Object.entries(media).map(([k, v]) => [k, v.map((u) => u.path)])),
