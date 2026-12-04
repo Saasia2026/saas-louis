@@ -731,21 +731,6 @@
   color: var(--brand);
 }
 
-/* Menu des modèles, ouvert à côté du panneau. */
-.modelAnchor {
-  position: relative;
-}
-.menuSide {
-  top: calc(100% + 0.5rem);
-  left: 0;
-}
-@media (min-width: 1024px) {
-  .menuSide {
-    top: 0;
-    left: calc(100% + 1.25rem);
-    margin-top: 0;
-  }
-}
 
 /* Modifier une vidéo : bandeau des outils, liste, outil ouvert. */
 .toolsHead {

@@ -1230,10 +1230,6 @@
   background: rgb(255 255 255 / 0.12);
 }
 
-.menuUp {
-  bottom: calc(100% + 0.5rem);
-  left: 0;
-}
 
 .round:disabled {
   opacity: 0.35;
