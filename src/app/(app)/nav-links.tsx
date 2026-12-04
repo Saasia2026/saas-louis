@@ -1,23 +1,49 @@
 "use client";
 
-import { CalendarClock, Clapperboard, Coins, ScanFace, type LucideIcon } from "lucide-react";
+import { CalendarClock, Clapperboard, Coins, Film, ImageIcon, ScanFace, Video, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
+import { SiteHeader } from "@/app/site-header";
 import { useI18n } from "@/i18n/provider";
 import b from "./bottom-nav.module.css";
 import sn from "./side-nav.module.css";
 
 const NAV_LINKS: {
   href: string;
-  key: "studio" | "influencer" | "planning" | "credits";
+  key: "image" | "video" | "studio" | "cinema" | "influencer" | "planning" | "credits";
   icon: LucideIcon;
+  // Sur téléphone, la barre du bas n’en garde que cinq.
+  mobile?: boolean;
 }[] = [
-  { href: "/dashboard/generate", key: "studio", icon: Clapperboard },
-  { href: "/dashboard/influencer", key: "influencer", icon: ScanFace },
+  { href: "/dashboard/image", key: "image", icon: ImageIcon, mobile: true },
+  { href: "/dashboard/video", key: "video", icon: Video, mobile: true },
+  { href: "/dashboard/generate", key: "studio", icon: Clapperboard, mobile: true },
+  { href: "/dashboard/cinema", key: "cinema", icon: Film },
+  { href: "/dashboard/influencer", key: "influencer", icon: ScanFace, mobile: true },
   { href: "/dashboard/planning", key: "planning", icon: CalendarClock },
-  { href: "/dashboard/credits", key: "credits", icon: Coins },
+  { href: "/dashboard/credits", key: "credits", icon: Coins, mobile: true },
 ];
+const MOBILE_LINKS = NAV_LINKS.filter((l) => l.mobile);
+
+// En-tête de l'espace connecté : les pages en liens, la page ouverte en blanc.
+export function AppHeader({ children }: { children?: React.ReactNode }) {
+  const isActive = useActive();
+  const { t } = useI18n();
+  return (
+    <SiteHeader
+      home="/dashboard"
+      links={NAV_LINKS.map(({ href, key }) => ({
+        href,
+        label: t.shell.nav[key],
+        title: t.shell.navHint[key],
+        active: isActive(href),
+      }))}
+    >
+      {children}
+    </SiteHeader>
+  );
+}
 
 function useActive() {
   const pathname = usePathname();
@@ -137,11 +163,11 @@ export function SideNav() {
 export function BottomNav() {
   const isActive = useActive();
   const { t } = useI18n();
-  const activeIndex = NAV_LINKS.findIndex((l) => isActive(l.href));
+  const activeIndex = MOBILE_LINKS.findIndex((l) => isActive(l.href));
   const [tapped, setTapped] = useState<number | null>(null);
   // Une fois la page arrivée, c'est elle qui fait foi.
   const current = tapped !== null && tapped !== activeIndex ? tapped : activeIndex;
-  const n = NAV_LINKS.length;
+  const n = MOBILE_LINKS.length;
 
   return (
     <div className={`${b.wrap} md:hidden`}>
@@ -155,7 +181,7 @@ export function BottomNav() {
             opacity: current < 0 ? 0 : 1,
           }}
         />
-        {NAV_LINKS.map(({ href, key }, i) => (
+        {MOBILE_LINKS.map(({ href, key }, i) => (
           <Link
             key={href}
             href={href}

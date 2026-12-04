@@ -22,7 +22,7 @@
 }
 
 .brand {
-  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 900;
   font-stretch: 125%;
   font-size: 0.95rem;
@@ -58,7 +58,7 @@
 }
 
 .credits b {
-  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
   font-weight: 800;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;

@@ -16,6 +16,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      bot_messages: {
+        Row: {
+          bot: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bot: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          bot?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       characters: {
         Row: {
           created_at: string
@@ -27,6 +49,7 @@ export type Database = {
           user_id: string
           video_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -57,6 +80,66 @@ export type Database = {
           },
         ]
       }
+      creations: {
+        Row: {
+          created_at: string
+          credits_cost: number
+          error: string | null
+          id: string
+          model: string
+          output: string
+          outputs: string[]
+          page: string
+          params: NonNullable<Json>
+          prompt: string | null
+          request_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credits_cost?: number
+          error?: string | null
+          id?: string
+          model: string
+          output: string
+          outputs?: string[]
+          page: string
+          params?: NonNullable<Json>
+          prompt?: string | null
+          request_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits_cost?: number
+          error?: string | null
+          id?: string
+          model?: string
+          output?: string
+          outputs?: string[]
+          page?: string
+          params?: NonNullable<Json>
+          prompt?: string | null
+          request_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       credit_purchases: {
         Row: {
           amount_total: number
@@ -67,6 +150,7 @@ export type Database = {
           stripe_session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_total: number
           created_at?: string
@@ -100,18 +184,19 @@ export type Database = {
           created_at: string
           handoff: Json | null
           id: string
-          ideas: Json
-          messages: Json
+          ideas: NonNullable<Json>
+          messages: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           handoff?: Json | null
           id?: string
-          ideas?: Json
-          messages?: Json
+          ideas?: NonNullable<Json>
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id: string
@@ -120,8 +205,8 @@ export type Database = {
           created_at?: string
           handoff?: Json | null
           id?: string
-          ideas?: Json
-          messages?: Json
+          ideas?: NonNullable<Json>
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -142,6 +227,7 @@ export type Database = {
           messages: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day?: string
           messages?: number
@@ -179,6 +265,7 @@ export type Database = {
           tiktok_id: string | null
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           before_url?: string | null
@@ -236,6 +323,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           item_id: string
@@ -268,6 +356,7 @@ export type Database = {
           user_id: string
           watch_seconds: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           likes?: number
@@ -311,6 +400,7 @@ export type Database = {
           video_attempts: number
           video_prediction_id: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           clip_path?: string | null
@@ -381,7 +471,7 @@ export type Database = {
           id: string
           image_url: string | null
           kind: string
-          metadata: Json
+          metadata: NonNullable<Json>
           negative_prompt: string | null
           poster_path: string | null
           prompt: string
@@ -393,6 +483,7 @@ export type Database = {
           twin_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credits_cost?: number
@@ -401,7 +492,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           kind?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           negative_prompt?: string | null
           poster_path?: string | null
           prompt: string
@@ -421,7 +512,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           kind?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           negative_prompt?: string | null
           poster_path?: string | null
           prompt?: string
@@ -463,6 +554,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credits_cost?: number
@@ -503,6 +595,7 @@ export type Database = {
           created_at: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -528,6 +621,7 @@ export type Database = {
           user_id: string
           weekdays: number[]
         }
+        ComputedFields: never
         Insert: {
           account_ids?: string[]
           alert_days?: number
@@ -577,6 +671,7 @@ export type Database = {
           updated_at: string
           zernio_profile_id: string | null
         }
+        ComputedFields: never
         Insert: {
           auto_recharge_at?: string | null
           auto_recharge_failed?: boolean
@@ -646,6 +741,7 @@ export type Database = {
           user_id: string
           zernio_post_id: string | null
         }
+        ComputedFields: never
         Insert: {
           account_ids?: string[]
           caption?: string
@@ -684,6 +780,37 @@ export type Database = {
           },
         ]
       }
+      tiktok_analyses: {
+        Row: {
+          created_at: string
+          handle: string
+          id: string
+          report: Json | null
+          stats: Json | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handle: string
+          id?: string
+          report?: Json | null
+          stats?: Json | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          handle?: string
+          id?: string
+          report?: Json | null
+          stats?: Json | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       training_photos: {
         Row: {
           file_name: string
@@ -693,6 +820,7 @@ export type Database = {
           uploaded_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           file_name: string
           id?: string
@@ -728,19 +856,84 @@ export type Database = {
       }
       trend_cache: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           fetched_at: string
           key: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           fetched_at?: string
           key: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           fetched_at?: string
           key?: string
+        }
+        Relationships: []
+      }
+      trend_picks: {
+        Row: {
+          author: string
+          caption: string
+          created_at: string
+          day: string
+          followers: number | null
+          hook: NonNullable<Json>
+          how: NonNullable<Json>
+          id: string
+          likes: number | null
+          platform: string
+          posted_at: string | null
+          rank: number
+          seconds: number | null
+          shares: number | null
+          url: string
+          video_id: string
+          views: number
+          why: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          author: string
+          caption?: string
+          created_at?: string
+          day: string
+          followers?: number | null
+          hook: NonNullable<Json>
+          how: NonNullable<Json>
+          id?: string
+          likes?: number | null
+          platform?: string
+          posted_at?: string | null
+          rank: number
+          seconds?: number | null
+          shares?: number | null
+          url: string
+          video_id: string
+          views: number
+          why: NonNullable<Json>
+        }
+        Update: {
+          author?: string
+          caption?: string
+          created_at?: string
+          day?: string
+          followers?: number | null
+          hook?: NonNullable<Json>
+          how?: NonNullable<Json>
+          id?: string
+          likes?: number | null
+          platform?: string
+          posted_at?: string | null
+          rank?: number
+          seconds?: number | null
+          shares?: number | null
+          url?: string
+          video_id?: string
+          views?: number
+          why?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -764,6 +957,7 @@ export type Database = {
           training_started_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           appearance?: string | null
           consent_confirmed_at?: string | null
@@ -822,6 +1016,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -842,120 +1037,6 @@ export type Database = {
         }
         Relationships: []
       }
-      bot_messages: {
-        Row: {
-          bot: string
-          created_at: string
-          id: string
-          user_id: string
-        }
-        Insert: {
-          bot: string
-          created_at?: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          bot?: string
-          created_at?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      tiktok_analyses: {
-        Row: {
-          created_at: string
-          handle: string
-          id: string
-          report: Json | null
-          stats: Json | null
-          status: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          handle: string
-          id?: string
-          report?: Json | null
-          stats?: Json | null
-          status?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          handle?: string
-          id?: string
-          report?: Json | null
-          stats?: Json | null
-          status?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      trend_picks: {
-        Row: {
-          author: string
-          caption: string
-          created_at: string
-          day: string
-          followers: number | null
-          hook: Json
-          how: Json
-          id: string
-          likes: number | null
-          platform: string
-          posted_at: string | null
-          rank: number
-          seconds: number | null
-          shares: number | null
-          url: string
-          video_id: string
-          views: number
-          why: Json
-        }
-        Insert: {
-          author: string
-          caption?: string
-          created_at?: string
-          day: string
-          followers?: number | null
-          hook: Json
-          how: Json
-          id?: string
-          likes?: number | null
-          platform?: string
-          posted_at?: string | null
-          rank: number
-          seconds?: number | null
-          shares?: number | null
-          url: string
-          video_id: string
-          views: number
-          why: Json
-        }
-        Update: {
-          author?: string
-          caption?: string
-          created_at?: string
-          day?: string
-          followers?: number | null
-          hook?: Json
-          how?: Json
-          id?: string
-          likes?: number | null
-          platform?: string
-          posted_at?: string | null
-          rank?: number
-          seconds?: number | null
-          shares?: number | null
-          url?: string
-          video_id?: string
-          views?: number
-          why?: Json
-        }
-        Relationships: []
-      }
       virality_analyses: {
         Row: {
           created_at: string
@@ -969,6 +1050,7 @@ export type Database = {
           user_id: string
           video_path: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credits_cost?: number
@@ -1047,6 +1129,10 @@ export type Database = {
         Args: { p_user_id?: string }
         Returns: number
       }
+      fail_creation: {
+        Args: { p_error?: string; p_id: string }
+        Returns: undefined
+      }
       fail_generation: { Args: { p_generation_id: string }; Returns: undefined }
       fail_influencer: { Args: { p_id: string }; Returns: undefined }
       fail_virality_analysis: { Args: { p_id: string }; Returns: undefined }
@@ -1069,10 +1155,25 @@ export type Database = {
         Args: { p_message_id: number }
         Returns: undefined
       }
-      social_background_tick: { Args: never; Returns: undefined }
+      social_background_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       spend_credits: {
         Args: { p_cost: number; p_user_id: string }
         Returns: boolean
+      }
+      start_creation: {
+        Args: {
+          p_credits: number
+          p_model: string
+          p_output: string
+          p_page: string
+          p_params: Json
+          p_prompt: string
+          p_user_id: string
+        }
+        Returns: string
       }
       start_generation: {
         Args: {
@@ -1116,6 +1217,10 @@ export type Database = {
         Args: { p_credits: number; p_generation_id: string; p_user_id: string }
         Returns: undefined
       }
+      start_viral_question: {
+        Args: { p_content: string; p_credits: number; p_user_id: string }
+        Returns: number
+      }
       start_virality_analysis: {
         Args: {
           p_credits: number
@@ -1126,12 +1231,18 @@ export type Database = {
         }
         Returns: string
       }
-      start_viral_question: {
-        Args: { p_content: string; p_credits: number; p_user_id: string }
+      swap_background_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      trends_daily_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      use_director_message: {
+        Args: Record<PropertyKey, never>
         Returns: number
       }
-      swap_background_tick: { Args: never; Returns: undefined }
-      use_director_message: { Args: never; Returns: number }
       video_model_credits_per_second: {
         Args: { p_video_model: string }
         Returns: number

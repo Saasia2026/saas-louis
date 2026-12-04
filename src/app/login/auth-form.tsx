@@ -32,7 +32,7 @@ export function AuthForm({
   const sentCode = mode === "signup" ? code : "";
 
   return (
-    <div className="panel glass animate-fade-up p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.8)] [animation-delay:150ms] sm:p-7">
+    <div className="animate-fade-up rounded-[1.25rem] border border-white/5 bg-[#1c1e21] p-6 [animation-delay:150ms] sm:p-7">
       {forgot ? (
         <ForgotForm onBack={() => setForgot(false)} />
       ) : (
@@ -44,7 +44,7 @@ export function AuthForm({
                 type="button"
                 onClick={() => setMode(m)}
                 aria-pressed={mode === m}
-                className={`rounded-full py-2 font-medium transition-colors ${
+                className={`rounded-lg py-2 font-medium transition-colors ${
                   mode === m ? "thumb text-text" : "text-muted hover:text-text"
                 }`}
               >
