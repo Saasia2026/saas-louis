@@ -1,7 +1,7 @@
 /* Menu des modèles : fenêtre flottante à côté du réglage qui l'ouvre. */
 
 .menu {
-  position: absolute;
+  position: fixed;
   z-index: 70;
   display: flex;
   width: min(26rem, calc(100vw - 2rem));

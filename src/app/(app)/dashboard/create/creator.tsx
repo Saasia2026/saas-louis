@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
@@ -95,6 +95,7 @@ export function Creator({
     nameOf,
   } = useCreation({ families: scoped, initial, userId, start });
   const [picker, setPicker] = useState(false);
+  const modelBox = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"history" | "how">(initial.length ? "history" : "how");
   const generate = () => launch(() => setTab("history"));
   const reuse = (item: CreationView) => {
@@ -146,7 +147,7 @@ export function Creator({
               </Link>
             </div>
           )}
-          <div className={s.modelAnchor}>
+          <div ref={modelBox} className={s.modelAnchor}>
           <button type="button" className={s.modelCard} aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
             <span className={s.modelText}>
               <span className={s.modelKicker}>{family.maker ?? c.pickModel}</span>
@@ -161,7 +162,8 @@ export function Creator({
             <ModelMenu
               families={scoped}
               current={family.family}
-              className={s.menuSide}
+              anchor={modelBox}
+              placement="side"
               onPick={(f) => {
                 selectModel(f.variants[0]);
                 setPicker(false);

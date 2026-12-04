@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { startingCredits, type ModelFamily } from "@/lib/model-rules";
@@ -39,13 +40,15 @@ function facts(f: ModelFamily) {
 export function ModelMenu({
   families,
   current,
-  className,
+  anchor,
+  placement,
   onPick,
   onClose,
 }: {
   families: ModelFamily[];
   current: string;
-  className?: string;
+  anchor: RefObject<HTMLElement | null>;
+  placement: "side" | "up";
   onPick: (f: ModelFamily) => void;
   onClose: () => void;
 }) {
@@ -53,6 +56,39 @@ export function ModelMenu({
   const c = t.create;
   const [query, setQuery] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<CSSProperties>({ visibility: "hidden" });
+
+  // Le menu est posé sur la page (et non dans le panneau, qui défile et
+  // le rognerait), à côté de ce qui l'a ouvert : à droite s'il y a la
+  // place, sinon dessous ; au-dessus pour la zone de saisie du bas.
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = anchor.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 16;
+      const width = Math.min(416, vw - 2 * margin);
+      const left = Math.min(Math.max(margin, r.left), vw - margin - width);
+      if (placement === "side" && r.right + 20 + width <= vw - margin) {
+        const top = Math.max(margin, Math.min(r.top, vh - margin - 360));
+        setPos({ left: r.right + 20, top, maxHeight: Math.min(544, vh - top - margin) });
+      } else if (placement === "up") {
+        setPos({ left, bottom: vh - r.top + 8, maxHeight: Math.min(544, r.top - 8 - margin) });
+      } else {
+        const top = r.bottom + 8;
+        setPos({ left, top, maxHeight: Math.max(240, Math.min(544, vh - top - margin)) });
+      }
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [anchor, placement]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -104,8 +140,8 @@ export function ModelMenu({
     </button>
   );
 
-  return (
-    <div ref={box} className={`${s.menu} ${className ?? ""}`} role="dialog" aria-label={c.pickModel}>
+  return createPortal(
+    <div ref={box} className={s.menu} style={pos} role="dialog" aria-label={c.pickModel}>
       <label className={s.search}>
         <Search size={15} />
         <input autoFocus value={query} placeholder={c.search} onChange={(e) => setQuery(e.target.value)} />
@@ -127,6 +163,7 @@ export function ModelMenu({
           ))}
         </section>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

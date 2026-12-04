@@ -55,6 +55,7 @@ export function ImageStudio({
   const { family, model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
   const [menu, setMenu] = useState(false);
   const files = useRef<HTMLInputElement>(null);
+  const modelPill = useRef<HTMLSpanElement>(null);
 
   if (!family || !model) return null;
 
@@ -210,7 +211,7 @@ export function ImageStudio({
                   e.target.value = "";
                 }}
               />
-              <span className={s.anchor}>
+              <span ref={modelPill} className={s.anchor}>
                 <button type="button" className={s.pillOn} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
                   <span className={s.mark}>{(family.maker ?? family.name)[0]}</span>
                   {family.name}
@@ -220,7 +221,8 @@ export function ImageStudio({
                   <ModelMenu
                     families={scoped}
                     current={family.family}
-                    className={s.menuUp}
+                    anchor={modelPill}
+                    placement="up"
                     onPick={pickFamily}
                     onClose={() => setMenu(false)}
                   />
