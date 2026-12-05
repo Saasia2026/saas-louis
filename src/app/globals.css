@@ -61,19 +61,14 @@
    étiquettes (« Populaire ») et aux jauges. Jamais en décor. Le dégradé va du
    rose clair au rose profond pour que le texte blanc reste lisible. */
 :root {
-  /* Système de design calqué sur la référence (relevé le 2026-12-04) : vert
-     rose #f43f5e et texte blanc, fond graphite, surfaces froides. */
   --brand: #f43f5e;
-  --brand-light: #fb7185;
+  --brand-light: #ff6b84;
   --brand-deep: #e11d48;
-  --brand-soft: rgb(244 63 94 / 0.1);
+  --brand-soft: rgb(244 63 94 / 0.16);
   --on-brand: #ffffff;
-  --brand-fill: linear-gradient(#ffffff00 0%, #ffffff2e 100%), linear-gradient(90deg, #f43f5e 0%, #f43f5e 100%);
-  /* Touche de clavier : liseré sombre en bas, ombre portée courte puis longue. */
-  --brand-shadow: inset 0 -3px 0 0 #9f1239, 0 6px 4px 0 rgb(0 0 0 / 0.25), 0 32px 24px 0 rgb(0 0 0 / 0.15);
-  --pink: #ff005b;
-  --hf-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --hf-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+  --brand-fill: linear-gradient(100deg, #fb5a75 0%, #f43f5e 42%, #e3264b 100%);
+  /* Reflet fin en haut, ombre portée teintée et serrée : du corps, pas de halo. */
+  --brand-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 22px -12px rgb(244 63 94 / 0.8);
 }
 
 /* Reflet qui traverse un bouton rose au survol (.sheen), ou tout seul de temps
@@ -113,20 +108,20 @@
 
 /* Une teinte par offre (page Crédits) : Basic, Pro, Creator. */
 :root {
-  --tier-basic: #a8a8a8;
-  --tier-pro: #f43f5e;
-  --tier-creator: #fda4af;
+  --tier-basic: #7dd3fc;
+  --tier-pro: #f0abfc;
+  --tier-creator: #fcd34d;
 }
 :root[data-theme="light"] {
-  --tier-basic: #a8a8a8;
-  --tier-pro: #f43f5e;
-  --tier-creator: #fda4af;
+  --tier-basic: #0284c7;
+  --tier-pro: #a21caf;
+  --tier-creator: #b45309;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --tier-basic: #a8a8a8;
-    --tier-pro: #f43f5e;
-    --tier-creator: #fda4af;
+    --tier-basic: #0284c7;
+    --tier-pro: #a21caf;
+    --tier-creator: #b45309;
   }
 }
 
@@ -282,7 +277,7 @@
   --color-brand-light: var(--brand-light);
   --color-brand-soft: var(--brand-soft);
   --font-sans: var(--font-inter);
-  --font-display: var(--font-grotesk);
+  --font-display: var(--font-archivo);
 
   --animate-fade-up: fade-up 0.7s var(--ease-out) both;
   --animate-aurora: aurora 18s ease-in-out infinite alternate;
@@ -442,13 +437,13 @@ body {
 }
 
 ::selection {
-  background: #f43f5e;
+  background: color-mix(in oklab, var(--brand) 55%, transparent);
   color: #fff;
 }
 
 /* Au clavier, l'élément visé se voit toujours : un anneau d'accent, décollé. */
 :where(a, button, summary, [role="tab"], [role="slider"]):focus-visible {
-  outline: 2px solid #f43f5e;
+  outline: 2px solid var(--accent-light);
   outline-offset: 2px;
 }
 
@@ -463,27 +458,28 @@ body {
 
 /* Large et gras : le logo seulement. */
 @utility font-wide {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-archivo);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 /* Accroche en capitales larges et grasses, sous le titre de l'accueil : la
    police du logo, un peu moins élargie. */
 @utility font-statement {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-archivo);
+  font-stretch: 112%;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
 }
 
 /* Titres : gras, à peine resserrés, en minuscules (style de la landing). */
 @utility font-headline {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  line-height: 1;
+  font-family: var(--font-archivo);
+  font-stretch: 88%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -494,8 +490,12 @@ body {
 
 /* Seconde ligne d'un titre : en italique fine (« Dans la vidéo. »). */
 @utility text-shine {
-  font-style: normal;
-  color: var(--brand);
+  font-family: var(--font-instrument), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 /* Intitulé de champ ou de valeur. */
@@ -510,13 +510,17 @@ body {
 @utility eyebrow {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--brand);
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  &::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    flex: none;
+    background: currentColor;
+  }
 }
 
 /* Ancien quadrillage de fond : retiré. */
@@ -629,7 +633,7 @@ html {
 @utility panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 1.25rem;
+  border-radius: 1.5rem;
   box-shadow:
     inset 0 1px 0 var(--highlight),
     var(--panel-shadow);
@@ -648,23 +652,32 @@ html {
 @utility topbar-shell {
   position: sticky;
   top: 0;
-  padding: 0;
+  margin-bottom: -1.25rem;
+  padding: 0.75rem 0.75rem 1.25rem;
   pointer-events: none;
-  background: var(--bg);
+  background: linear-gradient(to bottom, var(--bg) 35%, transparent);
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
 }
 
-/* Barre du haut : bande pleine et plate, la même partout. */
+/* Barre du haut : une pilule flottante, la même sur l'accueil, le studio et
+   l'espace connecté. */
 @utility topbar {
   display: flex;
   align-items: center;
-  border-radius: 0.75rem;
-  background: transparent;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--glass-bg);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--bar-shadow);
 }
 
 /* Rail d'un sélecteur (onglets, choix segmentés) : l'option choisie y est
    une pastille .thumb. */
 @utility rail {
-  border-radius: 0.75rem;
+  border-radius: 9999px;
   background: var(--surface-2);
   padding: 0.25rem;
 }
@@ -677,7 +690,8 @@ html {
     translate 250ms var(--ease-out);
   &:hover {
     border-color: var(--line-strong);
-    filter: brightness(1.08);
+    box-shadow: var(--neon-soft);
+    translate: 0 -2px;
   }
 }
 
@@ -729,82 +743,93 @@ html {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
-  padding: 0.625rem 1rem 0.75rem;
+  border-radius: 9999px;
+  padding: 0.625rem 1.125rem;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25rem;
   white-space: nowrap;
   transition:
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms,
+    transform 150ms var(--ease-out),
     filter 150ms,
     opacity 150ms;
   & svg {
     width: 1rem;
     height: 1rem;
+    transition: transform 200ms var(--ease-out);
   }
-  /* Survol : l'éclat baisse ; appui : plus encore. */
-  &:hover:not(:disabled) {
-    filter: brightness(0.9);
+  &:hover:not(:disabled) svg:last-child:not(:first-child) {
+    transform: translateX(2px);
   }
+  /* À l'appui, le bouton se tasse à peine. */
   &:active:not(:disabled) {
-    filter: brightness(0.75);
+    transform: scale(0.97);
   }
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: 0.4;
   }
 }
 
-/* Bouton blanc en relief : liseré sombre en bas, ombre courte puis longue. */
+/* Boutons à plat, en pilule : la couleur fait le bouton, un reflet fin en
+   haut lui donne du corps. Ni bord en relief, ni lueur. */
 @utility btn-primary {
-  background: #ffffff;
-  color: #1a1a1a;
-  box-shadow:
-    inset 0 -3px 0 0 rgb(0 0 0 / 0.32),
-    0 6px 4px 0 rgb(0 0 0 / 0.25),
-    0 32px 24px 0 rgb(0 0 0 / 0.15);
+  background: var(--text);
+  color: var(--on-primary);
   &:hover:not(:disabled) {
-    background: #ffffff;
+    background: var(--primary-hover);
   }
 }
 
-/* Bouton de l'action qui fait avancer (créer, lancer, payer) : rose Owarde
-   brillant, en relief comme une touche. */
+/* Bouton de l'action qui fait avancer (créer, lancer, payer) : le rose de la
+   marque, en dégradé, traversé par un reflet au survol. Un seul par écran ;
+   les autres actions fortes prennent btn-primary (blanc). */
 @utility btn-accent {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   color: var(--on-brand);
   background: var(--brand-fill);
-  background-color: var(--brand);
   box-shadow: var(--brand-shadow);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 32%, rgb(255 255 255 / 0.4) 50%, transparent 68%);
+    transform: translateX(-110%);
+  }
+  &:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  &:hover:not(:disabled)::after {
+    transform: translateX(110%);
+    transition: transform 0.85s var(--ease-out);
+  }
   &:disabled {
     box-shadow: none;
-    background: #2a2d32;
-    color: #626262;
-    opacity: 1;
   }
 }
 
-/* Ancien bouton néon : aligné sur le bouton blanc. */
+/* Ancien bouton néon : aligné sur le bouton principal blanc. */
 @utility btn-hot {
-  color: #1a1a1a;
-  background: #ffffff;
-  box-shadow: inset 0 -3px 0 0 rgb(0 0 0 / 0.32);
+  color: var(--on-primary);
+  background: var(--text);
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
 }
 
 @utility btn-secondary {
   background: var(--btn-secondary-bg);
   border: 1px solid var(--btn-secondary-border);
   color: var(--text);
-  box-shadow: inset 0 2px 3px 0 rgb(255 255 255 / 0.05);
   &:hover:not(:disabled) {
+    border-color: var(--line-strong);
     background: var(--btn-secondary-hover);
-    filter: none;
   }
 }
 
@@ -812,33 +837,31 @@ html {
   color: var(--text-muted);
   &:hover:not(:disabled) {
     color: var(--text);
-    background: rgb(255 255 255 / 0.05);
-    filter: none;
+    background: var(--surface-3);
   }
 }
 
 @utility field {
   width: 100%;
-  background: rgb(255 255 255 / 0.05);
-  border: 1px solid transparent;
-  border-radius: 0.75rem;
-  padding: 0.6875rem 0.875rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  padding: 0.6875rem 0.9375rem;
   font-size: 0.875rem;
   color: var(--text);
   outline: none;
   transition:
     border-color 150ms,
-    background-color 150ms,
     box-shadow 200ms;
   &::placeholder {
     color: var(--text-faint);
   }
   &:hover {
-    background: rgb(255 255 255 / 0.08);
+    border-color: var(--line-strong);
   }
   &:focus {
-    border-color: var(--brand);
-    box-shadow: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
   /* Un champ inactif doit le montrer : sinon le clic semble ignoré. */
   &:disabled {
@@ -870,9 +893,9 @@ html {
   }
   &[aria-pressed="true"],
   &[aria-selected="true"] {
-    background: rgb(255 255 255 / 0.05);
-    border-color: var(--brand);
-    box-shadow: 0 0 0 1px var(--brand);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
 }
 
@@ -880,13 +903,12 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  border-radius: 0.5rem;
-  border: 1px solid transparent;
-  background: #23262a;
-  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 0.3125rem 0.75rem;
   font-size: 0.8125rem;
-  font-weight: 500;
-  color: #a8a8a8;
+  color: var(--text-muted);
   transition:
     border-color 150ms,
     color 150ms,
@@ -898,11 +920,13 @@ html {
   }
   &:hover {
     color: var(--text);
-    background: #2a2d32;
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
   }
   &[aria-pressed="true"] {
-    color: #fff;
-    background: var(--brand);
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 }
 
@@ -956,8 +980,10 @@ html {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  box-shadow: none;
+  border-radius: 1.75rem;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 24px 60px -28px rgb(0 0 0 / 0.7);
 }
 
 /* Option choisie d'un sélecteur (onglets, choix segmentés) : en clair, un
@@ -1029,11 +1055,13 @@ html {
   position: absolute;
   z-index: 40;
   min-width: 13rem;
-  border-radius: 1rem;
-  border: 1px solid rgb(255 255 255 / 0.05);
-  background: #1c1e21;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--menu-bg);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
   padding: 0.375rem;
-  box-shadow: inset 0 3px 3px 0 rgb(255 255 255 / 0.05), 0 4px 20px -8px rgb(0 0 0 / 0.4);
+  box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.9);
   animation: var(--animate-fade-up);
   animation-duration: 180ms;
 }
@@ -1132,57 +1160,68 @@ body .min-h-dvh {
    des cartes en verre qui laissent voir la vidéo. Reprend les valeurs du
    thème sombre de :root. */
 .video-page {
-  /* Fond graphite et surfaces froides de la référence. */
-  --bg: #0f1113;
-  --surface: #1c1e21;
-  --surface-2: rgb(255 255 255 / 0.05);
-  --surface-3: #2a2d32;
-  --surface-hover: rgb(255 255 255 / 0.08);
-  --line: rgb(255 255 255 / 0.05);
-  --line-strong: rgb(255 255 255 / 0.1);
-  --text: #ffffff;
-  --text-muted: #828282;
-  --text-faint: #626262;
-  --accent: #f43f5e;
-  --accent-light: #f43f5e;
-  --accent-2: #fb7185;
-  --accent-soft: rgb(244 63 94 / 0.1);
-  --accent-hot: #f43f5e;
-  --success: #2eb844;
-  --warning: #dfab01;
-  --danger: #ff5462;
-  --on-primary: #1a1a1a;
+  --bg: #08080b;
+  --surface: #101014;
+  --surface-2: rgb(255 255 255 / 0.07);
+  --surface-3: rgb(255 255 255 / 0.12);
+  --surface-hover: rgb(255 255 255 / 0.16);
+  --line: rgb(255 255 255 / 0.14);
+  --line-strong: rgb(255 255 255 / 0.24);
+  --text: #f7f7fa;
+  --text-muted: rgb(255 255 255 / 0.74);
+  --text-faint: rgb(255 255 255 / 0.55);
+  /* Plus de violet : l'accent est le blanc, comme sur la landing. */
+  --accent: #ffffff;
+  --accent-light: #ffffff;
+  --accent-2: #ffffff;
+  --accent-soft: rgb(255 255 255 / 0.12);
+  --accent-hot: #ffffff;
+  --success: #3fcf8e;
+  --warning: #f5b74e;
+  --danger: #ff7a89;
+  --on-primary: #0a0a0a;
   --primary-hover: #ffffff;
-  --glass-bg: #1c1e21;
-  --menu-bg: #1c1e21;
-  --highlight: rgb(255 255 255 / 0.05);
-  --panel-shadow: inset 0 3px 3px 0 rgb(255 255 255 / 0.05), 0 4px 24px -8px rgb(0 0 0 / 0.15);
-  --thumb-bg: #2a2d32;
-  --thumb-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 2px 4px 0 rgb(0 0 0 / 0.1);
-  --btn-secondary-bg: #23262a;
-  --btn-secondary-hover: #2a2d32;
-  --btn-secondary-border: transparent;
-  --bar-shadow: none;
+  --glass-bg: rgb(14 14 20 / 0.5);
+  --menu-bg: rgb(14 14 20 / 0.78);
+  --highlight: rgb(255 255 255 / 0.06);
+  --panel-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+  --thumb-bg: rgb(255 255 255 / 0.16);
+  --thumb-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.35);
+  --btn-secondary-bg: rgb(255 255 255 / 0.08);
+  --btn-secondary-hover: rgb(255 255 255 / 0.14);
+  --btn-secondary-border: rgb(255 255 255 / 0.18);
   color: var(--text);
   color-scheme: dark;
 }
 
 .video-page .glass {
-  background: #1c1e21;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
 }
 
 /* App toujours sombre : barres en verre au-dessus des vidéos. */
+.video-page .topbar {
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
 .video-page .topbar-shell {
-  background: var(--bg);
+  background: linear-gradient(to bottom, rgb(8 8 11 / 0.65) 30%, transparent);
 }
 .video-page .app-bottom-nav {
-  background: #131416;
-  border-top: 1px solid rgb(255 255 255 / 0.05);
+  background: rgb(10 10 14 / 0.78);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
 }
 
 /* Studio : le générateur et les panneaux flottent en verre sur la vidéo. */
 .studio-stage {
-  --surface: #1c1e21;
+  --surface: rgb(16 16 22 / 0.72);
+  --surface-2: rgb(255 255 255 / 0.08);
+  --surface-3: rgb(255 255 255 / 0.14);
+  --line: rgb(255 255 255 / 0.16);
+}
+.studio-stage .composer,
+.studio-stage .panel {
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
 }

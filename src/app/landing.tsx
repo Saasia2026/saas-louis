@@ -1,30 +1,16 @@
 "use client";
 
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Clapperboard,
-  Film,
-  Layers,
-  ScanFace,
-  ShieldCheck,
-  Sparkles,
-  Volume2,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { LanguageSwitcher } from "@/app/language-switcher";
-import { SiteHeader } from "@/app/site-header";
-import hs from "./site-header.module.css";
 import s from "./landing.module.css";
 
-// Accueil en page longue : en-tête collé en haut, bannière d'accroche sur
-// fond lumineux, rangée de cartes, tuiles de fonctionnalités, puis des
-// sections à titre rose en capitales (galeries de rendus, avant / après,
-// étapes, tarifs) et un pied de page rose.
+// Landing plein cadre : quatre écrans (accueil, exemples, comment ça marche,
+// tarifs), chacun sur sa vidéo pleine page. La vidéo est horizontale sur un
+// écran large, verticale sur un écran en hauteur (téléphone), et rebascule si
+// on tourne l'appareil. Molette, flèches, glisser du doigt, menu et frise
+// changent d'écran ; la frise avance toute seule toutes les 9 s, en pause au
+// survol d'une carte ou d'un bouton.
 
 export type LandingPack = {
   id: string;
@@ -37,7 +23,7 @@ export type LandingPack = {
 };
 
 export type LandingCopy = {
-  nav: { studio: string; influencer: string; planning: string; credits: string };
+  home: string;
   examples: string;
   howItWorks: string;
   pricing: string;
@@ -49,417 +35,464 @@ export type LandingCopy = {
   heroText: string;
   ctaFirst: string;
   seeExamples: string;
-  features: { title: string; text: string }[];
-  models: string[];
-  galleryTitle: string;
-  gallerySub: string;
-  seeAll: string;
-  wipeEyebrow: string;
-  wipeTitle: string;
-  wipeText: string;
+  examplesTop: string;
+  examplesBottom: string;
+  examplesText: string;
   compareBefore: string;
   compareAfter: string;
-  stepsSub: string;
+  featuresTop: string;
+  featuresBottom: string;
   steps: { title: string; text: string }[];
-  examplesTitle: string;
-  examplesText: string;
-  pricingTitle: string;
+  finalTop: string;
+  finalBottom: string;
   popular: string;
   subsBefore: string;
   subsOff: string;
   subsAfter: string;
   allPrices: string;
-  finalTop: string;
-  finalBottom: string;
-  exploreMore: string;
-  footerProduct: string;
-  footerResources: string;
-  footerLegal: string;
   terms: string;
   privacy: string;
+  nextScreen: string;
 };
 
-type Hrefs = { studio: string; start: string; credits: string; influencer: string; planning: string };
+type Props = {
+  copy: LandingCopy;
+  packs: LandingPack[];
+  studioHref: string;
+  startHref: string;
+  creditsHref: string;
+  loggedIn: boolean;
+};
 
-type Props = { copy: LandingCopy; packs: LandingPack[]; hrefs: Hrefs; loggedIn: boolean };
+// Fond de chaque écran : vidéo horizontale (h) et verticale (v), sans extension.
+const BACKGROUNDS = [
+  { h: "/demos/hero-drift", v: "/examples/gallery/g-105" },
+  { h: "/demos/demo-17", v: "/demos/drift-rose-v" },
+  { h: "/demos/demo-09", v: "/examples/gallery/g-24" },
+  { h: "/demos/demo-20", v: "/demos/demo-07" },
+];
+
+const SLIDE_MS = 9000;
+const REVEAL_MS = 1300;
+const TALL = "(max-aspect-ratio: 4/5)";
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
-// Rangée de cartes sous la bannière : une fonctionnalité par carte.
-const SPOTLIGHT = ["/examples/mma-apres", "/examples/ours", "/demos/demo-17", "/examples/shinka-card", "/demos/demo-20"];
+function Arrow() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
-// Galerie verticale : rendus au format téléphone.
-const GALLERY = [1, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16, 17, 19, 20, 24].map((n) => `/examples/gallery/g-${String(n).padStart(2, "0")}`);
+function play(el: HTMLElement | null, on: boolean) {
+  el?.querySelectorAll("video").forEach((v) => {
+    if (on) {
+      v.muted = true;
+      v.play().catch(() => {});
+    } else v.pause();
+  });
+}
 
-// Mur d'exemples horizontaux, en colonnes de hauteurs différentes.
-const WALL = [
-  ["/demos/demo-01", "/examples/genjutsu-camion", "/demos/demo-09"],
-  ["/examples/genjutsu-bras-de-fer", "/demos/demo-02", "/examples/chien"],
-  ["/demos/demo-11", "/examples/genjutsu-salle", "/demos/demo-14", "/demos/demo-04"],
-  ["/demos/demo-19", "/demos/demo-21", "/examples/gallery/g-22"],
-];
+export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, loggedIn }: Props) {
+  const [cur, setCur] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const [origin, setOrigin] = useState({ x: "92%", y: "92%" });
+  const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [tall, setTall] = useState(false);
+  const bgRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const slideRefs = useRef<(HTMLElement | null)[]>([]);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const lock = useRef(false);
+  const curRef = useRef(0);
 
-const TILE_ICONS: LucideIcon[] = [Sparkles, Film, Volume2, Clapperboard, Layers, ShieldCheck];
-
-// Une vidéo muette qui ne joue que visible (ou au survol si hover) : sinon
-// seule son image fixe est chargée.
-function Clip({ src, hover = false, className }: { src: string; hover?: boolean; className?: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
+  // Orientation des vidéos de fond.
   useEffect(() => {
-    const v = ref.current;
-    if (!v || hover) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          v.muted = true;
-          v.play().catch(() => {});
-        } else v.pause();
-      },
-      { threshold: 0.25 },
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, [hover]);
-  const on = hover
-    ? {
-        onMouseEnter: () => {
-          const v = ref.current;
-          if (!v) return;
-          v.muted = true;
-          v.play().catch(() => {});
-        },
-        onMouseLeave: () => ref.current?.pause(),
-      }
-    : {};
+    const q = window.matchMedia(TALL);
+    const sync = () => setTall(q.matches);
+    sync();
+    q.addEventListener("change", sync);
+    // Laisse le premier rendu s'afficher, puis lance l'entrée des textes.
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => {
+      q.removeEventListener("change", sync);
+      cancelAnimationFrame(id);
+    };
+  }, []);
+
+  const go = useCallback((i: number, from?: Element | null) => {
+    const n = BACKGROUNDS.length;
+    const to = ((i % n) + n) % n;
+    if (to === curRef.current || lock.current) return;
+    lock.current = true;
+    window.setTimeout(() => (lock.current = false), REVEAL_MS - 150);
+    const r = (from ?? nextRef.current)?.getBoundingClientRect();
+    if (r) setOrigin({ x: `${((r.left + r.width / 2) / window.innerWidth) * 100}%`, y: `${((r.top + r.height / 2) / window.innerHeight) * 100}%` });
+    setPrev(curRef.current);
+    curRef.current = to;
+    setCur(to);
+  }, []);
+
+  // Vidéos : celle de l'écran affiché joue, l'ancienne s'arrête une fois couverte.
+  useEffect(() => {
+    play(bgRefs.current[cur], true);
+    play(slideRefs.current[cur], true);
+    if (prev === null) return;
+    play(slideRefs.current[prev], false);
+    const t = window.setTimeout(() => {
+      play(bgRefs.current[prev], false);
+      setPrev(null);
+    }, REVEAL_MS + 50);
+    return () => window.clearTimeout(t);
+  }, [cur, prev]);
+
+  // Changement d'orientation : relancer la vidéo affichée sur sa nouvelle source.
+  useEffect(() => {
+    play(bgRefs.current[curRef.current], true);
+  }, [tall]);
+
+  // Avance automatique.
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setTimeout(() => go(curRef.current + 1), SLIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [cur, paused, go]);
+
+  // Molette, clavier, doigt ; relance des vidéos au premier geste si le
+  // navigateur a bloqué la lecture automatique (économie d'énergie).
+  useEffect(() => {
+    let wheelAt = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 14 || Date.now() - wheelAt < 900) return;
+      wheelAt = Date.now();
+      go(curRef.current + (e.deltaY > 0 ? 1 : -1));
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest("input, textarea, select")) return;
+      if (["ArrowDown", "ArrowRight", "PageDown"].includes(e.key)) go(curRef.current + 1);
+      if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) go(curRef.current - 1);
+    };
+    let t0: { x: number; y: number } | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      t0 = (e.target as HTMLElement)?.closest("a, button, [data-compare]")
+        ? null
+        : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!t0) return;
+      const dx = t0.x - e.changedTouches[0].clientX;
+      const dy = t0.y - e.changedTouches[0].clientY;
+      t0 = null;
+      const d = Math.abs(dy) > Math.abs(dx) ? dy : dx;
+      if (Math.abs(d) > 40) go(curRef.current + (d > 0 ? 1 : -1));
+    };
+    const kick = () => {
+      play(bgRefs.current[curRef.current], true);
+      play(slideRefs.current[curRef.current], true);
+    };
+    const onVisible = () => !document.hidden && kick();
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("pointerdown", kick, { once: true });
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("pointerdown", kick);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [go]);
+
+  // Pause de l'avance au survol (souris seulement).
+  const hold = {
+    onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && setPaused(true),
+    onPointerLeave: (e: React.PointerEvent) => e.pointerType === "mouse" && setPaused(false),
+  };
+
+  const labels = [c.home, c.examples, c.howItWorks, c.pricing];
+  const slideClass = (i: number) => cx(s.slide, i === cur && s.on);
+
+  return (
+    <div className={cx(s.root, ready && s.ready, paused && s.paused)}>
+      {BACKGROUNDS.map((bg, i) => (
+        <div
+          key={i}
+          ref={(el) => {
+            bgRefs.current[i] = el;
+          }}
+          className={cx(s.bg, i === cur && s.on, i === prev && s.under)}
+          style={i === cur ? ({ "--cx": origin.x, "--cy": origin.y } as CSSProperties) : undefined}
+          aria-hidden
+        >
+          <BackgroundVideo src={tall ? bg.v : bg.h} eager={i === 0} />
+        </div>
+      ))}
+
+      <header className={s.header}>
+        <button type="button" className={s.logo} onClick={(e) => go(0, e.currentTarget)}>
+          OWARDE
+        </button>
+        <nav className={s.nav} aria-label={c.home}>
+          {labels.map((label, i) => (
+            <button key={label} type="button" className={cx(i === cur && s.cur)} onClick={(e) => go(i, e.currentTarget)}>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className={s.topRight}>
+          <span className={s.lang}>
+            <LanguageSwitcher />
+          </span>
+          {!loggedIn && (
+            <Link href="/login" className={s.signIn}>
+              {c.signIn}
+            </Link>
+          )}
+          <Link href={studioHref} className={s.pill}>
+            {c.start}
+          </Link>
+        </div>
+      </header>
+
+      {/* 01 · Accueil */}
+      <section
+        ref={(el) => {
+          slideRefs.current[0] = el;
+        }}
+        className={slideClass(0)}
+        inert={cur !== 0}
+        aria-label={c.home}
+      >
+        <Count i={0} />
+        <div className={s.inner}>
+          <div className={s.heroText}>
+            <p className={cx(s.kicker, s.rise)}>{c.eyebrow}</p>
+            <h1 className={s.title}>
+              <Line i={0}>{c.titleTop}</Line>
+              <Line i={1}>
+                <em>{c.titleBottom}</em>
+              </Line>
+            </h1>
+            <p className={cx(s.lead, s.rise)}>{c.heroText}</p>
+            <div className={cx(s.actions, s.rise)} style={{ "--d": "0.1s" } as CSSProperties}>
+              <Link href={studioHref} className={cx(s.pill, s.lg, s.hot, "sheen sheen-auto")} {...hold}>
+                {c.ctaFirst}
+                <Arrow />
+              </Link>
+              <button type="button" className={s.ghost} onClick={(e) => go(1, e.currentTarget)} {...hold}>
+                {c.seeExamples}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 02 · Exemples : avant / après */}
+      <section
+        ref={(el) => {
+          slideRefs.current[1] = el;
+        }}
+        className={cx(slideClass(1), s.s1)}
+        inert={cur !== 1}
+        aria-label={c.examples}
+      >
+        <Count i={1} />
+        <div className={s.inner}>
+          <div className={s.wideText}>
+            <p className={cx(s.kicker, s.rise)}>{c.examples}</p>
+            <h2 className={cx(s.title, s.titleMd)}>
+              <Line i={0}>{c.examplesTop}</Line>
+              <Line i={1}>
+                <em>{c.examplesBottom}</em>
+              </Line>
+            </h2>
+            <p className={cx(s.lead, s.rise)}>{c.examplesText}</p>
+          </div>
+          <Compare before={c.compareBefore} after={c.compareAfter} hold={hold} />
+        </div>
+      </section>
+
+      {/* 03 · Comment ça marche */}
+      <section
+        ref={(el) => {
+          slideRefs.current[2] = el;
+        }}
+        className={cx(slideClass(2), s.s2)}
+        inert={cur !== 2}
+        aria-label={c.howItWorks}
+      >
+        <Count i={2} />
+        <div className={s.inner}>
+          <div className={s.stepsText}>
+            <p className={cx(s.kicker, s.rise)}>{c.howItWorks}</p>
+            <h2 className={s.title}>
+              <Line i={0}>{c.featuresTop}</Line>
+              <Line i={1}>
+                <em>{c.featuresBottom}</em>
+              </Line>
+            </h2>
+          </div>
+        </div>
+        <ol className={s.steps}>
+          {c.steps.map((step, i) => (
+            <li key={step.title} className={cx(s.card, s.rise)} style={{ "--d": `${i * 0.1}s` } as CSSProperties} {...hold}>
+              <div className={s.th}>
+                {i === 1 ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src="/examples/micro-perso.jpg" alt="" />
+                ) : (
+                  <video
+                    src={`/examples/${i === 0 ? "micro-avant" : "micro-apres"}.mp4`}
+                    poster={`/examples/${i === 0 ? "micro-avant" : "micro-apres"}.jpg`}
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                  />
+                )}
+              </div>
+              <div>
+                <small>{String(i + 1).padStart(2, "0")}</small>
+                <b>{step.title}</b>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 04 · Tarifs */}
+      <section
+        ref={(el) => {
+          slideRefs.current[3] = el;
+        }}
+        className={cx(slideClass(3), s.s3)}
+        inert={cur !== 3}
+        aria-label={c.pricing}
+      >
+        <Count i={3} />
+        <div className={s.inner}>
+          <div className={s.priceText}>
+            <p className={cx(s.kicker, s.rise)}>{c.pricing}</p>
+            <h2 className={cx(s.title, s.titleSm)}>
+              <Line i={0}>{c.finalTop}</Line>
+              <Line i={1}>
+                <em>{c.finalBottom}</em>
+              </Line>
+            </h2>
+          </div>
+        </div>
+        <div className={s.packs}>
+          <ul className={s.packRow}>
+            {packs.map((pack, i) => (
+              <li key={pack.id} className={s.rise} style={{ "--d": `${i * 0.08}s` } as CSSProperties}>
+                <Link href={startHref} className={cx(s.card, s.pack, pack.featured && s.packFeatured)} {...hold}>
+                  <span className={s.packTop}>
+                    <span className={s.packCredits}>{pack.credits}</span>
+                    {pack.featured && <span className={s.badge}>{c.popular}</span>}
+                  </span>
+                  <span className={s.packMeta}>{pack.bonus ?? pack.perEuro}</span>
+                  <span className={s.packPrice}>{pack.price}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className={cx(s.packFoot, s.rise)} style={{ "--d": "0.25s" } as CSSProperties}>
+            <Link href={studioHref} className={cx(s.pill, s.lg, s.hot, "sheen sheen-auto")} {...hold}>
+              {c.ctaFirst}
+              <Arrow />
+            </Link>
+            <Link href={creditsHref} className={s.subs}>
+              {c.subsBefore}
+              <span className={s.off}>{c.subsOff}</span>
+              {c.subsAfter}
+            </Link>
+          </div>
+        </div>
+        <p className={cx(s.legal, s.rise)}>
+          <Link href="/conditions">{c.terms}</Link>
+          <Link href="/confidentialite">{c.privacy}</Link>
+          <span>© {new Date().getFullYear()} Owarde</span>
+        </p>
+      </section>
+
+      <div className={s.rail}>
+        {labels.map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            aria-current={i === cur ? "step" : undefined}
+            className={cx(s.seg, i === cur && s.cur, i < cur && s.done)}
+            onClick={(e) => go(i, e.currentTarget)}
+          >
+            <span className={s.segLabel}>
+              {String(i + 1).padStart(2, "0")} <i>{label}</i>
+            </span>
+            <span className={s.bar}>
+              <i key={i === cur ? `on-${cur}` : "off"} />
+            </span>
+          </button>
+        ))}
+        <button ref={nextRef} type="button" className={s.next} aria-label={c.nextScreen} onClick={(e) => go(cur + 1, e.currentTarget)}>
+          <Arrow />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Count({ i }: { i: number }) {
+  return (
+    <p className={cx(s.count, s.rise)}>
+      <b>{String(i + 1).padStart(2, "0")}</b>
+      <i>/ 04</i>
+    </p>
+  );
+}
+
+function Line({ i, children }: { i: number; children: React.ReactNode }) {
+  return (
+    <span className={s.ln}>
+      <span style={{ "--i": i } as CSSProperties}>{children}</span>
+    </span>
+  );
+}
+
+function BackgroundVideo({ src, eager }: { src: string; eager: boolean }) {
   return (
     <video
-      ref={ref}
-      className={className}
+      key={src}
       src={`${src}.mp4`}
       poster={`${src}.jpg`}
       muted
       loop
       playsInline
-      preload="none"
+      autoPlay={eager}
+      preload={eager ? "auto" : "metadata"}
       disablePictureInPicture
       disableRemotePlayback
-      {...on}
     />
   );
 }
 
-function SectionHead({ id, title, sub, action }: { id?: string; title: string; sub?: string; action?: React.ReactNode }) {
-  return (
-    <div id={id} className={s.head}>
-      <div>
-        <h2 className={s.h2}>{title}</h2>
-        {sub && <p className={s.sub}>{sub}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-export function Landing({ copy: c, packs, hrefs, loggedIn }: Props) {
-  const row = useRef<HTMLUListElement>(null);
-  const scrollRow = (dir: 1 | -1) => {
-    const el = row.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.66, behavior: "smooth" });
-  };
-
-  const spotlight = [c.features[1], c.features[2], c.features[3], c.features[0], c.features[4]];
-  const tiles = [...c.models, c.features[4].title].slice(0, 6);
-
-  return (
-    <div className={s.root}>
-      <SiteHeader
-        home="/"
-        links={[
-          { href: hrefs.studio, label: c.nav.studio },
-          { href: hrefs.influencer, label: c.nav.influencer },
-          { href: "#exemples", label: c.examples },
-          { href: "#etapes", label: c.howItWorks },
-          { href: hrefs.planning, label: c.nav.planning },
-        ]}
-      >
-        <span className={s.lang}>
-          <LanguageSwitcher />
-        </span>
-        <Link href="#tarifs" className={hs.quiet}>
-          {c.pricing}
-        </Link>
-        {!loggedIn && (
-          <Link href="/login" className={cx(hs.quiet, s.hideSm)}>
-            {c.signIn}
-          </Link>
-        )}
-        <Link href={hrefs.studio} className={hs.cta}>
-          {c.start}
-        </Link>
-      </SiteHeader>
-
-      <main className={s.main}>
-        {/* Bannière d'accroche : fond lumineux rose, quadrillage en fuite,
-            titre en plaque rose puis en grandes capitales. */}
-        <section className={s.hero}>
-          <Clip src="/demos/hero-drift" className={s.heroVideo} />
-          <span aria-hidden className={s.heroGlow} />
-          <span aria-hidden className={s.heroGrid} />
-          <div className={s.heroInner}>
-            <p className={s.heroKicker}>{c.eyebrow}</p>
-            <h1 className={s.heroTitle}>
-              <span className={s.plate}>{c.titleTop}</span>
-              <span className={s.heroLine}>{c.titleBottom}</span>
-            </h1>
-            <p className={s.heroText}>{c.heroText}</p>
-            <div className={s.heroActions}>
-              <Link href={hrefs.studio} className={s.mkPrimary}>
-                {c.ctaFirst}
-              </Link>
-              <Link href="#exemples" className={s.mkDark}>
-                {c.seeExamples}
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Rangée de cartes : une fonctionnalité par carte, défilement
-            horizontal avec flèches au survol. */}
-        <section className={s.spot}>
-          <ul ref={row} className={s.spotRow}>
-            {spotlight.map((f, i) => (
-              <li key={f.title} className={s.spotItem}>
-                <Link href={hrefs.studio} className={s.spotLink}>
-                  <span className={s.spotMedia}>
-                    <Clip src={SPOTLIGHT[i]} />
-                  </span>
-                  <b className={s.spotTitle}>{f.title}</b>
-                  <span className={s.spotText}>{f.text}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className={cx(s.arrow, s.arrowL)} onClick={() => scrollRow(-1)} aria-label="←">
-            <ChevronLeft />
-          </button>
-          <button type="button" className={cx(s.arrow, s.arrowR)} onClick={() => scrollRow(1)} aria-label="→">
-            <ChevronRight />
-          </button>
-        </section>
-
-        {/* Offre à gauche, tuiles de fonctionnalités à droite. */}
-        <section className={s.duo}>
-          <Link href={hrefs.credits} className={s.offer}>
-            <span aria-hidden className={s.offerGlow} />
-            <span aria-hidden className={s.offerGrid} />
-            <span className={s.offerTag}>{c.pricing}</span>
-            <span className={s.offerTitle}>
-              {c.pricingTitle}
-              <em>
-                {c.subsBefore}
-                {c.subsOff}
-                {c.subsAfter}
-              </em>
-            </span>
-            <span className={s.offerActions}>
-              <span className={s.mkPrimary}>{c.allPrices}</span>
-              <span className={s.mkDark}>{c.start}</span>
-            </span>
-          </Link>
-          <ul className={s.tiles}>
-            {tiles.map((label, i) => {
-              const Icon = TILE_ICONS[i] ?? Sparkles;
-              return (
-                <li key={label}>
-                  <Link href={hrefs.studio} className={s.tile}>
-                    <span className={s.tileInner}>
-                      <span className={s.tileTop}>
-                        <Icon aria-hidden />
-                      </span>
-                      <b>{label}</b>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* Galerie de rendus verticaux, coupée en bas par un fondu. */}
-        <section className={s.section}>
-          <SectionHead id="exemples" title={c.galleryTitle} sub={c.gallerySub} />
-          <div className={s.galleryWrap}>
-            <ul className={s.gallery}>
-              {GALLERY.map((src) => (
-                <li key={src} className={s.card9x16}>
-                  <Clip src={src} hover className={s.cover} />
-                </li>
-              ))}
-            </ul>
-            <div className={s.fade}>
-              <Link href={hrefs.studio} className={s.pillBtn}>
-                {c.seeAll}
-                <ArrowUpRight />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Avant / après. */}
-        <section className={s.section}>
-          <SectionHead title={c.wipeTitle} sub={c.wipeText} />
-          <Compare before={c.compareBefore} after={c.compareAfter} />
-        </section>
-
-        {/* Trois étapes : média, titre en capitales, texte gris. */}
-        <section className={cx(s.section, s.stepsBlock)}>
-          <SectionHead id="etapes" title={c.howItWorks} sub={c.stepsSub} />
-          <ol className={s.steps}>
-            {c.steps.map((step, i) => (
-              <li key={step.title} className={s.step}>
-                <span className={s.stepMedia}>
-                  {i === 1 ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/examples/micro-perso.jpg" alt="" />
-                  ) : (
-                    <Clip src={`/examples/${i === 0 ? "micro-avant" : "micro-apres"}`} />
-                  )}
-                  <span className={s.stepNum}>{String(i + 1).padStart(2, "0")}</span>
-                </span>
-                <b className={s.stepTitle}>{step.title}</b>
-                <span className={s.stepText}>{step.text}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Mur d'exemples horizontaux. */}
-        <section className={s.section}>
-          <SectionHead title={c.examplesTitle} sub={c.examplesText} />
-          <div className={s.wall}>
-            {WALL.map((col, i) => (
-              <ul key={i} className={s.wallCol}>
-                {col.map((src) => (
-                  <li key={src} className={s.wallItem}>
-                    <Clip src={src} hover className={s.cover} />
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </section>
-
-        {/* Tarifs : trois cartes, la populaire en rose. */}
-        <section className={s.section}>
-          <SectionHead
-            id="tarifs"
-            title={c.pricing}
-            sub={`${c.subsBefore}${c.subsOff}${c.subsAfter}`}
-            action={
-              <Link href={hrefs.credits} className={s.headLink}>
-                {c.allPrices}
-                <ArrowRight />
-              </Link>
-            }
-          />
-          <ul className={s.plans}>
-            {packs.map((pack) => (
-              <li key={pack.id}>
-                <Link href={hrefs.start} className={cx(s.plan, pack.featured && s.planHot)}>
-                  <span className={s.planHead}>
-                    <span className={s.planName}>{pack.credits}</span>
-                    {pack.featured && <span className={s.planBadge}>{c.popular}</span>}
-                  </span>
-                  <span className={s.planTag}>{pack.tagline}</span>
-                  <span className={s.planPrice}>{pack.price}</span>
-                  <span className={s.planMeta}>{pack.bonus ?? pack.perEuro}</span>
-                  <span className={cx(pack.featured ? s.mkPrimary : s.mkWhite, s.planBtn)}>{c.start}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Dernière bannière : dégradé gris, étiquette rose, gros titre. */}
-        <section className={s.final}>
-          <Clip src="/demos/demo-20" className={s.finalVideo} />
-          <span aria-hidden className={s.finalShade} />
-          <div className={s.finalInner}>
-            <span className={s.finalTag}>{c.nav.studio}</span>
-            <h2 className={s.finalTitle}>
-              {c.finalTop}
-              <br />
-              {c.finalBottom}
-            </h2>
-            <Link href={hrefs.studio} className={s.mkWhite}>
-              {c.ctaFirst}
-            </Link>
-          </div>
-        </section>
-
-        {/* Nuage de liens. */}
-        <section className={s.explore}>
-          <h2 className={s.exploreTitle}>{c.exploreMore}</h2>
-          <div className={s.chips}>
-            {[
-              [c.nav.studio, hrefs.studio],
-              [c.nav.influencer, hrefs.influencer],
-              [c.nav.planning, hrefs.planning],
-              [c.nav.credits, hrefs.credits],
-              ...c.features.map((f) => [f.title, hrefs.studio]),
-              ...c.models.map((m) => [m, hrefs.studio]),
-            ].map(([label, href]) => (
-              <Link key={label} href={href} className={s.chip}>
-                {label}
-              </Link>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <footer className={s.footer}>
-        <div className={s.footTop}>
-          <p className={s.footBrand}>
-            {c.titleTop}
-            <br />
-            {c.titleBottom}
-          </p>
-          <nav className={s.footCols}>
-            <div>
-              <h3>{c.footerProduct}</h3>
-              <Link href={hrefs.studio}>{c.nav.studio}</Link>
-              <Link href={hrefs.influencer}>{c.nav.influencer}</Link>
-              <Link href={hrefs.planning}>{c.nav.planning}</Link>
-              <Link href={hrefs.credits}>{c.nav.credits}</Link>
-            </div>
-            <div>
-              <h3>{c.footerResources}</h3>
-              <Link href="#exemples">{c.examples}</Link>
-              <Link href="#etapes">{c.howItWorks}</Link>
-              <Link href="#tarifs">{c.pricing}</Link>
-            </div>
-            <div>
-              <h3>{c.footerLegal}</h3>
-              <Link href="/conditions">{c.terms}</Link>
-              <Link href="/confidentialite">{c.privacy}</Link>
-            </div>
-          </nav>
-        </div>
-        <div className={s.footBar}>
-          <span>© {new Date().getFullYear()} Owarde</span>
-          <span className={s.footLinks}>
-            <Link href="/conditions">{c.terms}</Link>
-            <Link href="/confidentialite">{c.privacy}</Link>
-          </span>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-// Avant / après : la séparation suit la souris sur la carte, et balaie toute
-// seule le reste du temps.
-function Compare({ before, after }: { before: string; after: string }) {
+// Avant / après : la séparation suit le doigt ou la souris sur la carte, et
+// balaie toute seule le reste du temps.
+function Compare({
+  before,
+  after,
+  hold,
+}: {
+  before: string;
+  after: string;
+  hold: { onPointerEnter: (e: React.PointerEvent) => void; onPointerLeave: (e: React.PointerEvent) => void };
+}) {
   const box = useRef<HTMLDivElement>(null);
   const va = useRef<HTMLVideoElement>(null);
   const vb = useRef<HTMLVideoElement>(null);
@@ -490,16 +523,8 @@ function Compare({ before, after }: { before: string; after: string }) {
     raf = requestAnimationFrame(loop);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
-    const io = new IntersectionObserver(([e]) => {
-      for (const v of [va.current, vb.current]) {
-        if (!v) continue;
-        if (e.isIntersecting) {
-          v.muted = true;
-          v.play().catch(() => {});
-        } else v.pause();
-      }
-    });
-    io.observe(el);
+    el.addEventListener("pointercancel", leave);
+    // Les deux vidéos restent calées l'une sur l'autre.
     const sync = window.setInterval(() => {
       const a = va.current;
       const b = vb.current;
@@ -507,20 +532,31 @@ function Compare({ before, after }: { before: string; after: string }) {
     }, 500);
     return () => {
       cancelAnimationFrame(raf);
-      io.disconnect();
       window.clearInterval(sync);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("pointercancel", leave);
     };
   }, []);
 
   return (
-    <div ref={box} className={s.compare} style={{ "--p": "50%" } as CSSProperties}>
+    <div ref={box} data-compare className={cx(s.compare, s.card, s.rise)} style={{ "--d": "0.15s" } as CSSProperties} {...hold}>
       <video ref={va} src="/examples/mma-avant.mp4" poster="/examples/mma-avant.jpg" muted loop playsInline preload="none" />
-      <video ref={vb} className={s.after} src="/examples/mma-apres.mp4" poster="/examples/mma-apres.jpg" muted loop playsInline preload="none" />
+      <video
+        ref={vb}
+        className={s.after}
+        src="/examples/mma-apres.mp4"
+        poster="/examples/mma-apres.jpg"
+        muted
+        loop
+        playsInline
+        preload="none"
+      />
       <span className={s.split} />
       <span className={s.knob}>
-        <ScanFace aria-hidden />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <path d="M9 6l-6 6 6 6M15 6l6 6-6 6" />
+        </svg>
       </span>
       <span className={cx(s.tag, s.tagA)}>{before}</span>
       <span className={cx(s.tag, s.tagB)}>{after}</span>

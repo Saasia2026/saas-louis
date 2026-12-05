@@ -526,7 +526,7 @@ export function Studio({
         e.preventDefault();
         launch();
       }}
-      className={`${sb.wrap} ${sb.side}`}
+      className={sb.wrap}
     >
       <h1 className="sr-only">{t.studio.createTitle}</h1>
       <SwapInput
@@ -659,9 +659,9 @@ export function Studio({
       </div>
     )}
     <div className={L.page}>
-      <aside className={`${L.aside} relative z-20 animate-fade-up`}>{composer}</aside>
+      <div className="relative z-20 animate-fade-up">{composer}</div>
 
-      <section ref={resultEnd} className={`${L.canvas} scroll-mt-24 space-y-3`}>
+      <section ref={resultEnd} className={`${L.below} scroll-mt-24 space-y-3`}>
         {started && (
           <Result
             phase={phase}
@@ -696,10 +696,10 @@ export function Studio({
               (pastItems.length > 0 ? (
                 <HistoryList items={pastItems} onReuse={reuse} />
               ) : (
-                <p className="rounded-2xl bg-white/[0.03] py-16 text-center text-sm text-muted">{t.studio.historyNone}</p>
+                <p className="panel py-16 text-center text-sm text-muted">{t.studio.historyNone}</p>
               ))}
             {tab === "examples" && (
-              <div>
+              <div className="panel p-4 sm:p-6">
                 <ExamplesPanel onRecreate={recreateDemo} />
               </div>
             )}

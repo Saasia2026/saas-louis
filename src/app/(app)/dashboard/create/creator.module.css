@@ -92,7 +92,7 @@
   color: #8a8d93;
 }
 .modelName {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.1;
@@ -560,7 +560,7 @@
   padding: 1rem 0.25rem 2rem;
 }
 .howTitle {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(28px, 4vw, 44px);
   font-weight: 700;
   line-height: 1;
@@ -612,7 +612,7 @@
   background: var(--brand);
 }
 .stepTitle {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
   font-weight: 700;
   text-transform: uppercase;
@@ -652,7 +652,7 @@
   padding: 2px 4px;
 }
 .dialogTitle {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
   font-weight: 700;
   text-transform: uppercase;
@@ -744,7 +744,7 @@
     linear-gradient(180deg, #1c1e21, #16181a);
 }
 .toolsKicker {
-  font-family: var(--font-grotesk), var(--font-inter), sans-serif;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;

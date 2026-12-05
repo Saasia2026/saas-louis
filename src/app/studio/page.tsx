@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LanguageSwitcher } from "@/app/language-switcher";
-import { SiteHeader } from "@/app/site-header";
-import headerStyles from "@/app/site-header.module.css";
+import { Logo } from "@/app/logo";
 import { OfferPopup } from "@/app/offer-popup";
 import { offersFor } from "@/app/offers";
 import { StudioStage } from "@/app/studio-stage";
@@ -30,22 +29,22 @@ export default async function GuestStudioPage(props: PageProps<"/studio">) {
 
   return (
     <div className="video-page flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-clip bg-bg">
-      {/* Le même en-tête que l'accueil : le studio en page ouverte. */}
-      <SiteHeader
-        home="/"
-        links={[
-          { href: "/studio", label: t.shell.nav.studio, active: true },
-          { href: "/login", label: t.shell.nav.influencer },
-          { href: "/#tarifs", label: t.landing.pricing },
-        ]}
+      {/* Sans bande : le nom à gauche, la langue et la connexion à droite,
+          posés sur la vidéo comme sur la landing. */}
+      <header
+        className="relative z-20 flex items-center justify-between gap-3 px-5 pt-5 sm:px-8 lg:px-12"
+        style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}
       >
-        <LanguageSwitcher />
-        <Link href="/login?next=/dashboard/generate" className={headerStyles.cta}>
-          {t.login.submitSignIn}
-        </Link>
-      </SiteHeader>
-      <main className="relative isolate min-w-0 flex-1 overflow-x-clip px-4 pt-2 pb-6">
-        <div className="mx-auto max-w-[96rem]">
+        <Logo className="min-w-0 shrink" />
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher />
+          <Link href="/login?next=/dashboard/generate" className="btn btn-primary px-4 py-2 text-[0.8125rem]">
+            {t.login.submitSignIn}
+          </Link>
+        </div>
+      </header>
+      <main className="relative isolate min-w-0 flex-1 overflow-x-clip px-4 py-6 sm:px-8 sm:py-10">
+        <div className="mx-auto max-w-7xl">
           <StudioStage>
             <Studio
               userId={null}

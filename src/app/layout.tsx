@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Serif, Inter, Space_Grotesk } from "next/font/google";
+import { Archivo, Instrument_Serif, Inter } from "next/font/google";
 import { cookies } from "next/headers";
 import { I18nProvider } from "@/i18n/provider";
 import { siteUrl } from "@/lib/site";
@@ -13,13 +13,6 @@ import { STILL_MODE_SCRIPT } from "./still-mode";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-});
-
-// Titres en capitales grasses (style des sections) : Space Grotesk.
-const grotesk = Space_Grotesk({
-  variable: "--font-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "700"],
 });
 
 // Police variable : sa largeur (wdth) sert au logo élargi (font-wide) et aux
@@ -67,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // Barre d'état du téléphone sombre, comme tout le site, et zoom laissé libre.
 export const viewport: Viewport = {
-  themeColor: "#131416",
+  themeColor: "#08080b",
   viewportFit: "cover",
 };
 
@@ -83,7 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       data-theme="dark"
       // data-still : posé avant l'hydratation dans le navigateur de TikTok.
       suppressHydrationWarning
-      className={`${inter.variable} ${grotesk.variable} ${archivo.variable} ${instrument.variable} h-full antialiased`}
+      className={`${inter.variable} ${archivo.variable} ${instrument.variable} h-full antialiased`}
     >
       <head>
         {/* Lien TikTok : aucune vidéo ne démarre seule (voir still-mode.ts). */}

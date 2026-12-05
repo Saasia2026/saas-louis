@@ -45,13 +45,13 @@ export function PricingPlans({ enabled, initialBilling }: { enabled: boolean; in
               type="button"
               onClick={() => setBilling(interval)}
               aria-pressed={billing === interval}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors ${
-                billing === interval ? "bg-[#2a2d32] text-white" : "text-muted hover:text-text"
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold transition-colors ${
+                billing === interval ? "bg-text text-bg" : "text-muted hover:text-text"
               }`}
             >
               {interval === "year" ? S.yearly : S.monthly}
               {interval === "year" && (
-                <span className="rounded bg-[#ff005b] px-1.5 py-px text-[0.625rem] font-bold text-white tabular-nums">
+                <span className="rounded-full bg-accent px-1.5 py-px text-[0.625rem] font-bold text-black tabular-nums">
                   {fmt(P.off, { pct: MAX_YEARLY_OFF })}
                 </span>
               )}
