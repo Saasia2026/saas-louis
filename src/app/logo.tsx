@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { LogoMark } from "@/app/site-header";
 
-// Logo du site : le carré citron et le nom en Space Grotesk, comme dans
-// l'en-tête.
+// Logo du site : le nom seul, en capitales larges et blanches, comme dans le
+// menu latéral et sur la landing. Plus de pictogramme.
 export function Logo({
   href = "/",
   className = "",
@@ -15,9 +14,15 @@ export function Logo({
     <Link
       href={href}
       aria-label="Owarde"
-      className={`inline-flex items-center gap-2.5 font-headline text-lg text-white normal-case ${className}`}
+      className={`inline-flex items-center text-white uppercase ${className}`}
+      style={{
+        fontFamily: 'var(--font-archivo), "Helvetica Neue", Arial, sans-serif',
+        fontWeight: 900,
+        fontStretch: "125%",
+        fontSize: "1rem",
+        letterSpacing: "0.02em",
+      }}
     >
-      <LogoMark />
       Owarde
     </Link>
   );

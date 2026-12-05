@@ -62,7 +62,7 @@ export function TopupPacks({
 
       {/* Première recharge : un petit prix pour essayer, une seule fois. */}
       {starter && (
-        <div className="flex flex-wrap items-end justify-between gap-5 rounded-[1.25rem] border border-line bg-surface p-6 sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-5 rounded-[1.75rem] border border-line bg-surface p-6 sm:p-7">
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-semibold">{W.starterTitle}</span>
@@ -138,8 +138,8 @@ export function TopupPacks({
           return (
             <li
               key={pack.id}
-              className={`flex flex-col rounded-[1.25rem] border p-6 transition-[filter] duration-150 hover:brightness-110 sm:p-7 ${
-                featured ? "border-transparent bg-[linear-gradient(180deg,#f43f5e,#be123c)] text-white" : "border-line bg-surface"
+              className={`flex flex-col rounded-[1.75rem] border p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-7 ${
+                featured ? "border-transparent bg-text text-bg" : "border-line bg-surface"
               }`}
             >
               <div className="flex flex-wrap items-center gap-2.5">
@@ -147,7 +147,7 @@ export function TopupPacks({
                   {n(pack.credits)} <span className="text-shine text-inherit">{t.common.credits}</span>
                 </h3>
                 {off > 0 && (
-                  <span className={`rounded-md border px-2 py-0.5 text-xs font-bold tabular-nums ${featured ? "border-bg/30" : "border-line-strong"}`}>
+                  <span className={`rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums ${featured ? "border-bg/30" : "border-line-strong"}`}>
                     {fmt(P.off, { pct: off })}
                   </span>
                 )}
@@ -178,7 +178,7 @@ const LAST = SLIDER_PACKS.length - 1;
 // son centre à droite.
 const KNOB = 44;
 
-// Curseur façon Higgsfield : rail épais, remplissage rose jusqu'à la
+// Curseur façon Higgsfield : rail épais, remplissage citron jusqu'à la
 // poignée, un point par cran. Un vrai <input type="range"> transparent par
 // dessus garde le clavier, le glisser et l'accessibilité ; sa poignée a la
 // taille de la poignée dessinée, donc les positions coïncident.

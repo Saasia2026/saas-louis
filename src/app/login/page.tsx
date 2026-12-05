@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BackdropPhoto } from "@/app/backdrop-photo";
 import { LanguageSwitcher } from "@/app/language-switcher";
-import { LogoMark } from "@/app/site-header";
 import { fmt } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
 import { SIGNUP_CREDITS } from "@/lib/credit-packs";
@@ -31,8 +30,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="video-page relative isolate flex min-h-dvh flex-1 flex-col">
       <BackdropPhoto src="/photos/red-glass.jpg" side="left" focus="50% 35%" />
       <header className="flex items-center justify-between px-5 pt-5 sm:px-8 lg:px-12" style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top))" }}>
-        <Link href="/" className="inline-flex items-center gap-2.5 font-headline text-lg normal-case">
-          <LogoMark />
+        <Link href="/" className="font-wide text-[0.95rem] tracking-wide uppercase">
           Owarde
         </Link>
         <LanguageSwitcher />

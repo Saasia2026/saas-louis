@@ -217,7 +217,7 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
     <div>
       {/* Bandeau sur une vidéo, comme la landing : titre en deux temps,
           solde dans une carte de verre. Sombre dans les deux thèmes. */}
-      <section className="relative isolate overflow-hidden rounded-[1.25rem] border border-white/5 bg-[#131517] px-5 py-14 text-center text-white sm:py-20">
+      <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#0b0a0e] px-5 py-14 text-center text-white sm:py-20">
         <video
           src="/demos/demo-16.mp4"
           poster="/demos/demo-16.jpg"
@@ -226,7 +226,7 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
           autoPlay
           playsInline
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-25 saturate-50"
+          className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
         />
         <div aria-hidden className="absolute inset-0 -z-10" style={{ background: HERO_VEIL }} />
         <p className="text-sm font-medium text-white/70">{P.title}</p>
@@ -234,7 +234,7 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
           <TitleLines text={P.heroTitle} />
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-[0.9375rem] text-white/70">{P.heroText}</p>
-        <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-white/5 bg-[#1c1e21] px-5 py-3">
+        <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/15 bg-black/40 px-5 py-3 backdrop-blur">
           <span className="text-sm text-white/60">{P.balance}</span>
           <span className="font-headline text-3xl leading-none tabular-nums">
             {balance.toLocaleString(intl)} <span className="font-sans text-sm font-normal text-white/60">{t.common.credits}</span>

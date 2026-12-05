@@ -16,15 +16,24 @@
   padding: 0 2.75rem;
   /* Le motif se répète deux fois sur une image deux fois plus large que le
      bandeau : la faire glisser d'une largeur boucle sans à-coup. */
-  /* Bande magenta profonde, bords plus vifs, comme les bannières d'offre de
-     la référence. */
-  background:
-    linear-gradient(90deg, #b6106ee6 0, #b6106e00 2rem, #b6106e00 calc(100% - 2rem), #b6106ee6 100%),
-    linear-gradient(180deg, #68002e 0%, #790034 33%, #850039 58%, #ac0058 100%);
-  color: #fff;
-  font-family: var(--font-inter), sans-serif;
+  background: linear-gradient(
+      90deg,
+      #b062f4 0%,
+      #d672f7 12.5%,
+      #ee88f6 25%,
+      #d672f7 37.5%,
+      #b062f4 50%,
+      #d672f7 62.5%,
+      #ee88f6 75%,
+      #d672f7 87.5%,
+      #b062f4 100%
+    )
+    0 0 / 200% 100%;
+  color: #170a22;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   animation:
-    bar-in 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
+    bar-in 0.6s cubic-bezier(0.77, 0, 0.18, 1) both,
+    bar-flow 9s linear infinite;
 }
 
 .link {
@@ -39,18 +48,11 @@
 .chip {
   flex: none;
   padding: 0.2rem 0.6rem;
-  border-radius: 0.25rem;
-  background:
-    radial-gradient(111% 172% at 73% 50%, #ef1dba99, #ed157200),
-    radial-gradient(49% 78% at 85% 37%, #fff9, #fff0),
-    radial-gradient(70% 72% at 12% 76%, #b01def99, #ce19b04d 50%, #ed157200),
-    linear-gradient(#ff005b, #ff005b);
-  box-shadow: inset 0 -2px 2px #fff6, inset 0 2px 2px #fff6;
-  color: #fff;
+  border-radius: 999px;
+  background: #fff;
+  color: #170a22;
   font-size: 0.72rem;
-  font-weight: 800;
-  font-style: italic;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .text {
@@ -76,8 +78,8 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.3rem 0.8rem;
-  border-radius: 0.5rem;
-  background: #f43f5e;
+  border-radius: 999px;
+  background: #170a22;
   color: #fff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -101,15 +103,15 @@
   height: 1.8rem;
   place-items: center;
   border-radius: 999px;
-  color: rgb(255 255 255 / 0.7);
+  color: rgb(23 10 34 / 0.7);
   transition:
     background 0.2s,
     color 0.2s;
 }
 
 .close:hover {
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
+  background: rgb(23 10 34 / 0.12);
+  color: #170a22;
 }
 
 .close svg {
