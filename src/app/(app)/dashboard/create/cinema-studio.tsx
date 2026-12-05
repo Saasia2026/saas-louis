@@ -29,6 +29,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import { clipFor } from "@/lib/cinema-clips";
 import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
 import type { CatalogModel, MediaKind, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
@@ -262,7 +263,13 @@ export function CinemaStudio({
                 <Chip
                   label={k.palette}
                   value={palette?.name ?? k.auto}
-                  thumb={palette ? <PaletteArt colors={palette.colors} small /> : <span className={s.autoSwatch} />}
+                  thumb={
+                    palette ? (
+                      <PaletteArt colors={palette.colors} clip={clipFor("palette", params.color_palette)} small />
+                    ) : (
+                      <span className={s.autoSwatch} />
+                    )
+                  }
                   onClick={() => setDialog("palette")}
                 />
                 <Chip
@@ -499,7 +506,13 @@ export function CinemaStudio({
           value={params.color_palette}
           wide
           label={(o) => CINEMA_PALETTES[o]?.name ?? o}
-          art={(o) => (o ? <PaletteArt colors={CINEMA_PALETTES[o]?.colors ?? []} /> : <span className={s.autoArt}>{k.auto}</span>)}
+          art={(o) =>
+            o ? (
+              <PaletteArt colors={CINEMA_PALETTES[o]?.colors ?? []} clip={clipFor("palette", o)} />
+            ) : (
+              <span className={s.autoArt}>{k.auto}</span>
+            )
+          }
           onPick={(o) => setParam("color_palette", o)}
           onReset={() => reset(["color_palette"])}
           onClose={() => setDialog(null)}
@@ -653,8 +666,15 @@ function FilmDialog({ fields, params, valueLabel, onChange, onReset, onClose }: 
         onChange={(o) => onChange(tab, o || undefined)}
         render={(o, i) => {
           const Icon = o ? icons?.[o] : Sparkles;
+          const clip = clipFor(tab, o);
           return (
             <span className={s.arcArt} style={{ "--h": (i * 47 + 330) % 360 } as CSSProperties}>
+              {clip && (
+                <>
+                  <Clip src={clip} />
+                  <span className={s.clipShade} />
+                </>
+              )}
               {Icon ? <Icon size={34} strokeWidth={1.5} /> : null}
               <span className={s.arcWord}>{o ? valueLabel(tab, o) : k.auto}</span>
             </span>
@@ -796,7 +816,7 @@ function CameraDialog({
                   onClick={() => onChange("camera_movement", m || undefined)}
                 >
                   <span className={s.tileArt}>
-                    {m ? <MoveScene anim={MOVE_ANIM[m] ?? "none"} /> : <span className={s.autoArt}>{k.auto}</span>}
+                    {m ? <MoveScene anim={MOVE_ANIM[m] ?? "none"} clip={clipFor("move", m)} /> : <span className={s.autoArt}>{k.auto}</span>}
                   </span>
                   <span className={s.tileLabel}>{valueLabel("camera_movement", m || undefined)}</span>
                 </button>
@@ -915,7 +935,7 @@ function GridDialog({
 
 // Vignette d'une palette : ses teintes en aplats fondus, et la bande des 12
 // couleurs en bas.
-function PaletteArt({ colors, small }: { colors: string[]; small?: boolean }) {
+function PaletteArt({ colors, small, clip }: { colors: string[]; small?: boolean; clip?: string }) {
   const [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11] = colors;
   const style = {
     background: `radial-gradient(60% 70% at 78% 30%, ${c10}cc, transparent 70%),
@@ -925,6 +945,7 @@ function PaletteArt({ colors, small }: { colors: string[]; small?: boolean }) {
   };
   return (
     <span className={small ? s.paletteSmall : s.palette} style={style}>
+      {clip && (small ? <Poster src={clip} /> : <Clip src={clip} />)}
       {!small && (
         <span className={s.swatches}>
           {[c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11].map((col, i) => (
@@ -938,16 +959,34 @@ function PaletteArt({ colors, small }: { colors: string[]; small?: boolean }) {
 
 // Petite scène (horizon, soleil, personnage) éclairée selon le réglage.
 function LightScene({ light, small }: { light: string; small?: boolean }) {
+  const clip = clipFor("light", light);
   return (
     <span className={small ? s.sceneSmall : s.scene} data-light={light}>
-      <span className={s.sceneLight} />
-      <span className={s.sceneFigure} />
+      {clip ? (
+        small ? (
+          <Poster src={clip} />
+        ) : (
+          <Clip src={clip} />
+        )
+      ) : (
+        <>
+          <span className={s.sceneLight} />
+          <span className={s.sceneFigure} />
+        </>
+      )}
     </span>
   );
 }
 
 // La même scène, animée au survol selon le mouvement de caméra.
-function MoveScene({ anim }: { anim: string }) {
+function MoveScene({ anim, clip }: { anim: string; clip?: string }) {
+  if (clip) {
+    return (
+      <span className={s.moveScene}>
+        <Clip src={clip} />
+      </span>
+    );
+  }
   return (
     <span className={s.moveScene} data-anim={anim}>
       <span className={s.moveWorld}>
@@ -957,4 +996,39 @@ function MoveScene({ anim }: { anim: string }) {
       </span>
     </span>
   );
+}
+
+// Vidéo d illustration d un réglage : muette, en boucle, lue seulement
+// quand elle est à l écran (et jamais si l utilisateur limite les animations).
+function Clip({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) void v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(v);
+    // Filet si l'observateur ne s'est pas déclenché pendant l'ouverture
+    // animée de la fenêtre.
+    const timer = setTimeout(() => {
+      const r = v.getBoundingClientRect();
+      if (v.paused && r.width > 0 && r.bottom > 0 && r.top < window.innerHeight) void v.play().catch(() => {});
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+      io.disconnect();
+    };
+  }, []);
+  return <video ref={ref} className={s.clip} src={`${src}.mp4`} poster={`${src}.jpg`} muted loop playsInline preload="none" aria-hidden />;
+}
+
+// Son image fixe, pour les petites pastilles de la barre.
+function Poster({ src }: { src: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className={s.clip} src={`${src}.jpg`} alt="" />;
 }
