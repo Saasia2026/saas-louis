@@ -85,15 +85,18 @@ export type Database = {
           created_at: string
           credits_cost: number
           error: string | null
+          folder_id: string | null
           id: string
           model: string
           output: string
           outputs: string[]
           page: string
           params: NonNullable<Json>
+          project_id: string | null
           prompt: string | null
           request_id: string | null
           status: string
+          trashed_at: string | null
           updated_at: string
           user_id: string
         }
@@ -102,15 +105,18 @@ export type Database = {
           created_at?: string
           credits_cost?: number
           error?: string | null
+          folder_id?: string | null
           id?: string
           model: string
           output: string
           outputs?: string[]
           page: string
           params?: NonNullable<Json>
+          project_id?: string | null
           prompt?: string | null
           request_id?: string | null
           status?: string
+          trashed_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -118,19 +124,36 @@ export type Database = {
           created_at?: string
           credits_cost?: number
           error?: string | null
+          folder_id?: string | null
           id?: string
           model?: string
           output?: string
           outputs?: string[]
           page?: string
           params?: NonNullable<Json>
+          project_id?: string | null
           prompt?: string | null
           request_id?: string | null
           status?: string
+          trashed_at?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "creations_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "project_folders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "creations_user_id_fkey"
             columns: ["user_id"]
@@ -647,6 +670,82 @@ export type Database = {
           weekdays?: number[]
         }
         Relationships: []
+      }
+      project_folders: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+          project_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          name: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_folders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_folders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {

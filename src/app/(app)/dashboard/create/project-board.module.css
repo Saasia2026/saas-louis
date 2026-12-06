@@ -1,0 +1,526 @@
+/* Projets du Cinema Studio : panneau à gauche, page à droite. */
+.layout {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.aside {
+  position: sticky;
+  top: 1rem;
+  z-index: 25;
+  display: none;
+  width: 15rem;
+  flex: none;
+  /* Même hauteur que la page du studio : la corbeille reste visible. */
+  height: calc(100dvh - 7rem);
+  max-height: calc(100dvh - 2rem);
+}
+@media (min-width: 1024px) {
+  .aside {
+    display: block;
+  }
+  .collapsed .aside {
+    display: none;
+  }
+}
+
+.panel {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: rgb(14 15 17 / 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.panelTop {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.25rem 0 0.5rem;
+}
+.panelTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: -0.375rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.back:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.scroll {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+.foot {
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--line);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.75rem 0 0.125rem;
+  padding: 0 0.25rem 0 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.sectionTools {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.iconBtn {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: var(--text-muted);
+}
+.iconBtn:hover,
+.iconOn {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.search {
+  margin: 0.125rem 0.25rem 0.25rem;
+  padding: 0.4375rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--text);
+  background: var(--surface-2);
+  outline: none;
+}
+.search:focus {
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  min-height: 2.375rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text);
+  transition: background-color 120ms;
+}
+.row:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.rowOn,
+.rowOn:hover {
+  background: var(--surface-3);
+}
+.rowMuted {
+  color: var(--text-muted);
+}
+.rowDrop {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.rowIcon {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  place-items: center;
+  color: var(--text-muted);
+}
+.rowOn .rowIcon {
+  color: var(--text);
+}
+.rowLabel {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowCount {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Ligne de dossier : le bouton « … » apparaît au survol, à la place du
+   nombre. */
+.withMenu {
+  position: relative;
+}
+.rowMenu {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+.withMenu:hover .rowMenu,
+.withMenu:focus-within .rowMenu,
+.rowMenu.iconOn {
+  opacity: 1;
+}
+.withMenu:hover .rowCount,
+.withMenu:focus-within .rowCount {
+  visibility: hidden;
+}
+/* Écran tactile : « … » toujours visible, à côté du nombre. */
+@media (hover: none) {
+  .rowMenu {
+    opacity: 1;
+  }
+  .withMenu .row {
+    padding-right: 2.5rem;
+  }
+  .withMenu .rowCount,
+  .withMenu:hover .rowCount,
+  .withMenu:focus-within .rowCount {
+    visibility: visible;
+  }
+}
+
+.note {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.nameRow {
+  display: flex;
+  min-height: 2.375rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 0.375rem 0.25rem 0.625rem;
+  border-radius: 0.75rem;
+  background: var(--surface-3);
+}
+.nameRow input,
+.nameBare input {
+  min-width: 0;
+  flex: 1;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+}
+.nameBare {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+
+.projectHead {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.25rem 0.375rem 0.5rem;
+}
+.projectName {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark,
+.markBig {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.4375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text);
+  background: linear-gradient(140deg, #3a3d43, #26282c);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.markBig {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+}
+.folder {
+  width: 1.25rem;
+  height: 1rem;
+}
+
+/* Menus (options d'un projet ou d'un dossier, « Ranger dans… »). */
+.popover {
+  position: fixed;
+  z-index: 100;
+  min-width: 12rem;
+  max-width: min(18rem, calc(100vw - 16px));
+  max-height: min(24rem, calc(100dvh - 16px));
+  overflow-y: auto;
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: linear-gradient(var(--surface-2), var(--surface-2)), var(--bg);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.75);
+  animation: pop 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.menuLabel {
+  display: block;
+  padding: 0.375rem 0.625rem 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.menuItem {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text);
+}
+.menuItem span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menuItem:hover {
+  background: var(--surface-3);
+}
+.menuSub {
+  padding-left: 1.75rem;
+}
+.menuCheck {
+  flex: none;
+  color: var(--brand-light);
+}
+.danger {
+  color: var(--brand-light);
+}
+.moveList {
+  display: flex;
+  flex-direction: column;
+}
+.swatches {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem 0.5rem;
+}
+.swatch {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 999px;
+  color: #111;
+  background: var(--c);
+}
+.swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--surface-2),
+    0 0 0 3.5px var(--c);
+}
+.confirm {
+  display: flex;
+  max-width: 16rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.375rem;
+}
+.confirm p {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+.confirm div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.confirm .menuItem {
+  width: auto;
+}
+
+/* Au-dessus des rendus : « Projets » et l'endroit où l'on est. */
+.header {
+  display: flex;
+  min-height: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+.headerOn {
+  min-height: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+.showBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-bottom: 0.5rem;
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text);
+  background: rgb(14 15 17 / 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.headerOn .showBtn {
+  margin-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .layout:not(.collapsed) .showBtn {
+    display: none;
+  }
+}
+.layout:not(.collapsed) .header:not(.headerOn) {
+  margin: 0;
+}
+.crumbs {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
+.crumbs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs span + span::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--text-muted);
+}
+.emptyTrash {
+  flex: none;
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brand-light);
+  background: rgb(14 15 17 / 0.72);
+}
+
+/* Tiroir sur téléphone. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(0 0 0 / 0.55);
+  animation: fade 160ms ease-out;
+}
+.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(20rem, 86vw);
+  padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  animation: slide 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.drawer .panel {
+  background: rgb(14 15 17 / 0.96);
+}
+.drawer .row {
+  min-height: 2.75rem;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* Pied de carte : on y attrape le rendu pour le glisser sur un dossier. */
+.handle {
+  cursor: grab;
+}
+.handle:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover,
+  .scrim,
+  .drawer {
+    animation: none;
+  }
+}
+.menuItem .mark {
+  flex: none;
+}
+/* Menu d'un dossier ouvert : le nombre laisse la place au bouton. */
+@media (hover: hover) {
+  .withMenu:has(.rowMenu.iconOn) .rowCount {
+    visibility: hidden;
+  }
+}

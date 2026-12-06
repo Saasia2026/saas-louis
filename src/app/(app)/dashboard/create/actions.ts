@@ -33,6 +33,11 @@ export type CreationView = {
   credits: number;
   createdAt: string;
   error: string | null;
+  // Rangement (Cinema Studio) : projet, dossier, corbeille. Nuls tant que la
+  // migration des projets n'est pas passée.
+  projectId: string | null;
+  folderId: string | null;
+  trashedAt: string | null;
 };
 
 export type StartResult =
@@ -65,6 +70,9 @@ type Row = {
   credits_cost: number;
   created_at: string;
   error: string | null;
+  project_id?: string | null;
+  folder_id?: string | null;
+  trashed_at?: string | null;
 };
 
 async function toViews(rows: Row[]): Promise<CreationView[]> {
@@ -86,10 +94,26 @@ async function toViews(rows: Row[]): Promise<CreationView[]> {
     credits: r.credits_cost,
     createdAt: r.created_at,
     error: r.error,
+    projectId: r.project_id ?? null,
+    folderId: r.folder_id ?? null,
+    trashedAt: r.trashed_at ?? null,
   }));
 }
 
 const COLUMNS = "id, model, page, output, status, prompt, params, outputs, credits_cost, created_at, error";
+const PLACED = `${COLUMNS}, project_id, folder_id, trashed_at`;
+
+type Admin = ReturnType<typeof createAdminClient>;
+type Query = ReturnType<ReturnType<Admin["from"]>["select"]>;
+
+// Lit des rendus avec leur rangement ; sans la migration des projets (colonnes
+// absentes), relit sans, pour que le studio marche comme avant.
+async function readRows(admin: Admin, build: (q: Query, placed: boolean) => PromiseLike<{ data: unknown; error: unknown }>) {
+  const placed = await build(admin.from("creations").select(PLACED) as unknown as Query, true);
+  if (!placed.error) return (placed.data ?? []) as Row[];
+  const plain = await build(admin.from("creations").select(COLUMNS) as unknown as Query, false);
+  return (plain.data ?? []) as Row[];
+}
 
 // Historique d'une page, les plus récents d'abord ; les rendus encore en
 // cours sont relus chez le fournisseur au passage.
@@ -97,23 +121,21 @@ export async function listCreations(page: CreatePage): Promise<CreationView[]> {
   const userId = await currentUserId();
   if (!userId) return [];
   const admin = createAdminClient();
-  const { data } = await admin
-    .from("creations")
-    .select(COLUMNS)
-    .eq("user_id", userId)
-    .eq("page", page)
-    .order("created_at", { ascending: false })
-    .limit(60);
-  const rows = (data ?? []) as Row[];
-  await Promise.all(rows.filter((r) => r.status === "processing").map((r) => advance(r.id, userId)));
-  const { data: fresh } = await admin
-    .from("creations")
-    .select(COLUMNS)
-    .eq("user_id", userId)
-    .eq("page", page)
-    .order("created_at", { ascending: false })
-    .limit(60);
-  return toViews((fresh ?? []) as Row[]);
+  // Le Cinema Studio range ses rendus (projets, dossiers, corbeille) : il lit
+  // aussi ceux de la corbeille, et plus loin dans le temps. Les autres pages
+  // ne montrent jamais la corbeille.
+  const cinema = page === "cinema";
+  const read = () =>
+    readRows(admin, (q, placed) => {
+      let query = q.eq("user_id", userId).eq("page", page);
+      if (placed && !cinema) query = query.is("trashed_at", null);
+      return query.order("created_at", { ascending: false }).limit(cinema ? 300 : 60);
+    });
+  const rows = await read();
+  const running = rows.filter((r) => r.status === "processing");
+  if (!running.length) return toViews(rows);
+  await Promise.all(running.map((r) => advance(r.id, userId)));
+  return toViews(await read());
 }
 
 // Fichiers déposés par le navigateur : seulement ceux du dossier de
@@ -168,6 +190,8 @@ export async function startCreation(input: {
   model?: unknown;
   params?: unknown;
   media?: unknown;
+  projectId?: unknown;
+  folderId?: unknown;
 }): Promise<StartResult> {
   const userId = await currentUserId();
   if (!userId) return { ok: false, error: "auth" };
@@ -218,6 +242,8 @@ export async function startCreation(input: {
     return { ok: false, error: "failed" };
   }
 
+  await place(admin, userId, id, input.projectId, input.folderId);
+
   try {
     const urls: Record<string, string[]> = {};
     for (const f of model.fields) {
@@ -236,10 +262,31 @@ export async function startCreation(input: {
     return { ok: false, error: "failed" };
   }
 
-  const { data: row } = await admin.from("creations").select(COLUMNS).eq("id", id).single();
+  const [row] = await readRows(admin, (q) => q.eq("id", id));
   const { data: profile } = await admin.from("profiles").select("credits_remaining").eq("id", userId).single();
-  const [creation] = await toViews([row as Row]);
+  const [creation] = await toViews([row]);
   return { ok: true, creation, credits: profile?.credits_remaining ?? 0 };
+}
+
+// Range un rendu qui vient d'être lancé dans le projet (et le dossier)
+// ouverts, s'ils sont bien à l'utilisateur. Sans la migration, rien ne se passe.
+async function place(admin: Admin, userId: string, id: string, projectId: unknown, folderId: unknown) {
+  if (typeof projectId !== "string") return;
+  const { data: project } = await admin.from("projects").select("id").eq("id", projectId).eq("user_id", userId).maybeSingle();
+  if (!project) return;
+  let folder: string | null = null;
+  if (typeof folderId === "string") {
+    const { data } = await admin
+      .from("project_folders")
+      .select("id")
+      .eq("id", folderId)
+      .eq("project_id", projectId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    folder = data?.id ?? null;
+  }
+  await admin.from("creations").update({ project_id: projectId, folder_id: folder }).eq("id", id);
+  await admin.from("projects").update({ updated_at: new Date().toISOString() }).eq("id", projectId);
 }
 
 // Fait avancer un rendu en cours : fini, ses fichiers sont copiés chez nous ;
@@ -283,8 +330,7 @@ export async function checkCreations(ids: unknown): Promise<CreationView[]> {
   const list = ids.filter((i): i is string => typeof i === "string").slice(0, 20);
   await Promise.all(list.map((id) => advance(id, userId)));
   const admin = createAdminClient();
-  const { data } = await admin.from("creations").select(COLUMNS).eq("user_id", userId).in("id", list);
-  return toViews((data ?? []) as Row[]);
+  return toViews(await readRows(admin, (q) => q.eq("user_id", userId).in("id", list)));
 }
 
 // Supprime un rendu et ses fichiers (un rendu en cours reste : ses crédits
