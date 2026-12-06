@@ -829,3 +829,19 @@
   flex: none;
   color: #5d6066;
 }
+
+/* « Modifier une vidéo » : la vidéo de fond passe à travers le canevas,
+   le panneau de réglages reste lisible en verre sombre. */
+.onVideo .panel {
+  background: rgb(19 21 23 / 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.onVideo .canvas {
+  background: rgb(10 11 12 / 0.55);
+}
+
+.onVideo .empty {
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.75);
+}

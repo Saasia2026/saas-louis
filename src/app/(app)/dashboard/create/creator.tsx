@@ -20,6 +20,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import { BackdropVideo } from "@/app/backdrop-video";
 import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { ModelLogo } from "./model-logo";
@@ -111,7 +112,10 @@ export function Creator({
   const isVideoPage = page === "video" || page === "video-edit";
 
   return (
-    <div className={s.page}>
+    <div className={editing ? `${s.page} ${s.onVideo}` : s.page}>
+      {/* Fond de « Modifier une vidéo » : le monde change autour de la scène
+          (horizontal sur ordinateur, une autre vidéo verticale sur téléphone). */}
+      {editing && <BackdropVideo h="/backdrops/edit" v="/backdrops/edit-v" />}
       <aside className={s.aside}>
         <div className={s.panel}>
           {isVideoPage && (
