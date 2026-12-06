@@ -130,6 +130,9 @@ export function Creator({
               <Link href="/dashboard/video/room" className={s.mode}>
                 {t.room.title}
               </Link>
+              <Link href="/dashboard/video/blocking" className={s.mode}>
+                {t.blocking.title}
+              </Link>
             </div>
           )}
 
