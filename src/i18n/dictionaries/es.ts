@@ -2,9 +2,9 @@ import type { Dictionary } from "./fr";
 
 export const es: Dictionary = {
   meta: {
-    title: "Reemplazo de personaje con IA · motor B-Effect",
+    title: "Estudio de vídeo IA · cambio de personaje con B-Effect",
     description:
-      "Estudio de vídeo premium con el motor B-Effect: pon a tu personaje en cualquier vídeo, conservando los gestos, el decorado, la cámara y el sonido.",
+      "Estudio de vídeo IA: pon a tu personaje en cualquier vídeo con el motor B-Effect, y crea, edita y monta tus vídeos con los mejores modelos.",
     login: "Iniciar sesión",
     password: "Nueva contraseña",
     studio: "Swap",
@@ -34,6 +34,17 @@ export const es: Dictionary = {
   },
 
   landing: {
+    tools: "Herramientas",
+    toolsTitle: "Y todo lo demás. En un solo lugar.",
+    toolsText: "Los mejores modelos de vídeo e imagen, en un solo estudio.",
+    toolList: {
+      video: { title: "Crear un vídeo", text: "Un texto o una imagen se convierte en un plano: Seedance, Kling y más." },
+      edit: { title: "Editar un vídeo", text: "Cambia el decorado, el clima o un objeto con una frase." },
+      room: { title: "Montaje", text: "Tu vídeo dividido en planos: rehaz un pasaje, alarga el final." },
+      blocking: { title: "Maqueta 3D", text: "Coloca, encuadra, filma: la IA viste la escena." },
+      image: { title: "Imágenes", text: "Crea o retoca una imagen con los mejores modelos." },
+      influencer: { title: "Influencer IA", text: "Crea tu personaje y hazlo actuar en tus vídeos." },
+    },
     examples: "Ejemplos",
     examplesTitle: "Grabado con una persona. Interpretado por tu personaje.",
     exampleList: [
@@ -45,7 +56,7 @@ export const es: Dictionary = {
       { title: "Lincoln hace vlog" },
       { title: "El combate del siglo" },
     ],
-    heroText: "Un clip, una foto\nB-Effect hace el resto",
+    heroText: "Un clip, una foto: B-Effect hace el resto.\nY todos tus vídeos IA, en un solo lugar.",
     reelEyebrow: "Renders de B-Effect",
     genjutsuTitle: "B-Effect en acción",
     genjutsuList: [
@@ -76,7 +87,7 @@ export const es: Dictionary = {
     seeExamples: "Ver ejemplos",
     nextScreen: "Pantalla siguiente",
     allPrices: "Todas las ofertas",
-    eyebrow: "El estudio premium · motor B-Effect",
+    eyebrow: "El estudio de vídeo IA · motor B-Effect",
     titleTop: "Tu personaje.",
     titleBottom: "En el vídeo.",
     ctaFirst: "Crear mi primer vídeo",
@@ -105,7 +116,7 @@ export const es: Dictionary = {
       "Cortes respetados",
       "Hasta 30 s",
     ],
-    featuresTitle: "Un solo motor. El mejor.",
+    featuresTitle: "Para el cambio. El mejor motor.",
     featureList: [
       {
         title: "B-Effect y nada más",

@@ -2,9 +2,9 @@ import type { Dictionary } from "./fr";
 
 export const en: Dictionary = {
   meta: {
-    title: "AI character replacement · B-Effect engine",
+    title: "AI video studio · character swap with B-Effect",
     description:
-      "Premium video studio with the B-Effect engine: put your character in any video, keeping the moves, the set, the camera and the sound.",
+      "AI video studio: put your character in any video with the B-Effect engine, then create, edit and cut your videos with the best models.",
     login: "Sign in",
     password: "New password",
     studio: "Swap",
@@ -34,6 +34,17 @@ export const en: Dictionary = {
   },
 
   landing: {
+    tools: "Tools",
+    toolsTitle: "And everything else. In one place.",
+    toolsText: "The best video and image models, in a single studio.",
+    toolList: {
+      video: { title: "Create a video", text: "A text or an image becomes a shot: Seedance, Kling and more." },
+      edit: { title: "Edit a video", text: "Change the set, the weather or an object in one sentence." },
+      room: { title: "Editing room", text: "Your video split into shots: redo a passage, extend the ending." },
+      blocking: { title: "3D blocking", text: "Place, frame, film: the AI dresses the scene." },
+      image: { title: "Images", text: "Create or retouch an image with the best models." },
+      influencer: { title: "AI influencer", text: "Create your character, then cast it in your videos." },
+    },
     examples: "Examples",
     examplesTitle: "Filmed with a person. Played by your character.",
     exampleList: [
@@ -45,7 +56,7 @@ export const en: Dictionary = {
       { title: "Lincoln vlogs" },
       { title: "Fight of the century" },
     ],
-    heroText: "One clip, one photo\nB-Effect does the rest",
+    heroText: "One clip, one photo: B-Effect does the rest.\nAnd all your AI videos, in one place.",
     reelEyebrow: "B-Effect renders",
     genjutsuTitle: "B-Effect in action",
     genjutsuList: [
@@ -76,7 +87,7 @@ export const en: Dictionary = {
     seeExamples: "See examples",
     nextScreen: "Next screen",
     allPrices: "All plans",
-    eyebrow: "The premium studio · B-Effect engine",
+    eyebrow: "The AI video studio · B-Effect engine",
     titleTop: "Your character.",
     titleBottom: "In the video.",
     ctaFirst: "Create my first video",
@@ -105,7 +116,7 @@ export const en: Dictionary = {
       "Cuts preserved",
       "Up to 30 s",
     ],
-    featuresTitle: "One engine. The best one.",
+    featuresTitle: "For the swap. The best engine.",
     featureList: [
       {
         title: "B-Effect, nothing else",
