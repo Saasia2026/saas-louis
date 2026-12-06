@@ -23,18 +23,12 @@ import { useI18n } from "@/i18n/provider";
 import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { ModelMenu } from "./model-menu";
+import { StepArt } from "./step-art";
 import { ACCEPT, useCreation } from "./use-creation";
 import s from "./creator.module.css";
 
 // Visuels des trois étapes de « Comment ça marche », pris dans nos propres
 // images (public/).
-const ILLUSTRATIONS: Record<CreatePage, [string, string, string]> = {
-  image: ["/photos/red-glass.jpg", "/photos/mirror.jpg", "/photos/blue-eye.jpg"],
-  video: ["/demos/hero-drift.jpg", "/showcase/courtyard.jpg", "/showcase/army.jpg"],
-  "video-edit": ["/examples/micro-avant.jpg", "/examples/micro-perso.jpg", "/examples/micro-apres.jpg"],
-  cinema: ["/photos/chess.jpg", "/demos/demo-18-hd.jpg", "/photos/shelves.jpg"],
-};
-
 // Outils de « Modifier une vidéo », chacun lié aux modèles qui le proposent.
 const TOOLS: { id: "edit" | "extend" | "remake" | "motion"; icon: LucideIcon }[] = [
   { id: "edit", icon: Wand2 },
@@ -357,8 +351,7 @@ export function Creator({
               {c.steps.map((step, i) => (
                 <li key={step.title} className={s.step}>
                   <span className={s.stepArt}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ILLUSTRATIONS[page][i]} alt="" loading="lazy" />
+                    <StepArt step={i} page={page} />
                     <span className={s.stepNum}>{i + 1}</span>
                   </span>
                   <span className={s.stepTitle}>{step.title}</span>
