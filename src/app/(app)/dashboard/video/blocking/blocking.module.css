@@ -398,3 +398,44 @@ section.canvas {
   border-color: var(--brand);
   background: var(--brand-soft);
 }
+
+/* Connecteur : construire la scène avec son IA */
+.ai {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.ai:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.aiIcon {
+  flex-shrink: 0;
+  color: #f43f5e;
+}
+.aiBody {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.aiTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6e7ea;
+}
+.aiText {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #8d9096;
+}
+.aiArrow {
+  flex-shrink: 0;
+  color: #6b6e74;
+}

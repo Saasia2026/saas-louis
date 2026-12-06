@@ -1587,6 +1587,8 @@ export const en: Dictionary = {
     promptStart: "Turn this grey blockout into a real scene. Keep the camera movement, the position and the gestures of every shape exactly. ",
     placeholder: "Say what each shape becomes: the blue person becomes…, the cube becomes…",
     noResults: "No results yet.",
+    aiTitle: "Connect your AI to build the scene",
+    aiText: "Plug in your Claude or ChatGPT and describe your video: it places the people, shapes and camera here.",
   },
   connect: {
     menu: "Connect your AI",
@@ -1611,7 +1613,8 @@ export const en: Dictionary = {
     examples: [
       "Help me plan a TikTok where I turn into a red ogre.",
       "Replace the person in my latest clip with the photo I uploaded.",
-      "How many credits for a 5 s video in 1080p?"
+      "How many credits for a 5 s video in 1080p?",
+      "Build me a 3D blockout: a person runs toward the camera in front of a wall, vertical shot, 5 s."
     ],
     filesNote: "Your clips and photos: drop them in the Swap studio, your AI finds them in your library.",
     consentTitle: "Allow {app}?",

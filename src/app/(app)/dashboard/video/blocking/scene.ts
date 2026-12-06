@@ -3,32 +3,22 @@ import * as THREE from "three";
 // Maquette 3D : ce qui est enregistré (formes, attitudes, positions de début
 // et de fin, caméra) et sa traduction en objets three.js.
 
-export type Kind = "person" | "box" | "sphere" | "cylinder" | "wall";
-export type Pose = "stand" | "walk" | "run" | "armsUp" | "sit";
-export type Ratio = "16:9" | "9:16" | "1:1";
-export type V3 = [number, number, number];
-export type Place = { p: V3; r: V3; s: V3 };
-export type Item = { id: string; kind: Kind; color: string; pose: Pose; a: Place; b: Place | null };
-export type CamPlace = { pos: V3; target: V3 };
-export type Blocking = {
-  v: 1;
-  items: Item[];
-  cam: { a: CamPlace; b: CamPlace | null };
-  ratio: Ratio;
-  seconds: number;
-};
+import {
+  decodeBlocking,
+  defaultBlocking,
+  parseBlocking,
+  type Blocking,
+  type Item,
+  type Place,
+  type Pose,
+  type V3,
+} from "@/lib/blocking-format";
 
-export const KINDS: Kind[] = ["person", "box", "sphere", "cylinder", "wall"];
-export const POSES: Pose[] = ["stand", "walk", "run", "armsUp", "sit"];
-export const RATIOS: Ratio[] = ["16:9", "9:16", "1:1"];
-// Teintes de la maquette : du gris pour le décor, quelques couleurs pour
-// désigner une personne ou un objet dans la consigne.
-export const COLORS = ["#b9bcc1", "#6f7379", "#d65a5a", "#4f7fd6", "#4fae72", "#e0b341"];
+export * from "@/lib/blocking-format";
+
 export const FPS = 24;
-export const MIN_SECONDS = 3;
-export const MAX_SECONDS = 10;
 
-export const SIZES: Record<Ratio, [number, number]> = {
+export const SIZES: Record<Blocking["ratio"], [number, number]> = {
   "16:9": [1280, 720],
   "9:16": [720, 1280],
   "1:1": [960, 960],
@@ -36,65 +26,32 @@ export const SIZES: Record<Ratio, [number, number]> = {
 
 const STORE = "owarde.blocking.v1";
 
-export function newId() {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-export function place(p: V3 = [0, 0, 0]): Place {
-  return { p, r: [0, 0, 0], s: [1, 1, 1] };
-}
-
-export function defaultBlocking(): Blocking {
-  return {
-    v: 1,
-    items: [
-      { id: newId(), kind: "person", color: COLORS[3], pose: "stand", a: place([0, 0, 0]), b: null },
-      { id: newId(), kind: "box", color: COLORS[0], pose: "stand", a: place([1.6, 0, -1.2]), b: null },
-    ],
-    cam: { a: { pos: [0, 1.6, 6], target: [0, 1, 0] }, b: null },
-    ratio: "16:9",
-    seconds: 5,
-  };
-}
-
-function isV3(v: unknown): v is V3 {
-  return Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === "number" && Number.isFinite(n));
-}
-function isPlace(v: unknown): v is Place {
-  const o = v as Place;
-  return Boolean(o) && isV3(o.p) && isV3(o.r) && isV3(o.s);
-}
-function isCam(v: unknown): v is CamPlace {
-  const o = v as CamPlace;
-  return Boolean(o) && isV3(o.pos) && isV3(o.target);
-}
-
-// Maquette gardée dans le navigateur ; une donnée abîmée repart de zéro.
-export function loadBlocking(): Blocking {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORE) ?? "null") as Blocking | null;
-    if (
-      raw?.v === 1 &&
-      Array.isArray(raw.items) &&
-      raw.items.every((i) => KINDS.includes(i.kind) && isPlace(i.a) && (i.b === null || isPlace(i.b))) &&
-      isCam(raw.cam?.a) &&
-      (raw.cam.b === null || isCam(raw.cam.b)) &&
-      RATIOS.includes(raw.ratio)
-    ) {
-      return {
-        ...raw,
-        items: raw.items.map((i) => ({ ...i, pose: POSES.includes(i.pose) ? i.pose : "stand" })),
-        seconds: Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, Math.round(raw.seconds) || 5)),
-      };
-    }
-  } catch {}
-  return defaultBlocking();
-}
-
 export function saveBlocking(b: Blocking) {
   try {
     localStorage.setItem(STORE, JSON.stringify(b));
   } catch {}
+}
+
+// Maquette gardée dans le navigateur ; une donnée abîmée repart de zéro. Un
+// lien ?scene=… (maquette construite par l'IA du client, voir le connecteur)
+// la remplace, puis disparaît de l'adresse.
+export function loadBlocking(): Blocking {
+  const url = new URL(window.location.href);
+  const scene = url.searchParams.get("scene");
+  if (scene) {
+    url.searchParams.delete("scene");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    const fromLink = decodeBlocking(scene);
+    if (fromLink) {
+      saveBlocking(fromLink);
+      return fromLink;
+    }
+  }
+  try {
+    return parseBlocking(JSON.parse(localStorage.getItem(STORE) ?? "null")) ?? defaultBlocking();
+  } catch {
+    return defaultBlocking();
+  }
 }
 
 // Mouvement adouci au départ et à l'arrivée.

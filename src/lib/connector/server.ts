@@ -5,6 +5,17 @@ import { checkCreations, listCreations, startCreation, type CreationView } from 
 import { startSwap } from "@/app/(app)/dashboard/generate/swap-actions";
 import { runAsUser } from "@/lib/acting-user";
 import {
+  COLORS,
+  encodeBlocking,
+  MAX_ITEMS,
+  MAX_SECONDS,
+  MIN_SECONDS,
+  newId,
+  parseBlocking,
+  type Blocking,
+  type Place,
+} from "@/lib/blocking-format";
+import {
   GENERATIONS_BUCKET,
   GENJUTSU_LIGHT_MAX_SECONDS,
   GENJUTSU_MIN_SECONDS,
@@ -49,7 +60,8 @@ How to work:
 1. Talk with the user first: what they want, the shot, the format (9:16 for TikTok/Reels), the duration, the style. Help them plan.
 2. Files: they must be in the user's Owarde library. Use list_media to see them. A public direct link can be added with import_media. Otherwise ask the user to drop the file in the Swap studio on ${siteUrl()}/dashboard/generate (it then appears in list_media).
 3. Every render costs credits. Always call the launch tool with confirm=false first, tell the user the price and their balance, and only call it again with confirm=true once they agree.
-4. Renders take a few minutes. Use get_results to follow them; links last one hour.
+4. To plan a precise shot (who stands where, how people and the camera move), build a grey 3D blockout with build_blockout and give the user the link; they film it on the page and turn it into a real scene.
+5. Renders take a few minutes. Use get_results to follow them; links last one hour.
 Never name the underlying providers; the swap engines are "B-Effect" and "B-Effect 2.0".`;
 
 type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -435,6 +447,75 @@ export function connectorServer(userId: string) {
         return fail(why[result.error]);
       }
       return ok({ ...creationOut(result.creation), balance: result.credits, next: "Follow it with get_results." });
+    },
+  );
+
+  // Maquette 3D construite par l'IA : elle n'est pas gardée chez nous, elle
+  // part dans un lien qui la charge dans la page Maquette 3D du client, où il
+  // la vérifie, la filme et lance le rendu.
+  const vec = z.tuple([z.number().min(-40).max(40), z.number().min(-40).max(40), z.number().min(-40).max(40)]);
+  const spot = z.object({
+    position: z.tuple([z.number().min(-20).max(20), z.number().min(0).max(20), z.number().min(-20).max(20)]).describe("[x, y, z] in metres. y = 0 is the floor; shapes stand on it."),
+    turn: z.number().min(-360).max(360).optional().describe("Turn around the vertical axis, in degrees. 0 faces +z (toward the default camera), 90 faces +x."),
+    scale: z.union([z.number().min(0.1).max(10), vec]).optional().describe("Size factor, one number or [x, y, z]. Default 1."),
+  });
+  const camSpot = z.object({ position: vec.describe("[x, y, z] in metres, eye height is about 1.6."), look_at: vec });
+  server.registerTool(
+    "build_blockout",
+    {
+      title: "Build a 3D blockout",
+      description: `Builds a grey 3D blockout (people and simple shapes, a start and an end position for each, a camera move) and returns a link that opens it in the user's 3D blocking page (${siteUrl()}/dashboard/video/blocking), replacing what they had there. Costs nothing. On the page the user checks it, presses "Film the blockout", then describes what each shape becomes and launches the render (a video-edit model keeps the motion and the camera of the blockout and dresses it as a real scene).
+Scale, in metres: person 1.75 tall, facing +z when turn = 0; box 1 x 1 x 1; sphere 1 across; cylinder (pillar) 0.7 across, 2 tall; wall 4 wide (along x when turn = 0), 2.6 tall, 0.15 thick. Default camera at [0, 1.6, 6] looking at [0, 1, 0], i.e. toward -z.
+Every item moves from start to end over the duration (eased); leave end out for something that stays still. Give each person a pose. Use colours to tell shapes apart so the user can name them in the render prompt ("the red person becomes...").`,
+      inputSchema: z.object({
+        items: z
+          .array(
+            z.object({
+              kind: z.enum(["person", "box", "sphere", "cylinder", "wall"]),
+              color: z.enum(["light_grey", "dark_grey", "red", "blue", "green", "yellow"]).optional(),
+              pose: z.enum(["stand", "walk", "run", "arms_up", "sit"]).optional().describe("People only."),
+              start: spot,
+              end: spot.optional(),
+            }),
+          )
+          .min(1)
+          .max(MAX_ITEMS),
+        camera: z.object({ start: camSpot, end: camSpot.optional() }).optional(),
+        ratio: z.enum(["16:9", "9:16", "1:1"]).optional().describe("9:16 for TikTok / Reels. Default 16:9."),
+        seconds: z.number().int().min(MIN_SECONDS).max(MAX_SECONDS).optional().describe("Default 5."),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ items, camera, ratio, seconds }) => {
+      const COLOR_NAMES = ["light_grey", "dark_grey", "red", "blue", "green", "yellow"];
+      const rad = (deg = 0) => Math.round(((deg * Math.PI) / 180) * 1000) / 1000;
+      const toPlace = (p: z.infer<typeof spot>): Place => ({
+        p: p.position,
+        r: [0, rad(p.turn), 0],
+        s: typeof p.scale === "number" ? [p.scale, p.scale, p.scale] : (p.scale ?? [1, 1, 1]),
+      });
+      const blocking: Blocking = {
+        v: 1,
+        items: items.map((i) => ({
+          id: newId(),
+          kind: i.kind,
+          color: COLORS[COLOR_NAMES.indexOf(i.color ?? (i.kind === "person" ? "blue" : "light_grey"))],
+          pose: i.pose === "arms_up" ? "armsUp" : (i.pose ?? "stand"),
+          a: toPlace(i.start),
+          b: i.end ? toPlace(i.end) : null,
+        })),
+        cam: {
+          a: camera ? { pos: camera.start.position, target: camera.start.look_at } : { pos: [0, 1.6, 6], target: [0, 1, 0] },
+          b: camera?.end ? { pos: camera.end.position, target: camera.end.look_at } : null,
+        },
+        ratio: ratio ?? "16:9",
+        seconds: seconds ?? 5,
+      };
+      if (!parseBlocking(blocking)) return fail("This blockout could not be built. Check the positions and sizes.");
+      return ok({
+        link: `${siteUrl()}/dashboard/video/blocking?scene=${encodeBlocking(blocking)}`,
+        next: "Give the user this link. It opens the blockout in their 3D blocking page (replacing the current one). They can adjust it there, press \"Film the blockout\", then describe what each coloured shape becomes and launch the render from the page.",
+      });
     },
   );
 
