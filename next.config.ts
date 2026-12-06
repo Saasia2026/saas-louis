@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     "/dashboard/video": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/dashboard/video/edit": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/dashboard/video/room": ["./node_modules/ffmpeg-static/ffmpeg*"],
+    "/dashboard/video/blocking": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/dashboard/cinema": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
   async redirects() {

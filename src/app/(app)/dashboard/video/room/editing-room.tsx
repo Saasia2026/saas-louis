@@ -220,6 +220,9 @@ export function ModeTabs() {
         {t.create.titles["video-edit"]}
       </Link>
       <span className={s.modeOn}>{t.room.title}</span>
+      <Link href="/dashboard/video/blocking" className={s.mode}>
+        {t.blocking.title}
+      </Link>
     </div>
   );
 }
