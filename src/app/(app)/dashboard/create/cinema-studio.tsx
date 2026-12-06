@@ -36,6 +36,7 @@ import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
 import type { CatalogModel, MediaKind, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { Result } from "./creator";
+import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import { BoardLayout, CardActions, dragProps, useProjectBoard } from "./project-board";
 import s from "./studio.module.css";
@@ -380,7 +381,7 @@ export function CinemaStudio({
               )}
               <span ref={modelPill} className={s.anchor}>
                 <button type="button" className={s.pillOn} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-                  <span className={s.mark}>{(family.maker ?? family.name)[0]}</span>
+                  <ModelLogo family={family} size={14} className={s.logo} />
                   {family.name}
                   <ChevronDown size={12} />
                 </button>

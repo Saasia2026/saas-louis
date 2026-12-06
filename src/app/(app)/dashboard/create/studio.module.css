@@ -1213,15 +1213,11 @@
   display: inline-flex;
 }
 
-.mark {
-  display: grid;
-  width: 1.125rem;
-  height: 1.125rem;
+/* Logo du modèle dans sa pastille. */
+.logo {
+  display: inline-grid;
+  flex: none;
   place-items: center;
-  border-radius: 0.3rem;
-  font-size: 0.625rem;
-  font-weight: 700;
-  background: rgb(255 255 255 / 0.12);
 }
 
 

@@ -22,6 +22,7 @@ import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
+import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import { StepArt } from "./step-art";
 import { ACCEPT, useCreation } from "./use-creation";
@@ -144,6 +145,9 @@ export function Creator({
           )}
           <div ref={modelBox} className={s.modelAnchor}>
           <button type="button" className={s.modelCard} aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
+            <span className={s.modelLogo}>
+              <ModelLogo family={family} size={24} />
+            </span>
             <span className={s.modelText}>
               <span className={s.modelKicker}>{family.maker ?? c.pickModel}</span>
               <span className={s.modelName}>{family.name}</span>
