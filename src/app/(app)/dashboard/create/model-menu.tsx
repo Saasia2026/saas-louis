@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, Search } from "lucide-react";
+import { Check, Search, Sparkles } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { startingCredits, type ModelFamily } from "@/lib/model-rules";
+import { ModelLogo } from "./model-logo";
 import s from "./model-menu.module.css";
 
 // Menu des modèles, comme celui de la référence : recherche, modèles en
@@ -124,7 +125,9 @@ export function ModelMenu({
       className={f.family === current ? s.rowOn : s.row}
       onClick={() => onPick(f)}
     >
-      <span className={s.mark}>{(f.maker ?? f.name)[0]}</span>
+      <span className={s.mark}>
+        <ModelLogo family={f} size={22} />
+      </span>
       <span className={s.text}>
         <span className={s.name}>{f.name}</span>
         <span className={s.facts}>
@@ -149,7 +152,10 @@ export function ModelMenu({
       <div className={s.list}>
         {featured.length > 0 && (
           <section>
-            <h3 className={s.heading}>{c.featured}</h3>
+            <h3 className={s.heading}>
+              <Sparkles size={14} />
+              {c.featured}
+            </h3>
             {featured.map(row)}
           </section>
         )}

@@ -10,6 +10,7 @@ import type { CatalogModel, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { SelectPill } from "./cinema-studio";
 import { Result } from "./creator";
+import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import s from "./studio.module.css";
 import { ACCEPT, useCreation, type MediaField } from "./use-creation";
@@ -208,7 +209,7 @@ export function ImageStudio({
               />
               <span ref={modelPill} className={s.anchor}>
                 <button type="button" className={s.pillOn} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-                  <span className={s.mark}>{(family.maker ?? family.name)[0]}</span>
+                  <ModelLogo family={family} size={14} className={s.logo} />
                   {family.name}
                   <ChevronDown size={12} />
                 </button>
