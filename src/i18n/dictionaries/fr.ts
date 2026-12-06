@@ -1579,6 +1579,40 @@ export const fr = {
     placeholder: "Dis ce que devient chaque forme : la personne bleue devient…, le cube devient…",
     noResults: "Aucun rendu pour l'instant.",
   },
+  connect: {
+    menu: "Connecter ton IA",
+    title: "Connecter ton IA",
+    intro: "Discute avec ton propre Claude ou ChatGPT : il t'aide à préparer ta vidéo (le plan, le format, le style) puis lance les rendus sur Owarde. La conversation passe par ton abonnement ; seuls les rendus utilisent tes crédits, et ton IA t'en donne le prix avant de lancer.",
+    urlLabel: "Adresse du connecteur",
+    copy: "Copier",
+    copied: "Copié",
+    claudeTitle: "Avec Claude",
+    claudeSteps: [
+      "Ouvre Claude, sur le site ou l'appli, puis Paramètres, Connecteurs.",
+      "Ajoute un connecteur personnalisé, nomme-le Owarde et colle l'adresse ci-dessus.",
+      "Clique sur Connecter : Owarde s'ouvre, connecte-toi et autorise l'accès."
+    ],
+    chatgptTitle: "Avec ChatGPT",
+    chatgptSteps: [
+      "Ouvre ChatGPT, puis Paramètres, Applications et connecteurs.",
+      "Crée un connecteur avec l'adresse ci-dessus (le mode développeur peut être demandé).",
+      "Connecte-toi à Owarde et autorise l'accès."
+    ],
+    examplesTitle: "Ensuite, demande-lui par exemple",
+    examples: [
+      "Aide-moi à préparer un TikTok où je deviens un ogre rouge.",
+      "Remplace la personne de mon dernier clip par la photo que j'ai déposée.",
+      "Combien de crédits pour une vidéo de 5 s en 1080p ?"
+    ],
+    filesNote: "Tes clips et photos : dépose-les dans le studio Swap, ton IA les retrouve dans ta bibliothèque.",
+    consentTitle: "Autoriser {app} ?",
+    consentText: "{app} pourra voir tes crédits et ta bibliothèque, et lancer des rendus sur ton compte Owarde. Il te donne le prix et attend ton accord avant chaque rendu.",
+    consentAccount: "Compte : {email}",
+    allow: "Autoriser",
+    deny: "Refuser",
+    consentInvalid: "Cette demande de connexion a expiré. Relance la connexion depuis ton IA.",
+    unknownApp: "Cette application",
+  },
 };
 
 export type Dictionary = typeof fr;

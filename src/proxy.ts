@@ -17,7 +17,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Tout sauf les fichiers statiques, les images et les appels serveur à
-    // serveur (webhooks Stripe et fournisseurs, relance des remplacements).
-    "/((?!_next/static|_next/image|favicon.ico|api/stripe/webhook|api/swap/|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // serveur (webhooks Stripe et fournisseurs, relance des remplacements,
+    // connecteur Claude / ChatGPT, qui se connecte par jeton).
+    "/((?!_next/static|_next/image|favicon.ico|api/stripe/webhook|api/swap/|mcp|\.well-known/|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

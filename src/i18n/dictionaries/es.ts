@@ -1578,4 +1578,38 @@ export const es: Dictionary = {
     placeholder: "Di en qué se convierte cada forma: la persona azul se convierte en…, el cubo en…",
     noResults: "Aún no hay resultados.",
   },
+  connect: {
+    menu: "Conectar tu IA",
+    title: "Conectar tu IA",
+    intro: "Habla con tu propio Claude o ChatGPT: te ayuda a preparar tu vídeo (el plano, el formato, el estilo) y lanza los renders en Owarde. La conversación va por tu suscripción; solo los renders usan tus créditos, y tu IA te da el precio antes de lanzar.",
+    urlLabel: "Dirección del conector",
+    copy: "Copiar",
+    copied: "Copiado",
+    claudeTitle: "Con Claude",
+    claudeSteps: [
+      "Abre Claude, en la web o la app, y luego Ajustes, Conectores.",
+      "Añade un conector personalizado, llámalo Owarde y pega la dirección de arriba.",
+      "Pulsa Conectar: se abre Owarde, inicia sesión y autoriza el acceso."
+    ],
+    chatgptTitle: "Con ChatGPT",
+    chatgptSteps: [
+      "Abre ChatGPT y luego Ajustes, Aplicaciones y conectores.",
+      "Crea un conector con la dirección de arriba (puede pedirse el modo desarrollador).",
+      "Inicia sesión en Owarde y autoriza el acceso."
+    ],
+    examplesTitle: "Luego pídele, por ejemplo",
+    examples: [
+      "Ayúdame a preparar un TikTok en el que me convierto en un ogro rojo.",
+      "Reemplaza a la persona de mi último clip por la foto que subí.",
+      "¿Cuántos créditos para un vídeo de 5 s en 1080p?"
+    ],
+    filesNote: "Tus clips y fotos: súbelos en el estudio Swap, tu IA los encuentra en tu biblioteca.",
+    consentTitle: "¿Autorizar a {app}?",
+    consentText: "{app} podrá ver tus créditos y tu biblioteca, y lanzar renders en tu cuenta de Owarde. Te da el precio y espera tu visto bueno antes de cada render.",
+    consentAccount: "Cuenta: {email}",
+    allow: "Autorizar",
+    deny: "Rechazar",
+    consentInvalid: "Esta solicitud de conexión ha caducado. Vuelve a conectar desde tu IA.",
+    unknownApp: "Esta aplicación",
+  },
 };
