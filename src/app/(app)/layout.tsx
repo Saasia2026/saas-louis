@@ -8,6 +8,7 @@ import { WelcomeCountdown } from "@/app/welcome-countdown";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { getAccountSummary } from "@/lib/account-summary";
 import h from "./app-bar.module.css";
+import sn from "./side-nav.module.css";
 import { BottomNav, MainNav, SideNav } from "./nav-links";
 
 // Espace connecté. Le proxy redirige déjà, mais on revérifie ici :
@@ -27,7 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {/* Menu latéral sur grand écran : le logo et les pages. */}
       <SideNav />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
+      <div className={`${sn.content} flex min-w-0 flex-1 flex-col`}>
       {/* Barre du haut, sans bandeau : le nom, le solde, la langue et la
           déconnexion flottent sur la page. */}
       <header className={h.bar}>

@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { BackdropVideo } from "@/app/backdrop-video";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { clipFor } from "@/lib/cinema-clips";
@@ -45,8 +47,6 @@ import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 
 type Dialog = "film" | "camera" | "palette" | "light";
 type EnumField = Extract<ModelField, { kind: "enum" }>;
-
-const HERO = ["/photos/chess.jpg", "/demos/hero-drift.jpg", "/showcase/courtyard.jpg"];
 
 const GENRE_ICONS: Record<string, LucideIcon> = {
   epic: Mountain,
@@ -194,12 +194,8 @@ export function CinemaStudio({
       <div className={s.stage}>
         {items.length === 0 ? (
           <div className={s.hero}>
-            <div className={s.fan} aria-hidden>
-              {HERO.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" className={s.fanCard} style={{ "--i": i - 1 } as CSSProperties} />
-              ))}
-            </div>
+            {/* Fond : un plan Cinema Studio en vidéo (version verticale sur téléphone). */}
+            <BackdropVideo h="/backdrops/cinema" v="/backdrops/cinema-v" />
             <h1 className={s.title}>{k.title}</h1>
           </div>
         ) : (
@@ -598,7 +594,9 @@ function Shell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return (
+  // Rendue sous <body> : dans la page, la fenêtre resterait sous le menu
+  // latéral, qui est au-dessus du contenu.
+  return createPortal(
     <div className={s.overlay} onClick={onClose}>
       <div className={s.dialog} role="dialog" aria-modal aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className={s.dialogHead}>
@@ -630,7 +628,8 @@ function Shell({
           <div className={s.dialogContent}>{children}</div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

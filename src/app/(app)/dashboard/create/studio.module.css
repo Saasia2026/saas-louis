@@ -16,7 +16,8 @@
   flex-direction: column;
 }
 
-/* Accueil : éventail de trois vignettes, titre en dégradé. */
+/* Accueil : le titre posé sur la photo ou la vidéo de fond (plein écran,
+   derrière la page), avec une ombre douce pour rester lisible. */
 .hero {
   display: flex;
   flex: 1;
@@ -26,37 +27,8 @@
   gap: 2rem;
   padding: 3rem 0 2rem;
 }
-
-.fan {
-  position: relative;
-  width: 22rem;
-  height: 9.5rem;
-}
-
-.fanCard {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 8.5rem;
-  height: 9.5rem;
-  margin-left: -4.25rem;
-  border-radius: 1rem;
-  object-fit: cover;
-  box-shadow:
-    0 1rem 2rem rgb(0 0 0 / 0.5),
-    inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  translate: calc(var(--i) * 6.75rem) calc(var(--i) * var(--i) * 0.75rem);
-  rotate: calc(var(--i) * 9deg);
-  transition:
-    translate 0.4s var(--ease),
-    rotate 0.4s var(--ease);
-}
-.fanCard:nth-child(2) {
-  z-index: 1;
-}
-.fan:hover .fanCard {
-  translate: calc(var(--i) * 7.5rem) calc(var(--i) * var(--i) * 1rem - 0.25rem);
-  rotate: calc(var(--i) * 12deg);
+.hero > * {
+  filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.6));
 }
 
 .title {
@@ -393,6 +365,8 @@
 
 /* Fenêtres de réglages. */
 .overlay {
+  /* Rendue sous <body>, hors de .page : la courbe est redonnée ici. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   position: fixed;
   inset: 0;
   z-index: 80;
