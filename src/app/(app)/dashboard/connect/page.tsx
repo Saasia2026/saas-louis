@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "../../page-header";
+import { connectorUrl } from "./connector-url";
 import { CopyUrl } from "./copy-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,10 +20,7 @@ export default async function ConnectPage() {
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect("/login?next=/dashboard/connect");
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "www.owarde.com";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const url = `${proto}://${host}/mcp`;
+  const url = await connectorUrl();
 
   const guides = [
     { title: C.claudeTitle, steps: C.claudeSteps },

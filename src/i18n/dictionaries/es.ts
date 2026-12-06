@@ -1588,8 +1588,10 @@ export const es: Dictionary = {
     promptStart: "Convierte esta maqueta gris en una escena real. Mantén exactamente el movimiento de la cámara, la posición y los gestos de cada forma. ",
     placeholder: "Di en qué se convierte cada forma: la persona azul se convierte en…, el cubo en…",
     noResults: "Aún no hay resultados.",
-    aiTitle: "Conecta tu IA para construir la escena",
-    aiText: "Conecta tu Claude o tu ChatGPT y describe tu vídeo: coloca aquí las personas, las formas y la cámara.",
+    gateTitle: "Conecta tu IA para usar la maqueta 3D",
+    gateText: "La maqueta se construye hablando con tu Claude o tu ChatGPT: describes tu vídeo, coloca las personas, las formas y la cámara, y luego la filmas aquí. Conéctalo una vez y vuelve a esta página.",
+    gateDone: "Ya conecté mi IA",
+    gateGuide: "Guía completa",
   },
   connect: {
     menu: "Conectar tu IA",

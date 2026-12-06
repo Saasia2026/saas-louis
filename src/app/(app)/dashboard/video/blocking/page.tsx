@@ -5,6 +5,7 @@ import { familiesForPage } from "@/lib/model-catalog";
 import { createClient } from "@/lib/supabase/server";
 import { listCreations } from "../../create/actions";
 import { BlockingClient } from "./blocking-client";
+import { ConnectGate } from "./connect-gate";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -27,6 +28,11 @@ export default async function Page({ searchParams }: PageProps<"/dashboard/video
     const back = typeof scene === "string" ? `/dashboard/video/blocking?scene=${scene}` : "/dashboard/video/blocking";
     redirect(`/login?next=${encodeURIComponent(back)}`);
   }
+
+  // Pas d'IA branchée (aucune application autorisée par le connecteur) :
+  // la marche à suivre à la place de la maquette.
+  const grants = await supabase.auth.oauth.listGrants().catch(() => null);
+  if (!grants?.data?.length) return <ConnectGate />;
 
   const families = familiesForPage("video-edit")
     .map((f) => ({ ...f, variants: f.variants.filter((v) => MODELS.includes(v.id)) }))
