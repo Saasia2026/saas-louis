@@ -1160,23 +1160,6 @@
   }
 }
 
-/* Page Image : quatre vignettes, nom du modèle en couleur, sous-titre. */
-.fanFour {
-  width: 30rem;
-}
-.fanFour .fanCard {
-  translate: calc(var(--i) * 6rem) calc(var(--i) * var(--i) * 0.6rem);
-  rotate: calc(var(--i) * 7deg);
-}
-.fanFour:hover .fanCard {
-  translate: calc(var(--i) * 6.75rem) calc(var(--i) * var(--i) * 0.8rem - 0.25rem);
-  rotate: calc(var(--i) * 9deg);
-}
-.fanFour .fanCard:nth-child(2),
-.fanFour .fanCard:nth-child(3) {
-  z-index: 1;
-}
-
 .titleAccent {
   display: block;
   -webkit-text-fill-color: var(--brand);

@@ -18,7 +18,7 @@ import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 // flottante en bas. Ajouter une image fait passer le modèle sur sa version
 // « modifier » quand il en a une.
 
-const HERO = ["/photos/red-glass.jpg", "/photos/mirror.jpg", "/influencers/hero.jpg", "/photos/blue-eye.jpg"];
+const HERO = ["/photos/red-glass.jpg", "/photos/mirror.jpg", "/photos/blue-eye.jpg"];
 
 const imageField = (m?: CatalogModel) =>
   m?.fields.find((f): f is MediaField => f.kind === "media" && f.media === "image");
@@ -101,10 +101,10 @@ export function ImageStudio({
       <div className={s.stage}>
         {items.length === 0 ? (
           <div className={s.hero}>
-            <div className={`${s.fan} ${s.fanFour}`} aria-hidden>
+            <div className={s.fan} aria-hidden>
               {HERO.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" className={s.fanCard} style={{ "--i": i - 1.5 } as CSSProperties} />
+                <img key={src} src={src} alt="" className={s.fanCard} style={{ "--i": i - 1 } as CSSProperties} />
               ))}
             </div>
             <h1 className={s.title}>
