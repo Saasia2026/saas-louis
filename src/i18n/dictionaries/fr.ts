@@ -1589,6 +1589,8 @@ export const fr = {
     promptStart: "Transforme cette maquette grise en scène réelle. Garde exactement le mouvement de la caméra, la place et les gestes de chaque forme. ",
     placeholder: "Dis ce que devient chaque forme : la personne bleue devient…, le cube devient…",
     noResults: "Aucun rendu pour l'instant.",
+    aiTitle: "Branche ton IA pour construire la scène",
+    aiText: "Connecte ton Claude ou ton ChatGPT, décris ta vidéo : il place ici les personnes, les formes et la caméra.",
   },
   connect: {
     menu: "Connecter ton IA",
@@ -1613,7 +1615,8 @@ export const fr = {
     examples: [
       "Aide-moi à préparer un TikTok où je deviens un ogre rouge.",
       "Remplace la personne de mon dernier clip par la photo que j'ai déposée.",
-      "Combien de crédits pour une vidéo de 5 s en 1080p ?"
+      "Combien de crédits pour une vidéo de 5 s en 1080p ?",
+      "Construis-moi une maquette 3D : une personne court vers la caméra devant un mur, plan vertical de 5 s."
     ],
     filesNote: "Tes clips et photos : dépose-les dans le studio Swap, ton IA les retrouve dans ta bibliothèque.",
     consentTitle: "Autoriser {app} ?",

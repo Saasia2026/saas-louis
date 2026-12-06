@@ -1588,6 +1588,8 @@ export const es: Dictionary = {
     promptStart: "Convierte esta maqueta gris en una escena real. Mantén exactamente el movimiento de la cámara, la posición y los gestos de cada forma. ",
     placeholder: "Di en qué se convierte cada forma: la persona azul se convierte en…, el cubo en…",
     noResults: "Aún no hay resultados.",
+    aiTitle: "Conecta tu IA para construir la escena",
+    aiText: "Conecta tu Claude o tu ChatGPT y describe tu vídeo: coloca aquí las personas, las formas y la cámara.",
   },
   connect: {
     menu: "Conectar tu IA",
@@ -1612,7 +1614,8 @@ export const es: Dictionary = {
     examples: [
       "Ayúdame a preparar un TikTok en el que me convierto en un ogro rojo.",
       "Reemplaza a la persona de mi último clip por la foto que subí.",
-      "¿Cuántos créditos para un vídeo de 5 s en 1080p?"
+      "¿Cuántos créditos para un vídeo de 5 s en 1080p?",
+      "Constrúyeme una maqueta 3D: una persona corre hacia la cámara delante de una pared, plano vertical de 5 s."
     ],
     filesNote: "Tus clips y fotos: súbelos en el estudio Swap, tu IA los encuentra en tu biblioteca.",
     consentTitle: "¿Autorizar a {app}?",

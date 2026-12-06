@@ -18,10 +18,15 @@ export const maxDuration = 300;
 // tout ce qu'on y voit.
 const MODELS = ["bytedance/seedance-2.5/video-edit", "kling-video/o3/video-reference", "kling-video/omni/video-reference"];
 
-export default async function Page() {
+export default async function Page({ searchParams }: PageProps<"/dashboard/video/blocking">) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims) redirect("/login?next=/dashboard/video/blocking");
+  if (!auth?.claims) {
+    // Un lien de maquette envoyé par l'IA du client survit à la connexion.
+    const { scene } = await searchParams;
+    const back = typeof scene === "string" ? `/dashboard/video/blocking?scene=${scene}` : "/dashboard/video/blocking";
+    redirect(`/login?next=${encodeURIComponent(back)}`);
+  }
 
   const families = familiesForPage("video-edit")
     .map((f) => ({ ...f, variants: f.variants.filter((v) => MODELS.includes(v.id)) }))
