@@ -1,5 +1,6 @@
 "use server";
 
+import { connectorUserId } from "@/lib/acting-user";
 import { GENERATIONS_BUCKET, SWAP_INPUTS_BUCKET } from "@/lib/generation";
 import {
   getHiggsfieldModelRequest,
@@ -53,6 +54,9 @@ const URL_TTL_SECONDS = 60 * 60;
 const MAX_INPUT_SECONDS = 30;
 
 async function currentUserId() {
+  // Appel du connecteur (Claude, ChatGPT…) : utilisateur de son jeton.
+  const viaConnector = connectorUserId();
+  if (viaConnector) return viaConnector;
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   return data?.claims?.sub ?? null;

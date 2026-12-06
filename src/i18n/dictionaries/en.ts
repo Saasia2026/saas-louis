@@ -1588,4 +1588,38 @@ export const en: Dictionary = {
     placeholder: "Say what each shape becomes: the blue person becomes…, the cube becomes…",
     noResults: "No results yet.",
   },
+  connect: {
+    menu: "Connect your AI",
+    title: "Connect your AI",
+    intro: "Chat with your own Claude or ChatGPT: it helps you plan your video (the shot, the format, the style), then launches the renders on Owarde. The conversation runs on your own subscription; only renders use your credits, and your AI gives you the price before launching.",
+    urlLabel: "Connector address",
+    copy: "Copy",
+    copied: "Copied",
+    claudeTitle: "With Claude",
+    claudeSteps: [
+      "Open Claude, on the web or the app, then Settings, Connectors.",
+      "Add a custom connector, name it Owarde and paste the address above.",
+      "Click Connect: Owarde opens, sign in and allow access."
+    ],
+    chatgptTitle: "With ChatGPT",
+    chatgptSteps: [
+      "Open ChatGPT, then Settings, Apps & Connectors.",
+      "Create a connector with the address above (developer mode may be required).",
+      "Sign in to Owarde and allow access."
+    ],
+    examplesTitle: "Then ask it, for example",
+    examples: [
+      "Help me plan a TikTok where I turn into a red ogre.",
+      "Replace the person in my latest clip with the photo I uploaded.",
+      "How many credits for a 5 s video in 1080p?"
+    ],
+    filesNote: "Your clips and photos: drop them in the Swap studio, your AI finds them in your library.",
+    consentTitle: "Allow {app}?",
+    consentText: "{app} will be able to see your credits and your library, and launch renders on your Owarde account. It gives you the price and waits for your OK before each render.",
+    consentAccount: "Account: {email}",
+    allow: "Allow",
+    deny: "Deny",
+    consentInvalid: "This connection request has expired. Start the connection again from your AI.",
+    unknownApp: "This app",
+  },
 };

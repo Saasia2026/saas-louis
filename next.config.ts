@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
     "/dashboard/video/room": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/dashboard/video/blocking": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/dashboard/cinema": ["./node_modules/ffmpeg-static/ffmpeg*"],
+    // Connecteur Claude / ChatGPT : il mesure les clips avant de donner un prix.
+    "/mcp": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
   async redirects() {
     return [

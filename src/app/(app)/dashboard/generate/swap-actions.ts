@@ -2,6 +2,7 @@
 
 import { fmt } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
+import { connectorUserId } from "@/lib/acting-user";
 import {
   SWAP_ENGINES,
   SWAP_INPUTS_BUCKET,
@@ -142,9 +143,9 @@ export async function startSwap(input: {
   const t = await getDictionary();
   const errors = t.generateErrors;
 
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  const userId = auth?.claims?.sub;
+  // Appel du connecteur (Claude, ChatGPT…) : utilisateur de son jeton.
+  const viaConnector = connectorUserId();
+  const userId = viaConnector ?? (await (await createClient()).auth.getClaims()).data?.claims?.sub;
   if (!userId) return { error: t.common.sessionExpired };
   if (!higgsfieldEnabled()) return { error: errors.startFailed };
   const engine: SwapEngine = "genjutsu";
