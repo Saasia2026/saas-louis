@@ -1,4 +1,4 @@
-import { Landing, type LandingPack } from "@/app/landing";
+import { Landing, type LandingPack, type ToolId } from "@/app/landing";
 import { TIERS } from "@/app/tier-style";
 import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -19,6 +19,16 @@ function twoLines(text: string): [string, string] {
   return at < 0 ? [text, ""] : [text.slice(0, at + 1), text.slice(at + 2)];
 }
 
+// Écran « Outils » : chaque outil et sa page.
+const TOOL_PAGES: Record<ToolId, string> = {
+  video: "/dashboard/video",
+  edit: "/dashboard/video/edit",
+  room: "/dashboard/video/room",
+  blocking: "/dashboard/video/blocking",
+  image: "/dashboard/image",
+  influencer: "/dashboard/influencer",
+};
+
 const firstSentence = (text: string) => text.split(/(?<=[.!?])\s/)[0];
 
 export default async function Home() {
@@ -32,6 +42,7 @@ export default async function Home() {
   const intl = INTL_LOCALES[locale];
   const [examplesTop, examplesBottom] = twoLines(L.examplesTitle);
   const [featuresTop, featuresBottom] = twoLines(L.featuresTitle);
+  const [toolsTop, toolsBottom] = twoLines(L.toolsTitle);
   const [subsBefore, subsAfter = ""] = L.pricingSubs.split("{off}");
 
   const packs: LandingPack[] = LANDING_PACKS.map((pack) => {
@@ -59,6 +70,7 @@ export default async function Home() {
           home: L.home,
           examples: L.examples,
           howItWorks: L.howItWorks,
+          tools: L.tools,
           pricing: L.pricing,
           signIn: t.login.signIn,
           start: loggedIn ? L.studioShort : L.start,
@@ -78,6 +90,15 @@ export default async function Home() {
           steps: L.steps.map((step) => ({
             title: step.title,
             text: firstSentence(step.text),
+          })),
+          toolsTop,
+          toolsBottom,
+          toolsText: L.toolsText,
+          toolList: (Object.keys(TOOL_PAGES) as ToolId[]).map((id) => ({
+            id,
+            title: L.toolList[id].title,
+            text: L.toolList[id].text,
+            href: TOOL_PAGES[id],
           })),
           finalTop: L.finalTitleTop,
           finalBottom: L.finalTitleBottom,

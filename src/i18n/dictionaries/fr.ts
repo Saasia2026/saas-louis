@@ -4,9 +4,9 @@
 
 export const fr = {
   meta: {
-    title: "Remplacement de personnage par IA · moteur B-Effect",
+    title: "Studio vidéo IA · swap de personnage avec B-Effect",
     description:
-      "Studio vidéo premium avec le moteur B-Effect : mets ton personnage dans n'importe quelle vidéo, en gardant les gestes, le décor, la caméra et le son.",
+      "Studio vidéo IA : mets ton personnage dans n'importe quelle vidéo avec le moteur B-Effect, puis crée, modifie et monte tes vidéos avec les meilleurs modèles.",
     login: "Connexion",
     password: "Nouveau mot de passe",
     studio: "Swap",
@@ -36,6 +36,17 @@ export const fr = {
   },
 
   landing: {
+    tools: "Outils",
+    toolsTitle: "Et tout le reste. Au même endroit.",
+    toolsText: "Les meilleurs modèles vidéo et image, dans un seul studio.",
+    toolList: {
+      video: { title: "Créer une vidéo", text: "Un texte ou une image devient un plan : Seedance, Kling et les autres." },
+      edit: { title: "Modifier une vidéo", text: "Change le décor, la météo ou un objet en une phrase." },
+      room: { title: "Montage", text: "Ta vidéo découpée en plans : refais un passage, prolonge la fin." },
+      blocking: { title: "Maquette 3D", text: "Place, cadre, filme : l'IA habille la scène." },
+      image: { title: "Images", text: "Crée ou retouche une image avec les meilleurs modèles." },
+      influencer: { title: "Influenceur IA", text: "Crée ton personnage, puis fais-le jouer dans tes vidéos." },
+    },
     examples: "Exemples",
     examplesTitle: "Filmé par une personne. Joué par ton personnage.",
     exampleList: [
@@ -47,7 +58,7 @@ export const fr = {
       { title: "Lincoln en vlog" },
       { title: "Le combat du siècle" },
     ],
-    heroText: "Un clip, une photo\nB-Effect fait le reste",
+    heroText: "Un clip, une photo : B-Effect fait le reste.\nEt toutes tes vidéos IA, au même endroit.",
     reelEyebrow: "Rendus B-Effect",
     genjutsuTitle: "B-Effect en action",
     genjutsuList: [
@@ -78,7 +89,7 @@ export const fr = {
     seeExamples: "Voir les exemples",
     nextScreen: "Écran suivant",
     allPrices: "Toutes les offres",
-    eyebrow: "Le studio premium · moteur B-Effect",
+    eyebrow: "Le studio vidéo IA · moteur B-Effect",
     titleTop: "Ton personnage.",
     titleBottom: "Dans la vidéo.",
     ctaFirst: "Créer ma première vidéo",
@@ -107,7 +118,7 @@ export const fr = {
       "Coupes respectées",
       "Jusqu'à 30 s",
     ],
-    featuresTitle: "Un seul moteur. Le meilleur.",
+    featuresTitle: "Pour le swap. Le meilleur moteur.",
     featureList: [
       {
         title: "B-Effect, et rien d'autre",

@@ -652,7 +652,7 @@
   right: var(--m);
   bottom: calc(36px + var(--bot));
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   gap: 16px;
   align-items: end;
 }
@@ -1022,6 +1022,92 @@
 /* Écran bas : le compteur d'écran céderait sa place au titre. */
 @media (max-height: 700px) {
   .count {
+    display: none;
+  }
+}
+
+/* Écran 4 : les autres outils du studio, sous le titre (même mise en page
+   que les tarifs). */
+.toolGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 1080px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 16px;
+  color: var(--white);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.tool:hover {
+  border-color: rgb(255 255 255 / 0.3);
+}
+
+.toolIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.toolText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.toolText b {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.toolText span {
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.sTools .lead {
+  margin-top: clamp(8px, 1.6vh, 16px);
+}
+
+@media (max-width: 760px) {
+  .toolGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tool {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .toolIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .toolText b {
+    font-size: 0.9rem;
+  }
+
+  .toolText span {
     display: none;
   }
 }

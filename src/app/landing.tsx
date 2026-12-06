@@ -1,12 +1,13 @@
 "use client";
 
+import { Box, Clapperboard, Image as ImageIcon, Scissors, UserRound, Wand2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { LanguageSwitcher } from "@/app/language-switcher";
 import s from "./landing.module.css";
 
-// Landing plein cadre : quatre écrans (accueil, exemples, comment ça marche,
-// tarifs), chacun sur sa vidéo pleine page. La vidéo est horizontale sur un
+// Landing plein cadre : cinq écrans (accueil, exemples, comment ça marche,
+// outils, tarifs), chacun sur sa vidéo pleine page. La vidéo est horizontale sur un
 // écran large, verticale sur un écran en hauteur (téléphone), et rebascule si
 // on tourne l'appareil. Molette, flèches, glisser du doigt, menu et frise
 // changent d'écran ; la frise avance toute seule toutes les 9 s, en pause au
@@ -22,10 +23,13 @@ export type LandingPack = {
   featured: boolean;
 };
 
+export type LandingTool = { id: ToolId; title: string; text: string; href: string };
+
 export type LandingCopy = {
   home: string;
   examples: string;
   howItWorks: string;
+  tools: string;
   pricing: string;
   signIn: string;
   start: string;
@@ -43,6 +47,10 @@ export type LandingCopy = {
   featuresTop: string;
   featuresBottom: string;
   steps: { title: string; text: string }[];
+  toolsTop: string;
+  toolsBottom: string;
+  toolsText: string;
+  toolList: LandingTool[];
   finalTop: string;
   finalBottom: string;
   popular: string;
@@ -69,9 +77,22 @@ const BACKGROUNDS = [
   { h: "/demos/hero-drift", v: "/examples/gallery/g-105" },
   { h: "/demos/demo-17", v: "/demos/drift-rose-v" },
   { h: "/demos/demo-09", v: "/examples/gallery/g-24" },
+  { h: "/backdrops/edit", v: "/backdrops/edit-v" },
   { h: "/demos/demo-20", v: "/demos/demo-07" },
 ];
 
+// Les autres outils du studio, chacun vers sa page.
+export type ToolId = "video" | "edit" | "room" | "blocking" | "image" | "influencer";
+const TOOL_ICONS: Record<ToolId, LucideIcon> = {
+  video: Clapperboard,
+  edit: Wand2,
+  room: Scissors,
+  blocking: Box,
+  image: ImageIcon,
+  influencer: UserRound,
+};
+
+const SCREENS = BACKGROUNDS.length;
 const SLIDE_MS = 9000;
 const REVEAL_MS = 1300;
 const TALL = "(max-aspect-ratio: 4/5)";
@@ -215,7 +236,7 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
     onPointerLeave: (e: React.PointerEvent) => e.pointerType === "mouse" && setPaused(false),
   };
 
-  const labels = [c.home, c.examples, c.howItWorks, c.pricing];
+  const labels = [c.home, c.examples, c.howItWorks, c.tools, c.pricing];
   const slideClass = (i: number) => cx(s.slide, i === cur && s.on);
 
   return (
@@ -367,16 +388,58 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
         </ol>
       </section>
 
-      {/* 04 · Tarifs */}
+      {/* 04 · Outils */}
       <section
         ref={(el) => {
           slideRefs.current[3] = el;
         }}
-        className={cx(slideClass(3), s.s3)}
+        className={cx(slideClass(3), s.s3, s.sTools)}
         inert={cur !== 3}
-        aria-label={c.pricing}
+        aria-label={c.tools}
       >
         <Count i={3} />
+        <div className={s.inner}>
+          <div className={s.priceText}>
+            <p className={cx(s.kicker, s.rise)}>{c.tools}</p>
+            <h2 className={cx(s.title, s.titleSm)}>
+              <Line i={0}>{c.toolsTop}</Line>
+              <Line i={1}>
+                <em>{c.toolsBottom}</em>
+              </Line>
+            </h2>
+            <p className={cx(s.lead, s.rise)}>{c.toolsText}</p>
+          </div>
+        </div>
+        <ul className={s.toolGrid}>
+          {c.toolList.map((tool, i) => {
+            const Icon = TOOL_ICONS[tool.id];
+            return (
+              <li key={tool.id} className={s.rise} style={{ "--d": `${i * 0.06}s` } as CSSProperties}>
+                <Link href={tool.href} className={cx(s.card, s.tool)} {...hold}>
+                  <span className={s.toolIcon}>
+                    <Icon size={20} />
+                  </span>
+                  <span className={s.toolText}>
+                    <b>{tool.title}</b>
+                    <span>{tool.text}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* 05 · Tarifs */}
+      <section
+        ref={(el) => {
+          slideRefs.current[4] = el;
+        }}
+        className={cx(slideClass(4), s.s3)}
+        inert={cur !== 4}
+        aria-label={c.pricing}
+      >
+        <Count i={4} />
         <div className={s.inner}>
           <div className={s.priceText}>
             <p className={cx(s.kicker, s.rise)}>{c.pricing}</p>
@@ -452,7 +515,7 @@ function Count({ i }: { i: number }) {
   return (
     <p className={cx(s.count, s.rise)}>
       <b>{String(i + 1).padStart(2, "0")}</b>
-      <i>/ 04</i>
+      <i>/ {String(SCREENS).padStart(2, "0")}</i>
     </p>
   );
 }
