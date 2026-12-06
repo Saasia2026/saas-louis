@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
     "/dashboard/generate": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/api/swap/webhook": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/api/swap/tick": ["./node_modules/ffmpeg-static/ffmpeg*"],
+    // Pages qui mesurent ou découpent un clip (création, montage).
+    "/dashboard/video": ["./node_modules/ffmpeg-static/ffmpeg*"],
+    "/dashboard/video/edit": ["./node_modules/ffmpeg-static/ffmpeg*"],
+    "/dashboard/video/room": ["./node_modules/ffmpeg-static/ffmpeg*"],
+    "/dashboard/cinema": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
   async redirects() {
     return [

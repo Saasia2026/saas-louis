@@ -127,6 +127,9 @@ export function Creator({
               <Link href="/dashboard/video/edit" className={page === "video-edit" ? s.modeOn : s.mode}>
                 {c.titles["video-edit"]}
               </Link>
+              <Link href="/dashboard/video/room" className={s.mode}>
+                {t.room.title}
+              </Link>
             </div>
           )}
 

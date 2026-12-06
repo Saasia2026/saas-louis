@@ -263,6 +263,69 @@ export type Database = {
         }
         Relationships: []
       }
+      edit_rooms: {
+        Row: {
+          created_at: string
+          cuts: Json
+          edits: Json
+          export_path: string | null
+          has_audio: boolean
+          height: number
+          id: string
+          name: string
+          poster_path: string | null
+          seconds: number
+          source_path: string
+          strip_path: string | null
+          updated_at: string
+          user_id: string
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          cuts?: Json
+          edits?: Json
+          export_path?: string | null
+          has_audio?: boolean
+          height: number
+          id?: string
+          name?: string
+          poster_path?: string | null
+          seconds: number
+          source_path: string
+          strip_path?: string | null
+          updated_at?: string
+          user_id: string
+          width: number
+        }
+        Update: {
+          created_at?: string
+          cuts?: Json
+          edits?: Json
+          export_path?: string | null
+          has_audio?: boolean
+          height?: number
+          id?: string
+          name?: string
+          poster_path?: string | null
+          seconds?: number
+          source_path?: string
+          strip_path?: string | null
+          updated_at?: string
+          user_id?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edit_rooms_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feed_items: {
         Row: {
           active: boolean

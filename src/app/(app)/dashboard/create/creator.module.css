@@ -38,7 +38,7 @@
 /* Créer / Modifier une vidéo */
 .modeTabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -46,7 +46,10 @@
 }
 .mode,
 .modeOn {
-  padding: 8px 6px;
+  overflow: hidden;
+  padding: 8px 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
