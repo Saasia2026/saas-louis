@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, Clapperboard, Coins, Film, Image as ImageIcon, ScanFace, Video, Wand2, type LucideIcon } from "lucide-react";
+import { CalendarClock, Clapperboard, Coins, Film, Image as ImageIcon, ScanFace, Video, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import sn from "./side-nav.module.css";
 
 type NavLink = {
   href: string;
-  key: "studio" | "image" | "video" | "edit" | "cinema" | "influencer" | "planning" | "credits";
+  key: "studio" | "image" | "video" | "cinema" | "influencer" | "planning" | "credits";
   icon: LucideIcon;
   phone?: boolean;
 };
@@ -22,7 +22,6 @@ const NAV_LINKS: NavLink[] = [
   { href: "/dashboard/generate", key: "studio", icon: Clapperboard, phone: true },
   { href: "/dashboard/image", key: "image", icon: ImageIcon, phone: true },
   { href: "/dashboard/video", key: "video", icon: Video, phone: true },
-  { href: "/dashboard/video/edit", key: "edit", icon: Wand2 },
   { href: "/dashboard/cinema", key: "cinema", icon: Film, phone: true },
   { href: "/dashboard/influencer", key: "influencer", icon: ScanFace },
   { href: "/dashboard/planning", key: "planning", icon: CalendarClock },

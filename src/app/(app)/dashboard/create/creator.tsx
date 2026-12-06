@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
@@ -275,21 +276,25 @@ export function Creator({
                     : f.kind === "int"
                       ? Array.from({ length: Math.min(30, f.max - f.min + 1) }, (_, i) => String(f.min + i))
                       : [];
+                const show = (o: string) => (f.key === "duration" ? fmt(c.seconds, { n: o }) : o);
+                const value = params[f.key] ?? "";
                 return (
-                  <label key={f.key} className={s.setting}>
-                    <span className={s.settingLabel}>{label(f.key)}</span>
-                    <select
-                      value={params[f.key] ?? ""}
-                      onChange={(e) => setParams((p) => ({ ...p, [f.key]: e.target.value }))}
-                    >
-                      {options.map((o) => (
-                        <option key={o} value={o}>
-                          {f.key === "duration" ? fmt(c.seconds, { n: o }) : o}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={14} className={s.caret} />
-                  </label>
+                  <Dropdown
+                    key={f.key}
+                    className={s.setting}
+                    label={label(f.key)}
+                    value={value}
+                    options={options.map((o) => ({ value: o, label: show(o) }))}
+                    onChange={(v) => setParams((p) => ({ ...p, [f.key]: v }))}
+                  >
+                    {() => (
+                      <>
+                        <span className={s.settingLabel}>{label(f.key)}</span>
+                        <span className={s.settingValue}>{value ? show(value) : "—"}</span>
+                        <ChevronDown size={14} className={s.caret} />
+                      </>
+                    )}
+                  </Dropdown>
                 );
               })}
             </div>

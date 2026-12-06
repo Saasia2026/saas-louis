@@ -1,0 +1,62 @@
+/* Liste du menu déroulant : le même panneau en verre que les menus du studio. */
+.menu {
+  position: fixed;
+  z-index: 100;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  /* Opaque : le texte de la page ne doit pas transparaître sous la liste. */
+  background: linear-gradient(var(--surface-2), var(--surface-2)), var(--bg);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.75);
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  animation: menu-in 140ms var(--ease-out);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.item span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.active {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.item[aria-selected="true"] {
+  color: var(--text);
+}
+.check {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--brand-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}

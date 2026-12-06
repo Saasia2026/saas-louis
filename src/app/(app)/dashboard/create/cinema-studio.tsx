@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { clipFor } from "@/lib/cinema-clips";
@@ -558,17 +559,19 @@ export function SelectPill({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className={s.pill}>
-      {format ? format(value) : value}
-      <ChevronDown size={12} />
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {format ? format(o) : o}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Dropdown
+      className={s.pill}
+      value={value}
+      options={options.map((o) => ({ value: o, label: format ? format(o) : o }))}
+      onChange={onChange}
+    >
+      {() => (
+        <>
+          {format ? format(value) : value}
+          <ChevronDown size={12} />
+        </>
+      )}
+    </Dropdown>
   );
 }
 

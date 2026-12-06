@@ -1,9 +1,10 @@
 "use client";
 
-import { BellRing, Clapperboard, ExternalLink, Plus, Settings2, X } from "lucide-react";
+import { BellRing, ChevronDown, Clapperboard, ExternalLink, Plus, Settings2, X } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { Dropdown } from "@/app/dropdown";
 import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { ALERT_DAY_OPTIONS, MAX_PLAN_TIMES, dayKey } from "@/lib/posting-plan";
@@ -444,26 +445,43 @@ function RhythmEditor({
           ))}
         </div>
       </fieldset>
-      <label className="block">
+      <div>
         <span className="label">{P.timezone}</span>
-        <select name="timezone" defaultValue={plan.timezone} className="field mt-1.5">
-          {timezones.map((tz) => (
-            <option key={tz} value={tz}>
-              {tz.replace(/_/g, " ")}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block">
+        <Dropdown
+          name="timezone"
+          label={P.timezone}
+          defaultValue={plan.timezone}
+          options={timezones.map((tz) => ({ value: tz, label: tz.replace(/_/g, " ") }))}
+          className="field mt-1.5 flex items-center justify-between gap-2 text-left"
+        >
+          {(o) => (
+            <>
+              <span className="truncate">{o?.label ?? plan.timezone.replace(/_/g, " ")}</span>
+              <ChevronDown className="size-4 shrink-0 text-faint" />
+            </>
+          )}
+        </Dropdown>
+      </div>
+      <div>
         <span className="label">{P.alertDays}</span>
-        <select name="alertDays" defaultValue={String(plan.alertDays)} className="field mt-1.5">
-          {ALERT_DAY_OPTIONS.map((n) => (
-            <option key={n} value={n}>
-              {fmt(n === 1 ? P.alertDayOne : P.alertDayOption, { n })}
-            </option>
-          ))}
-        </select>
-      </label>
+        <Dropdown
+          name="alertDays"
+          label={P.alertDays}
+          defaultValue={String(plan.alertDays)}
+          options={ALERT_DAY_OPTIONS.map((n) => ({
+            value: String(n),
+            label: fmt(n === 1 ? P.alertDayOne : P.alertDayOption, { n }),
+          }))}
+          className="field mt-1.5 flex items-center justify-between gap-2 text-left"
+        >
+          {(o) => (
+            <>
+              <span className="truncate">{o?.label}</span>
+              <ChevronDown className="size-4 shrink-0 text-faint" />
+            </>
+          )}
+        </Dropdown>
+      </div>
       {accounts.length > 0 && (
         <fieldset className="md:col-span-2">
           <legend className="label">{P.defaultAccounts}</legend>
