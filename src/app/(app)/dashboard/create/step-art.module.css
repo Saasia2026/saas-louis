@@ -1,0 +1,81 @@
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  fill: #25272b;
+  stroke: rgb(255 255 255 / 0.08);
+}
+.screen {
+  fill: #2f3237;
+}
+.rowOn {
+  fill: #33363b;
+}
+.thumb {
+  fill: #393c42;
+}
+.thumbOn {
+  fill: #50545b;
+}
+.line {
+  fill: #4a4d53;
+}
+.lineStrong {
+  fill: #c9cbcf;
+}
+.lineFaint {
+  fill: #393c42;
+}
+.pill {
+  fill: #33363b;
+}
+.tile {
+  fill: #2d3034;
+  stroke: rgb(255 255 255 / 0.1);
+}
+.icon {
+  fill: #8a8d93;
+}
+.arrow {
+  fill: none;
+  stroke: #5b5e64;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sun {
+  fill: #5b5e64;
+}
+.hill {
+  fill: #44474d;
+}
+.play {
+  fill: rgb(0 0 0 / 0.45);
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1.5;
+}
+.playIcon {
+  fill: #fff;
+}
+.accent {
+  fill: var(--brand);
+}
+.onAccent {
+  fill: #fff;
+}
+.tick {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cursor {
+  fill: #fff;
+  stroke: #17181a;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}

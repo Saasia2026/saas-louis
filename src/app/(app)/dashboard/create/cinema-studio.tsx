@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { BackdropVideo } from "@/app/backdrop-video";
 import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
@@ -35,7 +37,9 @@ import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
 import type { CatalogModel, MediaKind, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { Result } from "./creator";
+import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
+import { BoardLayout, CardActions, dragProps, useProjectBoard } from "./project-board";
 import s from "./studio.module.css";
 import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 
@@ -46,8 +50,6 @@ import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 
 type Dialog = "film" | "camera" | "palette" | "light";
 type EnumField = Extract<ModelField, { kind: "enum" }>;
-
-const HERO = ["/photos/chess.jpg", "/demos/hero-drift.jpg", "/showcase/courtyard.jpg"];
 
 const GENRE_ICONS: Record<string, LucideIcon> = {
   epic: Mountain,
@@ -115,12 +117,18 @@ export function CinemaStudio({
   const k = t.cinemaStudio;
   const c = t.create;
   const studio = useCreation({ families, initial, userId, page: "cinema" });
-  const { family, model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
+  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [cameraTab, setCameraTab] = useState<"setup" | "movement">("setup");
   const files = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
   const modelPill = useRef<HTMLSpanElement>(null);
+  const board = useProjectBoard(studio);
+  const shown = board.visible;
+  const launch = () => {
+    studio.generate(undefined, board.placement);
+    if (board.view.trash) board.setView({ ...board.view, trash: false });
+  };
 
   if (!family || !model) return null;
   // Réglages de cinéma (film, caméra, palette, lumière) seulement pour le
@@ -191,30 +199,37 @@ export function CinemaStudio({
   const durationEnum = field("duration");
 
   return (
+    <BoardLayout board={board}>
     <div className={s.page}>
       <div className={s.stage}>
-        {items.length === 0 ? (
+        {board.view.trash && shown.length === 0 ? (
+          <p className={s.emptyNote}>{t.projects.trashEmpty}</p>
+        ) : shown.length === 0 && items.length > 0 && board.view.project ? (
+          <p className={s.emptyNote}>{t.projects.emptyHere}</p>
+        ) : shown.length === 0 ? (
           <div className={s.hero}>
-            <div className={s.fan} aria-hidden>
-              {HERO.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" className={s.fanCard} style={{ "--i": i - 1 } as CSSProperties} />
-              ))}
-            </div>
+            {/* Fond : un plan Cinema Studio en vidéo (version verticale sur téléphone). */}
+            <BackdropVideo h="/backdrops/cinema" v="/backdrops/cinema-v" />
             <h1 className={s.title}>{k.title}</h1>
           </div>
         ) : (
           <section className={s.results} aria-label={k.shots}>
-            {items.map((item) => (
+            {shown.map((item) => (
               <Result
                 key={item.id}
                 item={item}
                 name={studio.nameOf(item)}
-                onReuse={() => {
-                  studio.reuse(item);
-                  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                }}
-                onDelete={() => studio.remove(item.id)}
+                onReuse={
+                  item.trashedAt
+                    ? undefined
+                    : () => {
+                        studio.reuse(item);
+                        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+                      }
+                }
+                onDelete={item.trashedAt ? undefined : () => board.remove(item)}
+                extra={<CardActions board={board} item={item} />}
+                footProps={dragProps(item, board)}
               />
             ))}
           </section>
@@ -233,55 +248,56 @@ export function CinemaStudio({
           </p>
         )}
         <div className={s.composer}>
+          {/* Réglages du film sur toute la largeur, au-dessus du texte et du
+              bouton Générer (sinon coupés, avec un vide à côté du bouton). */}
+          {isCinema && (
+            <div className={s.chips}>
+              <Chip
+                label={k.references}
+                value={`${refCount}/${refMax}`}
+                onClick={() => files.current?.click()}
+                thumb={
+                  firstImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={firstImage.url} alt="" />
+                  ) : busyUpload ? (
+                    <Loader2 size={16} className={s.spin} />
+                  ) : (
+                    <Plus size={16} />
+                  )
+                }
+              />
+              <Chip label={k.film} value={filmValue || k.auto} thumb={<Clapperboard size={16} />} onClick={() => setDialog("film")} />
+              <Chip
+                label={k.camera}
+                value={valueLabel("camera_model", params.camera_model)}
+                thumb={<Film size={16} />}
+                onClick={() => {
+                  setCameraTab("setup");
+                  setDialog("camera");
+                }}
+              />
+              <Chip
+                label={k.palette}
+                value={palette?.name ?? k.auto}
+                thumb={
+                  palette ? (
+                    <PaletteArt colors={palette.colors} clip={clipFor("palette", params.color_palette)} small />
+                  ) : (
+                    <span className={s.autoSwatch} />
+                  )
+                }
+                onClick={() => setDialog("palette")}
+              />
+              <Chip
+                label={k.light}
+                value={valueLabel("light", params.light)}
+                thumb={<LightScene light={params.light ?? "auto"} small />}
+                onClick={() => setDialog("light")}
+              />
+            </div>
+          )}
           <div className={s.main}>
-            {isCinema && (
-              <div className={s.chips}>
-                <Chip
-                  label={k.references}
-                  value={`${refCount}/${refMax}`}
-                  onClick={() => files.current?.click()}
-                  thumb={
-                    firstImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={firstImage.url} alt="" />
-                    ) : busyUpload ? (
-                      <Loader2 size={16} className={s.spin} />
-                    ) : (
-                      <Plus size={16} />
-                    )
-                  }
-                />
-                <Chip label={k.film} value={filmValue || k.auto} thumb={<Clapperboard size={16} />} onClick={() => setDialog("film")} />
-                <Chip
-                  label={k.camera}
-                  value={valueLabel("camera_model", params.camera_model)}
-                  thumb={<Film size={16} />}
-                  onClick={() => {
-                    setCameraTab("setup");
-                    setDialog("camera");
-                  }}
-                />
-                <Chip
-                  label={k.palette}
-                  value={palette?.name ?? k.auto}
-                  thumb={
-                    palette ? (
-                      <PaletteArt colors={palette.colors} clip={clipFor("palette", params.color_palette)} small />
-                    ) : (
-                      <span className={s.autoSwatch} />
-                    )
-                  }
-                  onClick={() => setDialog("palette")}
-                />
-                <Chip
-                  label={k.light}
-                  value={valueLabel("light", params.light)}
-                  thumb={<LightScene light={params.light ?? "auto"} small />}
-                  onClick={() => setDialog("light")}
-                />
-              </div>
-            )}
-
             {uploads.length > 0 && (
               <div className={s.refs}>
                 {uploads.map((u) => (
@@ -310,7 +326,7 @@ export function CinemaStudio({
               maxLength={5000}
               onChange={(e) => setParam("prompt", e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) studio.generate();
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) launch();
               }}
             />
 
@@ -366,7 +382,7 @@ export function CinemaStudio({
               )}
               <span ref={modelPill} className={s.anchor}>
                 <button type="button" className={s.pillOn} aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-                  <span className={s.mark}>{(family.maker ?? family.name)[0]}</span>
+                  <ModelLogo family={family} size={14} className={s.logo} />
                   {family.name}
                   <ChevronDown size={12} />
                 </button>
@@ -466,13 +482,15 @@ export function CinemaStudio({
             type="button"
             className={s.generate}
             disabled={pending || busyUpload || missing}
-            onClick={() => studio.generate()}
+            onClick={launch}
           >
             <span className={s.generateLabel}>{c.generate}</span>
-            <span className={s.generateCost}>
-              {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
-              {cost}
-            </span>
+            {!empty && (
+              <span className={s.generateCost}>
+                {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
+                {cost}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -532,6 +550,7 @@ export function CinemaStudio({
         />
       )}
     </div>
+    </BoardLayout>
   );
 }
 
@@ -601,7 +620,9 @@ function Shell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  return (
+  // Rendue sous <body> : dans la page, la fenêtre resterait sous le menu
+  // latéral, qui est au-dessus du contenu.
+  return createPortal(
     <div className={s.overlay} onClick={onClose}>
       <div className={s.dialog} role="dialog" aria-modal aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className={s.dialogHead}>
@@ -633,7 +654,8 @@ function Shell({
           <div className={s.dialogContent}>{children}</div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

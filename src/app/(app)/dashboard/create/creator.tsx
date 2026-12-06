@@ -21,21 +21,17 @@ import { useMemo, useRef, useState } from "react";
 import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import { BackdropVideo } from "@/app/backdrop-video";
 import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
+import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
+import { StepArt } from "./step-art";
 import { ACCEPT, useCreation } from "./use-creation";
 import s from "./creator.module.css";
 
 // Visuels des trois étapes de « Comment ça marche », pris dans nos propres
 // images (public/).
-const ILLUSTRATIONS: Record<CreatePage, [string, string, string]> = {
-  image: ["/photos/red-glass.jpg", "/photos/mirror.jpg", "/photos/blue-eye.jpg"],
-  video: ["/demos/hero-drift.jpg", "/showcase/courtyard.jpg", "/showcase/army.jpg"],
-  "video-edit": ["/examples/micro-avant.jpg", "/examples/micro-perso.jpg", "/examples/micro-apres.jpg"],
-  cinema: ["/photos/chess.jpg", "/demos/demo-18-hd.jpg", "/photos/shelves.jpg"],
-};
-
 // Outils de « Modifier une vidéo », chacun lié aux modèles qui le proposent.
 const TOOLS: { id: "edit" | "extend" | "remake" | "motion"; icon: LucideIcon }[] = [
   { id: "edit", icon: Wand2 },
@@ -86,6 +82,7 @@ export function Creator({
     error,
     pending,
     cost,
+    empty,
     missing,
     selectModel,
     addFiles,
@@ -116,7 +113,10 @@ export function Creator({
   const isVideoPage = page === "video" || page === "video-edit";
 
   return (
-    <div className={s.page}>
+    <div className={editing ? `${s.page} ${s.onVideo}` : s.page}>
+      {/* Fond de « Modifier une vidéo » : le monde change autour de la scène
+          (horizontal sur ordinateur, une autre vidéo verticale sur téléphone). */}
+      {editing && <BackdropVideo h="/backdrops/edit" v="/backdrops/edit-v" />}
       <aside className={s.aside}>
         <div className={s.panel}>
           {isVideoPage && (
@@ -150,6 +150,9 @@ export function Creator({
           )}
           <div ref={modelBox} className={s.modelAnchor}>
           <button type="button" className={s.modelCard} aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
+            <span className={s.modelLogo}>
+              <ModelLogo family={family} size={24} />
+            </span>
             <span className={s.modelText}>
               <span className={s.modelKicker}>{family.maker ?? c.pickModel}</span>
               <span className={s.modelName}>{family.name}</span>
@@ -331,7 +334,7 @@ export function Creator({
           >
             {pending ? <Loader2 size={16} className={s.spin} /> : null}
             <span>{c.generate}</span>
-            <span className={s.cost}>{cost} cr</span>
+            {!empty && <span className={s.cost}>{cost} cr</span>}
           </button>
           <p className={s.balance}>
             {credits} cr
@@ -361,8 +364,7 @@ export function Creator({
               {c.steps.map((step, i) => (
                 <li key={step.title} className={s.step}>
                   <span className={s.stepArt}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ILLUSTRATIONS[page][i]} alt="" loading="lazy" />
+                    <StepArt step={i} page={page} />
                     <span className={s.stepNum}>{i + 1}</span>
                   </span>
                   <span className={s.stepTitle}>{step.title}</span>
@@ -397,11 +399,17 @@ export function Result({
   name,
   onReuse,
   onDelete,
+  extra,
+  footProps,
 }: {
   item: CreationView;
   name: string;
-  onReuse: () => void;
-  onDelete: () => void;
+  onReuse?: () => void;
+  onDelete?: () => void;
+  // Actions en plus (Cinema Studio : ranger, restaurer…) et pied de carte
+  // à attraper pour glisser le rendu sur un dossier.
+  extra?: React.ReactNode;
+  footProps?: { draggable?: boolean; className?: string; onDragStart?: (e: React.DragEvent) => void };
 }) {
   const { t } = useI18n();
   const c = t.create;
@@ -428,21 +436,24 @@ export function Result({
         ) : null}
         {item.urls.length > 1 && <span className={s.more}>+{item.urls.length - 1}</span>}
       </div>
-      <div className={s.cardFoot}>
+      <div {...footProps} className={`${s.cardFoot} ${footProps?.className ?? ""}`}>
         <div className={s.cardText}>
           <span className={s.cardName}>{name}</span>
           {item.prompt ? <span className={s.cardPrompt}>{item.prompt}</span> : null}
         </div>
         <div className={s.cardActions}>
-          <button type="button" title={c.reuse} aria-label={c.reuse} onClick={onReuse}>
-            <RotateCcw size={14} />
-          </button>
+          {onReuse && (
+            <button type="button" title={c.reuse} aria-label={c.reuse} onClick={onReuse}>
+              <RotateCcw size={14} />
+            </button>
+          )}
           {url && (
             <a href={url} target="_blank" rel="noreferrer" download title={c.download} aria-label={c.download}>
               <Download size={14} />
             </a>
           )}
-          {!running && (
+          {extra}
+          {!running && onDelete && (
             <button type="button" title={c.delete} aria-label={c.delete} onClick={onDelete}>
               <Trash2 size={14} />
             </button>

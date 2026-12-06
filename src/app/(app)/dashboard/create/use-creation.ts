@@ -125,6 +125,8 @@ export function useCreation({
   }, [model, media]);
   const hasVideoInput = Boolean(model?.fields.some((f) => f.kind === "media" && f.media === "video" && media[f.key]?.length));
   const cost = model ? modelCredits(model, params, { inputSeconds: clipSeconds, hasVideoInput }) : 0;
+  // Rien de saisi (ni texte, ni image, ni vidéo) : aucun prix affiché.
+  const empty = !params.prompt?.trim() && !Object.values(media).some((files) => files.length > 0);
 
   const missing = model
     ? model.fields.some((f) =>
@@ -175,7 +177,8 @@ export function useCreation({
     setMedia((m) => ({ ...m, [key]: (m[key] ?? []).filter((_, i) => i !== index) }));
   }
 
-  function generate(onStarted?: () => void) {
+  // placement : projet et dossier ouverts dans le Cinema Studio.
+  function generate(onStarted?: () => void, placement?: { projectId: string | null; folderId: string | null }) {
     if (!model || pending) return;
     setError(null);
     startTransition(async () => {
@@ -184,6 +187,8 @@ export function useCreation({
         model: model.id,
         params,
         media: Object.fromEntries(Object.entries(media).map(([k, v]) => [k, v.map((u) => u.path)])),
+        projectId: placement?.projectId ?? undefined,
+        folderId: placement?.folderId ?? undefined,
       });
       if (!res.ok) {
         const text = res.error === "credits" ? fmt(c.errors.credits, { n: res.need ?? cost }) : c.errors[res.error];
@@ -242,9 +247,11 @@ export function useCreation({
     uploading,
     busyUpload,
     items,
+    setItems,
     error,
     pending,
     cost,
+    empty,
     missing,
     selectModel,
     addFiles,

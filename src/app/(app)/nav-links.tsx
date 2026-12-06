@@ -107,18 +107,29 @@ export function MainNav() {
   );
 }
 
+// Pages de création (image, vidéo, cinéma) : la toile prend toute la place,
+// le menu latéral s'y replie en barre d'icônes.
+const COMPACT = ["/dashboard/image", "/dashboard/video", "/dashboard/cinema"];
+
 // Menu latéral (grands écrans), au style de la landing : le nom en toutes
 // lettres, les pages en grands noms numérotés, la page ouverte dans une
-// pastille blanche qui glisse jusqu'à l'entrée cliquée.
+// pastille blanche qui glisse jusqu'à l'entrée cliquée. Replié (pages de
+// création), il ne montre que les icônes et s'ouvre au survol par-dessus la
+// page, sans la décaler.
 export function SideNav() {
   const { t } = useI18n();
+  const pathname = usePathname();
+  const compact = COMPACT.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const activeIndex = useActiveIndex(NAV_LINKS);
   const [clicked, setClicked] = useState<number | null>(null);
   const current = clicked !== null && clicked !== activeIndex ? clicked : activeIndex;
   return (
-    <aside className={sn.aside}>
-      <Link href="/dashboard" className={sn.brand}>
-        Owarde
+    <aside className={`${sn.aside} ${compact ? sn.compact : ""}`}>
+      <Link href="/dashboard" className={sn.brand} aria-label="Owarde">
+        <span className={sn.brandFull}>Owarde</span>
+        <span className={sn.brandShort} aria-hidden>
+          O
+        </span>
       </Link>
       <nav className={sn.nav}>
         <span
@@ -126,7 +137,7 @@ export function SideNav() {
           className={sn.thumb}
           style={{ transform: `translateY(${Math.max(0, current) * 100}%)`, opacity: current < 0 ? 0 : 1 }}
         />
-        {NAV_LINKS.map(({ href, key }, i) => (
+        {NAV_LINKS.map(({ href, key, icon: Icon }, i) => (
           <Link
             key={href}
             href={href}
@@ -135,8 +146,9 @@ export function SideNav() {
             title={t.shell.navHint[key]}
             className={`${sn.item} ${i === current ? sn.active : ""}`}
           >
+            <Icon className={sn.icon} aria-hidden />
             <span className={sn.num}>{String(i + 1).padStart(2, "0")}</span>
-            {t.shell.nav[key]}
+            <span className={sn.label}>{t.shell.nav[key]}</span>
           </Link>
         ))}
       </nav>
