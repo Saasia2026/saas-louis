@@ -292,34 +292,34 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
   padding: 8px 28px 8px 12px;
   border-radius: 12px;
   background: #1c1e21;
+  text-align: left;
   cursor: pointer;
   transition: background 0.15s;
 }
-.setting:hover {
+.setting:hover,
+.setting[aria-expanded="true"] {
   background: #23262a;
+}
+.setting:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.35);
+  outline-offset: 1px;
 }
 .settingLabel {
   font-size: 11px;
   font-weight: 500;
   color: #8a8d93;
 }
-.setting select {
-  appearance: none;
-  width: 100%;
-  border: 0;
-  background: transparent;
+.settingValue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: #fff;
   font-size: 13px;
   font-weight: 600;
-  outline: none;
-  cursor: pointer;
-}
-.setting select option {
-  color: #fff;
-  background: #1c1e21;
 }
 .caret {
   position: absolute;
