@@ -58,6 +58,17 @@
   padding: 0.5rem 0 1.5rem;
 }
 
+/* Projet, dossier ou corbeille vide. */
+.emptyNote {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 3rem 1rem;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
 /* Zone de saisie, posée en bas de l'écran. */
 .dock {
   position: sticky;

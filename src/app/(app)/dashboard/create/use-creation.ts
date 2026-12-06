@@ -177,7 +177,8 @@ export function useCreation({
     setMedia((m) => ({ ...m, [key]: (m[key] ?? []).filter((_, i) => i !== index) }));
   }
 
-  function generate(onStarted?: () => void) {
+  // placement : projet et dossier ouverts dans le Cinema Studio.
+  function generate(onStarted?: () => void, placement?: { projectId: string | null; folderId: string | null }) {
     if (!model || pending) return;
     setError(null);
     startTransition(async () => {
@@ -186,6 +187,8 @@ export function useCreation({
         model: model.id,
         params,
         media: Object.fromEntries(Object.entries(media).map(([k, v]) => [k, v.map((u) => u.path)])),
+        projectId: placement?.projectId ?? undefined,
+        folderId: placement?.folderId ?? undefined,
       });
       if (!res.ok) {
         const text = res.error === "credits" ? fmt(c.errors.credits, { n: res.need ?? cost }) : c.errors[res.error];
@@ -244,6 +247,7 @@ export function useCreation({
     uploading,
     busyUpload,
     items,
+    setItems,
     error,
     pending,
     cost,

@@ -37,6 +37,7 @@ import type { CatalogModel, MediaKind, ModelFamily, ModelField } from "@/lib/mod
 import type { CreationView } from "./actions";
 import { Result } from "./creator";
 import { ModelMenu } from "./model-menu";
+import { BoardLayout, CardActions, dragProps, useProjectBoard } from "./project-board";
 import s from "./studio.module.css";
 import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 
@@ -120,6 +121,12 @@ export function CinemaStudio({
   const files = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState(false);
   const modelPill = useRef<HTMLSpanElement>(null);
+  const board = useProjectBoard(studio);
+  const shown = board.visible;
+  const launch = () => {
+    studio.generate(undefined, board.placement);
+    if (board.view.trash) board.setView({ ...board.view, trash: false });
+  };
 
   if (!family || !model) return null;
   // Réglages de cinéma (film, caméra, palette, lumière) seulement pour le
@@ -190,9 +197,14 @@ export function CinemaStudio({
   const durationEnum = field("duration");
 
   return (
+    <BoardLayout board={board}>
     <div className={s.page}>
       <div className={s.stage}>
-        {items.length === 0 ? (
+        {board.view.trash && shown.length === 0 ? (
+          <p className={s.emptyNote}>{t.projects.trashEmpty}</p>
+        ) : shown.length === 0 && items.length > 0 && board.view.project ? (
+          <p className={s.emptyNote}>{t.projects.emptyHere}</p>
+        ) : shown.length === 0 ? (
           <div className={s.hero}>
             {/* Fond : un plan Cinema Studio en vidéo (version verticale sur téléphone). */}
             <BackdropVideo h="/backdrops/cinema" v="/backdrops/cinema-v" />
@@ -200,16 +212,22 @@ export function CinemaStudio({
           </div>
         ) : (
           <section className={s.results} aria-label={k.shots}>
-            {items.map((item) => (
+            {shown.map((item) => (
               <Result
                 key={item.id}
                 item={item}
                 name={studio.nameOf(item)}
-                onReuse={() => {
-                  studio.reuse(item);
-                  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                }}
-                onDelete={() => studio.remove(item.id)}
+                onReuse={
+                  item.trashedAt
+                    ? undefined
+                    : () => {
+                        studio.reuse(item);
+                        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+                      }
+                }
+                onDelete={item.trashedAt ? undefined : () => board.remove(item)}
+                extra={<CardActions board={board} item={item} />}
+                footProps={dragProps(item, board)}
               />
             ))}
           </section>
@@ -306,7 +324,7 @@ export function CinemaStudio({
               maxLength={5000}
               onChange={(e) => setParam("prompt", e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) studio.generate();
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) launch();
               }}
             />
 
@@ -462,7 +480,7 @@ export function CinemaStudio({
             type="button"
             className={s.generate}
             disabled={pending || busyUpload || missing}
-            onClick={() => studio.generate()}
+            onClick={launch}
           >
             <span className={s.generateLabel}>{c.generate}</span>
             {!empty && (
@@ -530,6 +548,7 @@ export function CinemaStudio({
         />
       )}
     </div>
+    </BoardLayout>
   );
 }
 
