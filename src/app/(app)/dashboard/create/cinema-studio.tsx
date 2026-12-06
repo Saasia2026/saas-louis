@@ -228,55 +228,56 @@ export function CinemaStudio({
           </p>
         )}
         <div className={s.composer}>
+          {/* Réglages du film sur toute la largeur, au-dessus du texte et du
+              bouton Générer (sinon coupés, avec un vide à côté du bouton). */}
+          {isCinema && (
+            <div className={s.chips}>
+              <Chip
+                label={k.references}
+                value={`${refCount}/${refMax}`}
+                onClick={() => files.current?.click()}
+                thumb={
+                  firstImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={firstImage.url} alt="" />
+                  ) : busyUpload ? (
+                    <Loader2 size={16} className={s.spin} />
+                  ) : (
+                    <Plus size={16} />
+                  )
+                }
+              />
+              <Chip label={k.film} value={filmValue || k.auto} thumb={<Clapperboard size={16} />} onClick={() => setDialog("film")} />
+              <Chip
+                label={k.camera}
+                value={valueLabel("camera_model", params.camera_model)}
+                thumb={<Film size={16} />}
+                onClick={() => {
+                  setCameraTab("setup");
+                  setDialog("camera");
+                }}
+              />
+              <Chip
+                label={k.palette}
+                value={palette?.name ?? k.auto}
+                thumb={
+                  palette ? (
+                    <PaletteArt colors={palette.colors} clip={clipFor("palette", params.color_palette)} small />
+                  ) : (
+                    <span className={s.autoSwatch} />
+                  )
+                }
+                onClick={() => setDialog("palette")}
+              />
+              <Chip
+                label={k.light}
+                value={valueLabel("light", params.light)}
+                thumb={<LightScene light={params.light ?? "auto"} small />}
+                onClick={() => setDialog("light")}
+              />
+            </div>
+          )}
           <div className={s.main}>
-            {isCinema && (
-              <div className={s.chips}>
-                <Chip
-                  label={k.references}
-                  value={`${refCount}/${refMax}`}
-                  onClick={() => files.current?.click()}
-                  thumb={
-                    firstImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={firstImage.url} alt="" />
-                    ) : busyUpload ? (
-                      <Loader2 size={16} className={s.spin} />
-                    ) : (
-                      <Plus size={16} />
-                    )
-                  }
-                />
-                <Chip label={k.film} value={filmValue || k.auto} thumb={<Clapperboard size={16} />} onClick={() => setDialog("film")} />
-                <Chip
-                  label={k.camera}
-                  value={valueLabel("camera_model", params.camera_model)}
-                  thumb={<Film size={16} />}
-                  onClick={() => {
-                    setCameraTab("setup");
-                    setDialog("camera");
-                  }}
-                />
-                <Chip
-                  label={k.palette}
-                  value={palette?.name ?? k.auto}
-                  thumb={
-                    palette ? (
-                      <PaletteArt colors={palette.colors} clip={clipFor("palette", params.color_palette)} small />
-                    ) : (
-                      <span className={s.autoSwatch} />
-                    )
-                  }
-                  onClick={() => setDialog("palette")}
-                />
-                <Chip
-                  label={k.light}
-                  value={valueLabel("light", params.light)}
-                  thumb={<LightScene light={params.light ?? "auto"} small />}
-                  onClick={() => setDialog("light")}
-                />
-              </div>
-            )}
-
             {uploads.length > 0 && (
               <div className={s.refs}>
                 {uploads.map((u) => (

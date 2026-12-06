@@ -117,6 +117,14 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* Cinéma : la rangée occupe toute la largeur de la zone de saisie ; le texte
+   et le bouton Générer passent dessous. */
+.composer:has(> .chips) {
+  flex-wrap: wrap;
+}
+.composer > .chips {
+  flex: 1 0 100%;
+}
 
 .chip {
   display: flex;
@@ -1121,8 +1129,13 @@
   .title {
     font-size: 1.75rem;
   }
-  .composer {
+  .composer,
+  .composer:has(> .chips) {
     flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .composer > .chips {
+    flex: none;
   }
   .generate {
     width: auto;
