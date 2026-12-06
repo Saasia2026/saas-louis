@@ -2,7 +2,8 @@
 
 import { ChevronDown, ImagePlus, Loader2, Sparkles, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState } from "react";
+import { BackdropPhoto } from "@/app/backdrop-photo";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { CatalogModel, ModelFamily, ModelField } from "@/lib/model-rules";
@@ -14,11 +15,9 @@ import s from "./studio.module.css";
 import { ACCEPT, useCreation, type MediaField } from "./use-creation";
 
 // Créer et modifier une image, comme la page de référence : toile pleine
-// largeur (éventail d'images et titre, puis les rendus) et zone de saisie
+// largeur (photo de fond et titre, puis les rendus) et zone de saisie
 // flottante en bas. Ajouter une image fait passer le modèle sur sa version
 // « modifier » quand il en a une.
-
-const HERO = ["/photos/red-glass.jpg", "/photos/mirror.jpg", "/influencers/hero.jpg", "/photos/blue-eye.jpg"];
 
 const imageField = (m?: CatalogModel) =>
   m?.fields.find((f): f is MediaField => f.kind === "media" && f.media === "image");
@@ -52,7 +51,7 @@ export function ImageStudio({
   }, [edit, scoped, start]);
 
   const studio = useCreation({ families: scoped, initial, userId, start: startId });
-  const { family, model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
+  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
   const [menu, setMenu] = useState(false);
   const files = useRef<HTMLInputElement>(null);
   const modelPill = useRef<HTMLSpanElement>(null);
@@ -101,12 +100,8 @@ export function ImageStudio({
       <div className={s.stage}>
         {items.length === 0 ? (
           <div className={s.hero}>
-            <div className={`${s.fan} ${s.fanFour}`} aria-hidden>
-              {HERO.map((src, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" className={s.fanCard} style={{ "--i": i - 1.5 } as CSSProperties} />
-              ))}
-            </div>
+            {/* Fond : une photo en panneau fondu (plein écran sur téléphone). */}
+            <BackdropPhoto src="/photos/blue-eye.jpg" focus="50% 25%" dim />
             <h1 className={s.title}>
               {edit ? c.editTitle : c.startWith}{" "}
               <span className={s.titleAccent}>{family.name}</span>
@@ -264,10 +259,12 @@ export function ImageStudio({
             onClick={() => studio.generate()}
           >
             <span className={s.generateLabel}>{c.generate}</span>
-            <span className={s.generateCost}>
-              {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
-              {fmt("{n}", { n: cost })}
-            </span>
+            {!empty && (
+              <span className={s.generateCost}>
+                {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
+                {fmt("{n}", { n: cost })}
+              </span>
+            )}
           </button>
         </div>
       </div>

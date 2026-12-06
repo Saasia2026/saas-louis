@@ -16,6 +16,11 @@
   background: rgb(10 10 14 / 0.85);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+  transition:
+    width 0.4s cubic-bezier(0.77, 0, 0.18, 1),
+    padding 0.4s cubic-bezier(0.77, 0, 0.18, 1),
+    box-shadow 0.4s;
 }
 
 @media (min-width: 1024px) {
@@ -93,8 +98,83 @@
   color: #0c0c10;
 }
 
+.label {
+  white-space: nowrap;
+}
+
+.icon {
+  display: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+
+.brandShort {
+  display: none;
+}
+
+/* Place de la page à côté du menu (grands écrans). */
+@media (min-width: 1024px) {
+  .content {
+    padding-left: 15rem;
+    transition: padding-left 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+  .compact ~ .content {
+    padding-left: 4.5rem;
+  }
+}
+
+/* Replié (pages de création) : une barre d'icônes ; au survol, ou au
+   clavier, le menu entier s'ouvre par-dessus la page. */
+.compact {
+  width: 4.5rem;
+  padding-inline: 0.75rem;
+}
+.compact .item {
+  align-items: center;
+  flex-wrap: nowrap;
+  padding: 0 0.9rem;
+}
+.compact .icon {
+  display: block;
+}
+.compact .num {
+  display: none;
+}
+.compact .label {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.compact .brandFull {
+  display: none;
+}
+.compact .brandShort {
+  display: inline;
+}
+.compact:hover,
+.compact:has(:focus-visible) {
+  width: 15rem;
+  padding-inline: 1rem;
+  box-shadow: 2rem 0 4rem -1.5rem rgb(0 0 0 / 0.8);
+}
+.compact:hover .label,
+.compact:has(:focus-visible) .label {
+  opacity: 1;
+  transition: opacity 0.25s 0.15s;
+}
+.compact:hover .brandFull,
+.compact:has(:focus-visible) .brandFull {
+  display: inline;
+}
+.compact:hover .brandShort,
+.compact:has(:focus-visible) .brandShort {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .thumb {
+  .thumb,
+  .aside,
+  .content {
     transition: none;
   }
 }

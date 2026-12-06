@@ -16,7 +16,8 @@
   flex-direction: column;
 }
 
-/* Accueil : éventail de trois vignettes, titre en dégradé. */
+/* Accueil : le titre posé sur la photo ou la vidéo de fond (plein écran,
+   derrière la page), avec une ombre douce pour rester lisible. */
 .hero {
   display: flex;
   flex: 1;
@@ -26,37 +27,11 @@
   gap: 2rem;
   padding: 3rem 0 2rem;
 }
-
-.fan {
-  position: relative;
-  width: 22rem;
-  height: 9.5rem;
+.hero > * {
+  filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.6));
 }
-
-.fanCard {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 8.5rem;
-  height: 9.5rem;
-  margin-left: -4.25rem;
-  border-radius: 1rem;
-  object-fit: cover;
-  box-shadow:
-    0 1rem 2rem rgb(0 0 0 / 0.5),
-    inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  translate: calc(var(--i) * 6.75rem) calc(var(--i) * var(--i) * 0.75rem);
-  rotate: calc(var(--i) * 9deg);
-  transition:
-    translate 0.4s var(--ease),
-    rotate 0.4s var(--ease);
-}
-.fanCard:nth-child(2) {
-  z-index: 1;
-}
-.fan:hover .fanCard {
-  translate: calc(var(--i) * 7.5rem) calc(var(--i) * var(--i) * 1rem - 0.25rem);
-  rotate: calc(var(--i) * 12deg);
+.hero .subtitle {
+  color: rgb(255 255 255 / 0.8);
 }
 
 .title {
@@ -68,6 +43,7 @@
   line-height: 1.05;
   letter-spacing: -0.1rem;
   text-align: center;
+  text-wrap: balance;
   text-transform: uppercase;
   background: linear-gradient(180deg, #fff 0%, rgb(255 255 255 / 0.41) 100%);
   -webkit-background-clip: text;
@@ -92,6 +68,13 @@
   align-items: center;
   gap: 0.5rem;
   padding-top: 0.5rem;
+}
+/* Téléphone : la barre de navigation flotte en bas ; la saisie se pose
+   juste au-dessus, sans être cachée. */
+@media (max-width: 767px) {
+  .dock {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
 }
 
 .error {
@@ -133,6 +116,14 @@
   gap: 0.25rem;
   overflow-x: auto;
   scrollbar-width: none;
+}
+/* Cinéma : la rangée occupe toute la largeur de la zone de saisie ; le texte
+   et le bouton Générer passent dessous. */
+.composer:has(> .chips) {
+  flex-wrap: wrap;
+}
+.composer > .chips {
+  flex: 1 0 100%;
 }
 
 .chip {
@@ -342,8 +333,9 @@
   gap: 0.25rem;
   width: 8rem;
   min-height: 5rem;
-  border-radius: 0.75rem;
-  margin: auto 0 0;
+  /* Décollé des bords de la zone de saisie, coins parallèles aux siens. */
+  border-radius: 1rem;
+  margin: auto 0.375rem 0.375rem 0;
   font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: 0.75rem;
   font-weight: 700;
@@ -393,6 +385,8 @@
 
 /* Fenêtres de réglages. */
 .overlay {
+  /* Rendue sous <body>, hors de .page : la courbe est redonnée ici. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -1135,12 +1129,18 @@
   .title {
     font-size: 1.75rem;
   }
-  .composer {
+  .composer,
+  .composer:has(> .chips) {
     flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .composer > .chips {
+    flex: none;
   }
   .generate {
-    width: 100%;
+    width: auto;
     min-height: 3.25rem;
+    margin: 0.25rem 0.375rem 0.375rem;
     flex-direction: row;
     gap: 0.75rem;
   }
@@ -1158,23 +1158,6 @@
   .slots {
     grid-template-columns: 1fr;
   }
-}
-
-/* Page Image : quatre vignettes, nom du modèle en couleur, sous-titre. */
-.fanFour {
-  width: 30rem;
-}
-.fanFour .fanCard {
-  translate: calc(var(--i) * 6rem) calc(var(--i) * var(--i) * 0.6rem);
-  rotate: calc(var(--i) * 7deg);
-}
-.fanFour:hover .fanCard {
-  translate: calc(var(--i) * 6.75rem) calc(var(--i) * var(--i) * 0.8rem - 0.25rem);
-  rotate: calc(var(--i) * 9deg);
-}
-.fanFour .fanCard:nth-child(2),
-.fanFour .fanCard:nth-child(3) {
-  z-index: 1;
 }
 
 .titleAccent {

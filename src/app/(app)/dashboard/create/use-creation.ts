@@ -125,6 +125,8 @@ export function useCreation({
   }, [model, media]);
   const hasVideoInput = Boolean(model?.fields.some((f) => f.kind === "media" && f.media === "video" && media[f.key]?.length));
   const cost = model ? modelCredits(model, params, { inputSeconds: clipSeconds, hasVideoInput }) : 0;
+  // Rien de saisi (ni texte, ni image, ni vidéo) : aucun prix affiché.
+  const empty = !params.prompt?.trim() && !Object.values(media).some((files) => files.length > 0);
 
   const missing = model
     ? model.fields.some((f) =>
@@ -245,6 +247,7 @@ export function useCreation({
     error,
     pending,
     cost,
+    empty,
     missing,
     selectModel,
     addFiles,
