@@ -30,6 +30,9 @@
 .hero > * {
   filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.6));
 }
+.hero .subtitle {
+  color: rgb(255 255 255 / 0.8);
+}
 
 .title {
   max-width: 40rem;
@@ -40,6 +43,7 @@
   line-height: 1.05;
   letter-spacing: -0.1rem;
   text-align: center;
+  text-wrap: balance;
   text-transform: uppercase;
   background: linear-gradient(180deg, #fff 0%, rgb(255 255 255 / 0.41) 100%);
   -webkit-background-clip: text;
@@ -64,6 +68,13 @@
   align-items: center;
   gap: 0.5rem;
   padding-top: 0.5rem;
+}
+/* Téléphone : la barre de navigation flotte en bas ; la saisie se pose
+   juste au-dessus, sans être cachée. */
+@media (max-width: 767px) {
+  .dock {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
 }
 
 .error {
@@ -314,8 +325,9 @@
   gap: 0.25rem;
   width: 8rem;
   min-height: 5rem;
-  border-radius: 0.75rem;
-  margin: auto 0 0;
+  /* Décollé des bords de la zone de saisie, coins parallèles aux siens. */
+  border-radius: 1rem;
+  margin: auto 0.375rem 0.375rem 0;
   font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   font-size: 0.75rem;
   font-weight: 700;
@@ -1113,8 +1125,9 @@
     flex-direction: column;
   }
   .generate {
-    width: 100%;
+    width: auto;
     min-height: 3.25rem;
+    margin: 0.25rem 0.375rem 0.375rem;
     flex-direction: row;
     gap: 0.75rem;
   }

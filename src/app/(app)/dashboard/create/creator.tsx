@@ -85,6 +85,7 @@ export function Creator({
     error,
     pending,
     cost,
+    empty,
     missing,
     selectModel,
     addFiles,
@@ -326,7 +327,7 @@ export function Creator({
           >
             {pending ? <Loader2 size={16} className={s.spin} /> : null}
             <span>{c.generate}</span>
-            <span className={s.cost}>{cost} cr</span>
+            {!empty && <span className={s.cost}>{cost} cr</span>}
           </button>
           <p className={s.balance}>
             {credits} cr

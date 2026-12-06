@@ -51,7 +51,7 @@ export function ImageStudio({
   }, [edit, scoped, start]);
 
   const studio = useCreation({ families: scoped, initial, userId, start: startId });
-  const { family, model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
+  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
   const [menu, setMenu] = useState(false);
   const files = useRef<HTMLInputElement>(null);
   const modelPill = useRef<HTMLSpanElement>(null);
@@ -101,7 +101,7 @@ export function ImageStudio({
         {items.length === 0 ? (
           <div className={s.hero}>
             {/* Fond : une photo en panneau fondu (plein écran sur téléphone). */}
-            <BackdropPhoto src="/photos/blue-eye.jpg" focus="50% 25%" />
+            <BackdropPhoto src="/photos/blue-eye.jpg" focus="50% 25%" dim />
             <h1 className={s.title}>
               {edit ? c.editTitle : c.startWith}{" "}
               <span className={s.titleAccent}>{family.name}</span>
@@ -259,10 +259,12 @@ export function ImageStudio({
             onClick={() => studio.generate()}
           >
             <span className={s.generateLabel}>{c.generate}</span>
-            <span className={s.generateCost}>
-              {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
-              {fmt("{n}", { n: cost })}
-            </span>
+            {!empty && (
+              <span className={s.generateCost}>
+                {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
+                {fmt("{n}", { n: cost })}
+              </span>
+            )}
           </button>
         </div>
       </div>

@@ -114,7 +114,7 @@ export function CinemaStudio({
   const k = t.cinemaStudio;
   const c = t.create;
   const studio = useCreation({ families, initial, userId, page: "cinema" });
-  const { family, model, params, setParam, media, cost, pending, busyUpload, missing, error, items } = studio;
+  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [cameraTab, setCameraTab] = useState<"setup" | "movement">("setup");
   const files = useRef<HTMLInputElement>(null);
@@ -464,10 +464,12 @@ export function CinemaStudio({
             onClick={() => studio.generate()}
           >
             <span className={s.generateLabel}>{c.generate}</span>
-            <span className={s.generateCost}>
-              {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
-              {cost}
-            </span>
+            {!empty && (
+              <span className={s.generateCost}>
+                {pending ? <Loader2 size={13} className={s.spin} /> : <Sparkles size={13} />}
+                {cost}
+              </span>
+            )}
           </button>
         </div>
       </div>
