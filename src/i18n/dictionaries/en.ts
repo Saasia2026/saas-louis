@@ -1587,8 +1587,10 @@ export const en: Dictionary = {
     promptStart: "Turn this grey blockout into a real scene. Keep the camera movement, the position and the gestures of every shape exactly. ",
     placeholder: "Say what each shape becomes: the blue person becomes…, the cube becomes…",
     noResults: "No results yet.",
-    aiTitle: "Connect your AI to build the scene",
-    aiText: "Plug in your Claude or ChatGPT and describe your video: it places the people, shapes and camera here.",
+    gateTitle: "Connect your AI to use 3D blocking",
+    gateText: "The blockout is built by talking to your Claude or ChatGPT: you describe your video, it places the people, shapes and camera, then you film it here. Connect it once, then come back to this page.",
+    gateDone: "I've connected my AI",
+    gateGuide: "Full guide",
   },
   connect: {
     menu: "Connect your AI",

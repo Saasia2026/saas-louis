@@ -1589,8 +1589,10 @@ export const fr = {
     promptStart: "Transforme cette maquette grise en scène réelle. Garde exactement le mouvement de la caméra, la place et les gestes de chaque forme. ",
     placeholder: "Dis ce que devient chaque forme : la personne bleue devient…, le cube devient…",
     noResults: "Aucun rendu pour l'instant.",
-    aiTitle: "Branche ton IA pour construire la scène",
-    aiText: "Connecte ton Claude ou ton ChatGPT, décris ta vidéo : il place ici les personnes, les formes et la caméra.",
+    gateTitle: "Branche ton IA pour utiliser la Maquette 3D",
+    gateText: "La maquette se construit en parlant à ton Claude ou à ton ChatGPT : tu décris ta vidéo, il place les personnes, les formes et la caméra, puis tu la filmes ici. Branche-le une fois, puis reviens sur cette page.",
+    gateDone: "J'ai branché mon IA",
+    gateGuide: "Guide complet",
   },
   connect: {
     menu: "Connecter ton IA",

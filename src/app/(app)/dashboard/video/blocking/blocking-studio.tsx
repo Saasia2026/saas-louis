@@ -5,7 +5,6 @@ import {
   Box,
   BrickWall,
   ChevronDown,
-  ChevronRight,
   Circle,
   Copy,
   Cylinder,
@@ -14,7 +13,6 @@ import {
   MoveRight,
   PersonStanding,
   Play,
-  Plug,
   Plus,
   Rotate3d,
   Scale3d,
@@ -296,17 +294,6 @@ export function BlockingStudio({
 
           {step === "scene" ? (
             <>
-              {/* La scène se construit en parlant à son Claude ou ChatGPT,
-                  branché par le connecteur (voir /dashboard/connect). */}
-              <Link href="/dashboard/connect" className={s.ai}>
-                <Plug size={18} className={s.aiIcon} />
-                <span className={s.aiBody}>
-                  <span className={s.aiTitle}>{b.aiTitle}</span>
-                  <span className={s.aiText}>{b.aiText}</span>
-                </span>
-                <ChevronRight size={16} className={s.aiArrow} />
-              </Link>
-
               <div className={cs.block}>
                 <div className={cs.blockHead}>
                   <span>{b.add}</span>
@@ -456,6 +443,7 @@ export function BlockingStudio({
 
               {filmError && <p className={cs.error}>{filmError}</p>}
 
+              <div className={s.footer}>
               <button
                 type="button"
                 className={`btn-accent ${cs.generate}`}
@@ -477,6 +465,7 @@ export function BlockingStudio({
               >
                 {b.reset}
               </button>
+              </div>
             </>
           ) : (
             <>
