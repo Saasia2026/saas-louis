@@ -1,0 +1,142 @@
+/* « Écrire le prompt pour moi » : lien sous le champ, panneau qui s'ouvre. */
+.wrap,
+.wrapAbove {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wrapAbove {
+  position: relative;
+}
+
+.open {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px;
+  border: 0;
+  background: none;
+  color: #fb7185;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.open:hover {
+  color: #fda4af;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: #16181b;
+}
+/* Dans la barre du Cinema Studio, le panneau s'ouvre au-dessus. */
+.wrapAbove .panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: min(420px, calc(100vw - 32px));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #8b8e94;
+  cursor: pointer;
+}
+.close:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+
+.kinds {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #1c1e21;
+}
+.kind,
+.kindOn {
+  flex: 1;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #8b8e94;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kindOn {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.idea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #1c1e21;
+  color: #fff;
+  font-size: 13px;
+  line-height: 19px;
+  outline: none;
+  resize: vertical;
+}
+.idea:focus {
+  border-color: rgb(255 255 255 / 0.14);
+}
+.idea::placeholder {
+  color: #6b6e74;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: #8b8e94;
+}
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: #fb7185;
+}
+
+.go {
+  justify-content: center;
+  gap: 8px;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
