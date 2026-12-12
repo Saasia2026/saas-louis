@@ -882,3 +882,19 @@
 .onCreate .how {
   text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
 }
+
+/* Case du modèle choisi : la même photo que dans le menu des modèles. */
+.panel .modelCard.photoCard {
+  background:
+    linear-gradient(90deg, rgb(18 19 22 / 0.9) 0%, rgb(18 19 22 / 0.55) 55%, rgb(18 19 22 / 0.15) 100%),
+    var(--photo) center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.panel .modelCard.photoCard:hover {
+  background:
+    linear-gradient(90deg, rgb(18 19 22 / 0.82) 0%, rgb(18 19 22 / 0.4) 55%, rgb(18 19 22 / 0.05) 100%),
+    var(--photo) center / cover no-repeat;
+}
+.photoCard .modelLogo {
+  background: rgb(18 19 22 / 0.6);
+}
