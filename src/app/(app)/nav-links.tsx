@@ -112,7 +112,7 @@ export function MainNav() {
 const COMPACT = ["/dashboard/image", "/dashboard/video", "/dashboard/cinema"];
 
 // Menu latéral (grands écrans), au style de la landing : le nom en toutes
-// lettres, les pages en grands noms numérotés, la page ouverte dans une
+// lettres, les pages en grands noms, la page ouverte dans une
 // pastille blanche qui glisse jusqu'à l'entrée cliquée. Replié (pages de
 // création), il ne montre que les icônes et s'ouvre au survol par-dessus la
 // page, sans la décaler.
@@ -147,7 +147,6 @@ export function SideNav() {
             className={`${sn.item} ${i === current ? sn.active : ""}`}
           >
             <Icon className={sn.icon} aria-hidden />
-            <span className={sn.num}>{String(i + 1).padStart(2, "0")}</span>
             <span className={sn.label}>{t.shell.nav[key]}</span>
           </Link>
         ))}

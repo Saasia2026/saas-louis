@@ -1,5 +1,5 @@
 /* Menu latéral (grands écrans), au style de la landing : le nom en toutes
-   lettres, les pages en grands noms numérotés comme la frise de la landing,
+   lettres, les pages en grands noms,
    la page ouverte dans une pastille blanche qui glisse d'une entrée à
    l'autre. */
 
@@ -84,15 +84,6 @@
   color: #fff;
 }
 
-.num {
-  font-size: 0.72rem;
-  font-weight: 600;
-  font-stretch: 100%;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-
 .active,
 .active:hover {
   color: #0c0c10;
@@ -137,9 +128,6 @@
 }
 .compact .icon {
   display: block;
-}
-.compact .num {
-  display: none;
 }
 .compact .label {
   opacity: 0;
