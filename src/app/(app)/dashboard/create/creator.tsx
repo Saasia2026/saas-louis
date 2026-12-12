@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
@@ -28,6 +28,7 @@ import { promptMax, type CreatePage, type ModelFamily, type ModelField } from "@
 import type { CreationView } from "./actions";
 import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
+import { modelPhoto } from "./model-photos";
 import { StepArt } from "./step-art";
 import { ACCEPT, useCreation, useKinds } from "./use-creation";
 import s from "./creator.module.css";
@@ -161,7 +162,13 @@ export function Creator({
             </div>
           )}
           <div ref={modelBox} className={s.modelAnchor}>
-          <button type="button" className={s.modelCard} aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
+          <button
+            type="button"
+            className={modelPhoto(family.family) ? `${s.modelCard} ${s.photoCard}` : s.modelCard}
+            style={modelPhoto(family.family) ? ({ "--photo": modelPhoto(family.family) } as CSSProperties) : undefined}
+            aria-expanded={picker}
+            onClick={() => setPicker((v) => !v)}
+          >
             <span className={s.modelLogo}>
               <ModelLogo family={family} size={24} />
             </span>
