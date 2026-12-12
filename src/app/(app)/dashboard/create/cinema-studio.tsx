@@ -34,6 +34,7 @@ import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { clipFor } from "@/lib/cinema-clips";
 import { DirectorButton } from "./director-button";
+import { KindSwitch } from "./kind-switch";
 import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
 import { promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
@@ -299,6 +300,7 @@ export function CinemaStudio({
               />
             </div>
           )}
+          <KindSwitch current="video" layout="stack" videoHref="/dashboard/cinema" />
           <div className={s.main}>
             {uploads.length > 0 && (
               <div className={s.refs}>

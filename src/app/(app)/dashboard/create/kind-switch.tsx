@@ -9,11 +9,20 @@ import s from "./kind-switch.module.css";
 // l'autre sans repasser par le menu. « stack » : deux cases l'une sur l'autre,
 // à gauche de la barre de la page Image ; « row » : côte à côte, en tête du
 // panneau de la page Vidéo.
-export function KindSwitch({ current, layout }: { current: "image" | "video"; layout: "stack" | "row" }) {
+// videoHref : la case Vidéo garde la page vidéo où l'on est (Cinema Studio).
+export function KindSwitch({
+  current,
+  layout,
+  videoHref = "/dashboard/video",
+}: {
+  current: "image" | "video";
+  layout: "stack" | "row";
+  videoHref?: string;
+}) {
   const { t } = useI18n();
   const items = [
     { kind: "image" as const, href: "/dashboard/image", label: t.shell.nav.image, Icon: ImageIcon },
-    { kind: "video" as const, href: "/dashboard/video", label: t.shell.nav.video, Icon: Video },
+    { kind: "video" as const, href: videoHref, label: t.shell.nav.video, Icon: Video },
   ];
   return (
     <nav className={layout === "stack" ? s.stack : s.row} aria-label={`${t.shell.nav.image} / ${t.shell.nav.video}`}>
