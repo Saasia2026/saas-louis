@@ -14,6 +14,7 @@ import type { Upload } from "./use-creation";
 const NAMES: Record<DirectorId, string> = {
   happydirector: "Happydirector",
   shotcaller: "Shotcaller",
+  magicut: "Magicut",
   castkit: "Castkit",
   scenecraft: "Scenecraft",
 };

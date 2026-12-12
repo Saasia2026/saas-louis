@@ -40,6 +40,9 @@ function modelFacts(input: DirectorInput) {
   if (input.director === "happydirector") {
     return "The target model is HappyWan, called through the API: one prompt, one clip.";
   }
+  if (input.director === "magicut") {
+    return "The target model is MAGI-2, called through the API: one prompt, one clip. Keep the prompt under 15,000 characters.";
+  }
   if (input.director === "shotcaller") {
     const v = /2\.0/.test(input.modelName) ? "2.0" : "2.5";
     return `The target is Seedance ${v} (step zero is answered: Seedance ${v}).`;

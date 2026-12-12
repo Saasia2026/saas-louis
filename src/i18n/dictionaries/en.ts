@@ -1423,6 +1423,7 @@ export const en: Dictionary = {
       placeholders: {
         happydirector: "Tell your scene in a few sentences: who, where, what happens, the mood…",
         shotcaller: "Tell your scene in a few sentences: who, where, what happens, the mood…",
+        magicut: "Tell your scene in a few sentences: who, where, what happens, the mood…",
         castkit: "Describe your character: age, face, hair, outfit, style…",
         scenecraft: "Describe the place: where, what era, what time of day, the mood…",
       },

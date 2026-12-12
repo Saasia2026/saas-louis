@@ -16,7 +16,7 @@ const dir = process.argv[2];
 const merge = process.argv.includes("--merge");
 const raw = JSON.parse(await readFile(`${dir}/catalog.json`, "utf8"));
 
-const SKIP = /^(higgsfield\/genjutsu|soul-id$|bytedance\/seedance-2\.5\/finalize-draft$|higgsfield\/ai-influencer$|sand\/)/;
+const SKIP = /^(higgsfield\/genjutsu|soul-id$|bytedance\/seedance-2\.5\/finalize-draft$|higgsfield\/ai-influencer$)/;
 
 // Famille (slug sans la variante) → nom affiché. Jamais « Higgsfield » ni
 // « Genjutsu » à l'écran.
@@ -63,6 +63,7 @@ const FAMILIES = {
   "minimax/hailuo-2.3/standard": "Hailuo 2.3",
   "pixverse/v6": "PixVerse V6",
   "recraft/v4.1": "Recraft V4.1",
+  "sand/magi-2": "MAGI-2",
   "recraft/v4.1/pro": "Recraft V4.1 Pro",
   "recraft/v4.1/utility": "Recraft V4.1 Utility",
   "recraft/v4.1/utility/pro": "Recraft V4.1 Utility Pro",

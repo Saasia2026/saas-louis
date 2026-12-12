@@ -1424,6 +1424,7 @@ export const es: Dictionary = {
       placeholders: {
         happydirector: "Cuenta tu escena en pocas frases: quién, dónde, qué pasa, el ambiente…",
         shotcaller: "Cuenta tu escena en pocas frases: quién, dónde, qué pasa, el ambiente…",
+        magicut: "Cuenta tu escena en pocas frases: quién, dónde, qué pasa, el ambiente…",
         castkit: "Describe tu personaje: edad, cara, pelo, ropa, estilo…",
         scenecraft: "Describe el lugar: dónde, qué época, qué hora, el ambiente…",
       },

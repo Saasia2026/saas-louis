@@ -1425,6 +1425,7 @@ export const fr = {
       placeholders: {
         happydirector: "Raconte ta scène en quelques phrases : qui, où, ce qui se passe, l'ambiance…",
         shotcaller: "Raconte ta scène en quelques phrases : qui, où, ce qui se passe, l'ambiance…",
+        magicut: "Raconte ta scène en quelques phrases : qui, où, ce qui se passe, l'ambiance…",
         castkit: "Décris ton personnage : âge, visage, cheveux, tenue, style…",
         scenecraft: "Décris le lieu : où, à quelle époque, à quelle heure, l'ambiance…",
       },
