@@ -7,7 +7,11 @@ import type { CatalogModel, CreatePage, ModelFamily, ModelVariant } from "./mode
 
 export * from "./model-rules";
 
-export const MODEL_CATALOG = raw as unknown as CatalogModel[];
+// Familles relevées mais fermées sur l'API (« contact sales ») : ni dans les
+// menus, ni lançables. MAGI-2 : à rouvrir quand l'API l'ouvre au compte.
+const HIDDEN = new Set(["sand/magi-2"]);
+
+export const MODEL_CATALOG = (raw as unknown as CatalogModel[]).filter((m) => !HIDDEN.has(m.family));
 
 const BY_ID = new Map(MODEL_CATALOG.map((m) => [m.id, m]));
 
