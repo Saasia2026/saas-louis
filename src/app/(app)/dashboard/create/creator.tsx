@@ -116,10 +116,12 @@ export function Creator({
   const isVideoPage = page === "video" || page === "video-edit";
 
   return (
-    <div className={editing ? `${s.page} ${s.onVideo}` : s.page}>
+    <div className={editing ? `${s.page} ${s.onVideo}` : page === "video" ? `${s.page} ${s.onVideo} ${s.onCreate}` : s.page}>
       {/* Fond de « Modifier une vidéo » : le monde change autour de la scène
           (horizontal sur ordinateur, une autre vidéo verticale sur téléphone). */}
       {editing && <BackdropVideo h="/backdrops/edit" v="/backdrops/edit-v" />}
+      {/* Fond de « Créer une vidéo » : le héros dans les flammes. */}
+      {!editing && page === "video" && <BackdropVideo h="/backdrops/create" v="/backdrops/create-v" />}
       <aside className={s.aside}>
         <div className={s.panel}>
           {page === "video" && kinds.both && <KindSwitch current={kinds.kind} layout="row" onPick={kinds.pick} />}

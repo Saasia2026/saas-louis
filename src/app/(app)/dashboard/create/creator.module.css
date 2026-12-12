@@ -848,3 +848,37 @@
   color: rgb(255 255 255 / 0.85);
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.75);
 }
+
+/* « Créer une vidéo » : verre clair, la vidéo de fond se voit à travers
+   le panneau, la toile et les cadres. */
+.onCreate .panel {
+  background: rgb(19 21 23 / 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.onCreate .canvas {
+  background: rgb(10 11 12 / 0.12);
+}
+.onCreate .modeTabs,
+.onCreate .modelCard,
+.onCreate .prompt,
+.onCreate .text,
+.onCreate .setting,
+.onCreate .toggle,
+.onCreate .addTile,
+.onCreate .tabs,
+.onCreate .stepArt {
+  background: rgb(28 30 33 / 0.5);
+}
+.onCreate .modelCard:hover,
+.onCreate .addTile:hover,
+.onCreate .setting[aria-expanded="true"] {
+  background: rgb(35 38 42 / 0.65);
+}
+.onCreate .modeOn,
+.onCreate .tabOn {
+  background: rgb(42 45 50 / 0.75);
+}
+.onCreate .how {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.6);
+}
