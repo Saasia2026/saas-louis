@@ -9,6 +9,7 @@ import {
   uploadToHiggsfield,
 } from "@/lib/higgsfield";
 import {
+  billsInputVideo,
   cleanParams,
   findModel,
   modelCredits,
@@ -220,11 +221,17 @@ export async function startCreation(input: {
   const clipPaths = videoFields(model).flatMap((f) => media[f.key] ?? []);
   let inputSeconds: number | undefined;
   if (clipPaths.length) {
-    const { data: signed } = await admin.storage.from(SWAP_INPUTS_BUCKET).createSignedUrl(clipPaths[0], URL_TTL_SECONDS);
-    const probe = signed?.signedUrl ? await probeVideo(signed.signedUrl).catch(() => null) : null;
-    if (!probe) return { ok: false, error: "invalid" };
-    inputSeconds = probe.seconds;
-    if (!params.duration && probe.seconds > MAX_INPUT_SECONDS + 0.5) return { ok: false, error: "too_long" };
+    // Modèle qui facture toutes les vidéos fournies : on les mesure toutes.
+    const measured = billsInputVideo(model) ? clipPaths : clipPaths.slice(0, 1);
+    const seconds: number[] = [];
+    for (const path of measured) {
+      const { data: signed } = await admin.storage.from(SWAP_INPUTS_BUCKET).createSignedUrl(path, URL_TTL_SECONDS);
+      const probe = signed?.signedUrl ? await probeVideo(signed.signedUrl).catch(() => null) : null;
+      if (!probe) return { ok: false, error: "invalid" };
+      seconds.push(probe.seconds);
+    }
+    if (!params.duration && seconds[0] > MAX_INPUT_SECONDS + 0.5) return { ok: false, error: "too_long" };
+    inputSeconds = seconds.reduce((a, b) => a + b, 0);
   }
   const cost = modelCredits(model, params, { inputSeconds, hasVideoInput: clipPaths.length > 0 });
 

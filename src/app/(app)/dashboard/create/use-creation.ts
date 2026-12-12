@@ -6,6 +6,7 @@ import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import {
   defaultParams,
+  billsInputVideo,
   modelCredits,
   type CatalogModel,
   type CreatePage,
@@ -116,12 +117,15 @@ export function useCreation({
     });
   }
 
+  // Durée du clip fourni ; pour un modèle qui facture toutes les vidéos
+  // fournies (HappyWan), leur durée totale.
   const clipSeconds = useMemo(() => {
     if (!model) return undefined;
-    for (const f of model.fields) {
-      if (f.kind === "media" && f.media === "video" && media[f.key]?.[0]) return media[f.key][0].seconds;
-    }
-    return undefined;
+    const clips = model.fields.flatMap((f) => (f.kind === "media" && f.media === "video" ? (media[f.key] ?? []) : []));
+    if (!clips.length) return undefined;
+    if (!billsInputVideo(model)) return clips[0].seconds;
+    const total = clips.reduce((sum, c) => sum + (c.seconds ?? 0), 0);
+    return total || undefined;
   }, [model, media]);
   const hasVideoInput = Boolean(model?.fields.some((f) => f.kind === "media" && f.media === "video" && media[f.key]?.length));
   const cost = model ? modelCredits(model, params, { inputSeconds: clipSeconds, hasVideoInput }) : 0;

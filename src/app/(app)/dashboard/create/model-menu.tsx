@@ -129,7 +129,10 @@ export function ModelMenu({
         <ModelLogo family={f} size={22} />
       </span>
       <span className={s.text}>
-        <span className={s.name}>{f.name}</span>
+        <span className={s.name}>
+          {f.name}
+          {f.recommended && <span className={s.badge}>{c.recommended}</span>}
+        </span>
         <span className={s.facts}>
           {facts(f).map((x) => (
             <span key={x} className={s.fact}>

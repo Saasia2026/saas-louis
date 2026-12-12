@@ -7,7 +7,11 @@ import type { CatalogModel, CreatePage, ModelFamily, ModelVariant } from "./mode
 
 export * from "./model-rules";
 
-export const MODEL_CATALOG = raw as unknown as CatalogModel[];
+// Familles relevées mais fermées sur l'API (« contact sales ») : ni dans les
+// menus, ni lançables. MAGI-2 : à rouvrir quand l'API l'ouvre au compte.
+const HIDDEN = new Set(["sand/magi-2"]);
+
+export const MODEL_CATALOG = (raw as unknown as CatalogModel[]).filter((m) => !HIDDEN.has(m.family));
 
 const BY_ID = new Map(MODEL_CATALOG.map((m) => [m.id, m]));
 
@@ -22,7 +26,10 @@ export function modelsForPage(page: CreatePage) {
 // Familles d'une page dans l'ordre d'affichage : les plus récentes et les
 // plus demandées d'abord, le reste par nom.
 const FEATURED = [
+  "alibaba/happy-wan",
+  "alibaba/happy-wan-prime",
   "bytedance/seedance-2.5",
+  "sand/magi-2",
   "kling-video/v4.0",
   "kling-video/v4.0-flash",
   "alibaba/wan-3.0-prime",
@@ -33,6 +40,9 @@ const FEATURED = [
   "kling-video/o3",
   "kling-video/v3/motion-control/pro",
 ];
+
+// Modèles conseillés : en tête, avec la mention « Conseillé ».
+const RECOMMENDED = new Set(["alibaba/happy-wan", "alibaba/happy-wan-prime"]);
 
 export function familiesForPage(page: CreatePage): ModelFamily[] {
   const map = new Map<string, ModelFamily>();
@@ -46,7 +56,10 @@ export function familiesForPage(page: CreatePage): ModelFamily[] {
     return i < 0 ? FEATURED.length : i;
   };
   const variantOrder: ModelVariant[] = ["text", "image", "reference", "frames", "edit", "extend", "remake", "motion", "cinema", "ads"];
-  for (const f of map.values()) f.featured = FEATURED.includes(f.family);
+  for (const f of map.values()) {
+    f.featured = FEATURED.includes(f.family);
+    f.recommended = RECOMMENDED.has(f.family);
+  }
   for (const f of map.values()) f.variants.sort((a, b) => variantOrder.indexOf(a.variant) - variantOrder.indexOf(b.variant));
   return [...map.values()].sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
 }

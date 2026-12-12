@@ -4,6 +4,7 @@ import { ChevronDown, ImagePlus, Loader2, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { BackdropPhoto } from "@/app/backdrop-photo";
+import { DirectorButton } from "./director-button";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { CatalogModel, ModelFamily, ModelField } from "@/lib/model-rules";
@@ -168,6 +169,14 @@ export function ImageStudio({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) studio.generate();
               }}
+            />
+
+            <DirectorButton
+              model={model}
+              params={params}
+              media={media}
+              placement="above"
+              onPrompt={(prompt) => setParam("prompt", prompt)}
             />
 
             {texts.length > 0 && (

@@ -33,8 +33,9 @@ import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { clipFor } from "@/lib/cinema-clips";
+import { DirectorButton } from "./director-button";
 import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
-import type { CatalogModel, MediaKind, ModelFamily, ModelField } from "@/lib/model-rules";
+import { promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { Result } from "./creator";
 import { ModelLogo } from "./model-logo";
@@ -135,6 +136,7 @@ export function CinemaStudio({
   // modèle Cinema Studio ; les autres modèles vidéo gardent leurs propres
   // réglages, comme sur la référence.
   const isCinema = model.variant === "cinema";
+  const promptField = model.fields.find((f): f is Extract<ModelField, { kind: "prompt" | "text" }> => f.kind === "prompt");
   const label = (key: string) => (c.fields as Record<string, string>)[key] ?? key.replace(/_/g, " ");
   const field = (key: string) => model.fields.find((f): f is EnumField => f.key === key && f.kind === "enum");
   const valueLabel = (key: string, value?: string) =>
@@ -323,7 +325,7 @@ export function CinemaStudio({
               rows={2}
               value={params.prompt ?? ""}
               placeholder={isCinema ? k.placeholder : c.placeholder}
-              maxLength={5000}
+              maxLength={promptField ? promptMax(promptField) : 5000}
               onChange={(e) => setParam("prompt", e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) launch();
@@ -343,6 +345,16 @@ export function CinemaStudio({
                   />
                 ))}
               </div>
+            )}
+
+            {!isCinema && (
+              <DirectorButton
+                model={model}
+                params={params}
+                media={media}
+                placement="above"
+                onPrompt={(prompt) => setParam("prompt", prompt)}
+              />
             )}
 
             <div className={s.bar}>

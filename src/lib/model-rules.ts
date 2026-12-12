@@ -15,15 +15,25 @@ export type ModelVariant =
 export type MediaKind = "image" | "video" | "audio";
 
 export type ModelField =
-  | { key: string; kind: "prompt" | "text"; required?: boolean }
+  | { key: string; kind: "prompt" | "text"; required?: boolean; max?: number }
   | { key: string; kind: "media"; media: MediaKind; max: number; required?: boolean }
   | { key: string; kind: "enum"; options: string[]; default?: string; numeric?: boolean; required?: boolean }
   | { key: string; kind: "int"; min: number; max: number; default?: number; required?: boolean }
   | { key: string; kind: "bool"; default: boolean; required?: boolean };
 
-export type ModelFamily = { family: string; name: string; maker: string | null; variants: CatalogModel[]; featured?: boolean };
+export type ModelFamily = {
+  family: string;
+  name: string;
+  maker: string | null;
+  variants: CatalogModel[];
+  featured?: boolean;
+  // Mis en tête du menu avec la mention « Conseillé ».
+  recommended?: boolean;
+};
 
-export type ModelPrice = { a: number | string; u: "s" | "img"; c?: Record<string, string> };
+// a : prix par seconde de sortie (ou par image) ; i : prix par seconde de
+// vidéo fournie, pour les modèles qui la facturent aussi (HappyWan).
+export type ModelPrice = { a: number | string; u: "s" | "img"; i?: number; c?: Record<string, string> };
 
 export type CatalogModel = {
   id: string;
@@ -78,11 +88,23 @@ export function cleanParams(model: CatalogModel, input: unknown): ModelParams {
       if (Number.isFinite(n)) out[f.key] = String(Math.min(f.max, Math.max(f.min, n)));
     } else if (f.kind === "bool") out[f.key] = s === "true" ? "true" : "false";
     else if (f.kind === "prompt" || f.kind === "text") {
-      const text = s.trim().slice(0, f.kind === "prompt" ? 5000 : 300);
+      const text = s.trim().slice(0, promptMax(f));
       if (text) out[f.key] = text;
     }
   }
   return out;
+}
+
+// Longueur maximale d'une consigne : celle de l'API quand elle la donne
+// (HappyWan accepte 25 000 caractères), sinon 5 000.
+export function promptMax(field: { kind: "prompt" | "text"; max?: number }) {
+  if (field.kind === "text") return 300;
+  return field.max ?? 5000;
+}
+
+// Le modèle facture-t-il les secondes de vidéo fournie ?
+export function billsInputVideo(model: CatalogModel) {
+  return model.prices.some((p) => p.i !== undefined);
 }
 
 // Crédits par dollar de coût : le même rapport que B-Effect (9 crédits la
@@ -111,6 +133,10 @@ export function billedUnits(
 // aucune, puis on prend la plus chère des restantes (jamais de rendu vendu
 // sous son coût).
 export function unitPrice(model: CatalogModel, params: ModelParams, ctx: { hasVideoInput?: boolean } = {}) {
+  return Number(priceRow(model, params, ctx).a);
+}
+
+function priceRow(model: CatalogModel, params: ModelParams, ctx: { hasVideoInput?: boolean } = {}): ModelPrice {
   const want: Record<string, string> = {};
   for (const [k, v] of Object.entries(params)) want[k] = v.toLowerCase();
   if (want.generate_audio) want.generate_audio = want.generate_audio === "true" ? "true" : "false";
@@ -121,7 +147,7 @@ export function unitPrice(model: CatalogModel, params: ModelParams, ctx: { hasVi
     const kept = rows.filter((r) => r.c?.[key] === undefined || r.c[key].toLowerCase() === want[key]);
     if (kept.length) rows = kept;
   }
-  return Math.max(...rows.map((r) => Number(r.a)));
+  return rows.reduce((best, r) => (Number(r.a) > Number(best.a) ? r : best), rows[0]);
 }
 
 export function modelCredits(
@@ -129,7 +155,11 @@ export function modelCredits(
   params: ModelParams,
   ctx: { inputSeconds?: number; hasVideoInput?: boolean } = {},
 ) {
-  const usd = unitPrice(model, params, ctx) * billedUnits(model, params, ctx);
+  const row = priceRow(model, params, ctx);
+  let usd = Number(row.a) * billedUnits(model, params, ctx);
+  // Vidéos fournies facturées en plus de la sortie (clip modifié ou
+  // prolongé, vidéos de référence).
+  if (row.i !== undefined && ctx.inputSeconds) usd += row.i * Math.ceil(ctx.inputSeconds);
   return Math.max(1, Math.ceil(usd * CREDITS_PER_USD));
 }
 

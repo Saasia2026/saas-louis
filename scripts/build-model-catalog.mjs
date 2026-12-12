@@ -1,6 +1,10 @@
 // Construit src/lib/model-catalog.json à partir du relevé de l'API
 // (liste des modèles, schémas d'entrée, barème public).
 //   node scripts/build-model-catalog.mjs <dossier du relevé>
+//   node scripts/build-model-catalog.mjs <dossier> --merge
+// Avec --merge, les modèles du relevé s'ajoutent au catalogue existant (ou
+// remplacent ceux de même slug) : utile pour un modèle sorti après le relevé
+// complet.
 // Le dossier contient catalog.json (sortie de research_notes/hf-harvest.mjs
 // étendu à tous les modèles : slug, title, op, family, options, schema).
 // Modèles écartés : le remplacement de personnage (déjà le studio), Soul ID
@@ -9,14 +13,17 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const dir = process.argv[2];
+const merge = process.argv.includes("--merge");
 const raw = JSON.parse(await readFile(`${dir}/catalog.json`, "utf8"));
 
-const SKIP = /^(higgsfield\/genjutsu|soul-id$|bytedance\/seedance-2\.5\/finalize-draft$|higgsfield\/ai-influencer$|sand\/)/;
+const SKIP = /^(higgsfield\/genjutsu|soul-id$|bytedance\/seedance-2\.5\/finalize-draft$|higgsfield\/ai-influencer$)/;
 
 // Famille (slug sans la variante) → nom affiché. Jamais « Higgsfield » ni
 // « Genjutsu » à l'écran.
 const FAMILIES = {
   "alibaba/happy-horse": "Happy Horse 1.0",
+  "alibaba/happy-wan": "HappyWan",
+  "alibaba/happy-wan-prime": "HappyWan Prime",
   "alibaba/happy-horse/v1.1": "Happy Horse 1.1",
   "alibaba/qwen-image-3": "Qwen Image 3",
   "alibaba/wan-3.0-prime": "Wan 3.0 Prime",
@@ -56,6 +63,7 @@ const FAMILIES = {
   "minimax/hailuo-2.3/standard": "Hailuo 2.3",
   "pixverse/v6": "PixVerse V6",
   "recraft/v4.1": "Recraft V4.1",
+  "sand/magi-2": "MAGI-2",
   "recraft/v4.1/pro": "Recraft V4.1 Pro",
   "recraft/v4.1/utility": "Recraft V4.1 Utility",
   "recraft/v4.1/utility/pro": "Recraft V4.1 Utility Pro",
@@ -142,7 +150,9 @@ function fieldsOf(schema) {
   const out = [];
   for (const [key, def] of Object.entries(props)) {
     const base = { key, required: required.has(key) || undefined };
-    if (key === "prompt") out.push({ ...base, kind: "prompt" });
+    // Valeur imposée par l'API (mode, durée qui suit le clip) : rien à régler.
+    if (def.const !== undefined) continue;
+    if (key === "prompt") out.push({ ...base, kind: "prompt", max: def.maxLength });
     else if (MEDIA[key]) {
       const max = MEDIA[key].max ?? def.maxItems ?? 10;
       out.push({ ...base, kind: "media", media: MEDIA[key].media, max });
@@ -166,10 +176,17 @@ function pricesOf(options = []) {
   return options.map((o) => {
     const c = {};
     for (const [k, v] of Object.entries(o)) {
-      if (["amount", "unit", "duration_seconds", "batch_size", "input_video_duration_seconds"].includes(k)) continue;
+      if (["amount", "unit", "duration_seconds", "batch_size", "input_video_duration_seconds", "input_amount"].includes(k)) continue;
       if (v !== null && v !== undefined && !(k === "aspect_ratio")) c[k] = String(v);
     }
-    return { a: o.amount, u: o.unit === "second" ? "s" : "img", ...(Object.keys(c).length ? { c } : {}) };
+    // input_amount : prix de chaque seconde de vidéo fournie (HappyWan
+    // facture aussi le clip de départ et les vidéos de référence).
+    return {
+      a: o.amount,
+      u: o.unit === "second" ? "s" : "img",
+      ...(o.input_amount !== undefined ? { i: o.input_amount } : {}),
+      ...(Object.keys(c).length ? { c } : {}),
+    };
   });
 }
 
@@ -201,6 +218,11 @@ for (const m of raw) {
     fields: fieldsOf(m.schema),
     prices: pricesOf(m.options),
   });
+}
+if (merge) {
+  const current = JSON.parse(await readFile("src/lib/model-catalog.json", "utf8"));
+  const fresh = new Set(models.map((m) => m.id));
+  models.push(...current.filter((m) => !fresh.has(m.id)));
 }
 models.sort((a, b) => a.id.localeCompare(b.id));
 await writeFile("src/lib/model-catalog.json", JSON.stringify(models, null, 1) + "\n");

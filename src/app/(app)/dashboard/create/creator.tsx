@@ -22,7 +22,8 @@ import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { BackdropVideo } from "@/app/backdrop-video";
-import type { CreatePage, ModelFamily, ModelField } from "@/lib/model-rules";
+import { DirectorButton } from "./director-button";
+import { promptMax, type CreatePage, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
@@ -101,7 +102,7 @@ export function Creator({
   };
 
   if (!family || !model) return null;
-  const promptField = model.fields.find((f) => f.kind === "prompt");
+  const promptField = model.fields.find((f): f is Extract<ModelField, { kind: "prompt" | "text" }> => f.kind === "prompt");
   // Image de début avant celle de fin.
   const late = (key: string) => (/last|end/.test(key) ? 1 : 0);
   const mediaFields = model.fields
@@ -255,8 +256,14 @@ export function Creator({
                 className={s.prompt}
                 value={params.prompt ?? ""}
                 placeholder={c.placeholder}
-                maxLength={5000}
+                maxLength={promptMax(promptField)}
                 onChange={(e) => setParams((p) => ({ ...p, prompt: e.target.value }))}
+              />
+              <DirectorButton
+                model={model}
+                params={params}
+                media={media}
+                onPrompt={(prompt) => setParams((p) => ({ ...p, prompt }))}
               />
             </div>
           )}
