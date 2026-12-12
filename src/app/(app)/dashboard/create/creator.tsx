@@ -29,7 +29,7 @@ import type { CreationView } from "./actions";
 import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import { StepArt } from "./step-art";
-import { ACCEPT, useCreation } from "./use-creation";
+import { ACCEPT, useCreation, useKinds } from "./use-creation";
 import s from "./creator.module.css";
 
 // Visuels des trois étapes de « Comment ça marche », pris dans nos propres
@@ -93,7 +93,8 @@ export function Creator({
     reuse: reuseItem,
     remove,
     nameOf,
-  } = useCreation({ families: scoped, initial, userId, start });
+  } = useCreation({ families: scoped, initial, userId, start, page });
+  const kinds = useKinds(scoped, { model, selectModel });
   const [picker, setPicker] = useState(false);
   const modelBox = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"history" | "how">(initial.length ? "history" : "how");
@@ -121,7 +122,7 @@ export function Creator({
       {editing && <BackdropVideo h="/backdrops/edit" v="/backdrops/edit-v" />}
       <aside className={s.aside}>
         <div className={s.panel}>
-          {isVideoPage && <KindSwitch current="video" layout="row" />}
+          {page === "video" && kinds.both && <KindSwitch current={kinds.kind} layout="row" onPick={kinds.pick} />}
           {isVideoPage && (
             <div className={s.modeTabs}>
               <Link href="/dashboard/video" className={page === "video" ? s.modeOn : s.mode}>
@@ -173,7 +174,7 @@ export function Creator({
           </button>
           {picker && (
             <ModelMenu
-              families={scoped}
+              families={page === "video" ? kinds.families : scoped}
               current={family.family}
               anchor={modelBox}
               placement="side"

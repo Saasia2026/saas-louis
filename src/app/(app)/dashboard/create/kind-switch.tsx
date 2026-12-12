@@ -1,42 +1,42 @@
 "use client";
 
 import { ImageIcon, Video } from "lucide-react";
-import Link from "next/link";
 import { useI18n } from "@/i18n/provider";
 import s from "./kind-switch.module.css";
+import type { CreationKind } from "./use-creation";
 
-// Bascule Image / Vidéo dans la zone de saisie, pour passer d'une création à
-// l'autre sans repasser par le menu. « stack » : deux cases l'une sur l'autre,
-// à gauche de la barre de la page Image ; « row » : côte à côte, en tête du
+// Bascule Image / Vidéo dans la zone de saisie : la même barre passe sur les
+// modèles image ou vidéo, sans changer de page. « stack » : deux cases l'une
+// sur l'autre à gauche de la barre ; « row » : côte à côte, en tête du
 // panneau de la page Vidéo.
-// videoHref : la case Vidéo garde la page vidéo où l'on est (Cinema Studio).
 export function KindSwitch({
   current,
   layout,
-  videoHref = "/dashboard/video",
+  onPick,
 }: {
-  current: "image" | "video";
+  current: CreationKind;
   layout: "stack" | "row";
-  videoHref?: string;
+  onPick: (kind: CreationKind) => void;
 }) {
   const { t } = useI18n();
   const items = [
-    { kind: "image" as const, href: "/dashboard/image", label: t.shell.nav.image, Icon: ImageIcon },
-    { kind: "video" as const, href: videoHref, label: t.shell.nav.video, Icon: Video },
+    { kind: "image" as const, label: t.shell.nav.image, Icon: ImageIcon },
+    { kind: "video" as const, label: t.shell.nav.video, Icon: Video },
   ];
   return (
-    <nav className={layout === "stack" ? s.stack : s.row} aria-label={`${t.shell.nav.image} / ${t.shell.nav.video}`}>
-      {items.map(({ kind, href, label, Icon }) => (
-        <Link
+    <div className={layout === "stack" ? s.stack : s.row} data-kind-switch role="group" aria-label={`${t.shell.nav.image} / ${t.shell.nav.video}`}>
+      {items.map(({ kind, label, Icon }) => (
+        <button
           key={kind}
-          href={href}
+          type="button"
           className={kind === current ? s.on : s.item}
-          aria-current={kind === current ? "page" : undefined}
+          aria-pressed={kind === current}
+          onClick={() => onPick(kind)}
         >
           <Icon size={layout === "stack" ? 20 : 16} strokeWidth={1.75} />
           <span>{label}</span>
-        </Link>
+        </button>
       ))}
-    </nav>
+    </div>
   );
 }

@@ -8,14 +8,14 @@ import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import type { CatalogModel, ModelFamily, ModelField } from "@/lib/model-rules";
+import { promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { SelectPill } from "./cinema-studio";
 import { Result } from "./creator";
 import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import s from "./studio.module.css";
-import { ACCEPT, useCreation, type MediaField } from "./use-creation";
+import { ACCEPT, useCreation, useKinds, type MediaField } from "./use-creation";
 
 // Créer et modifier une image, comme la page de référence : toile pleine
 // largeur (photo de fond et titre, puis les rendus) et zone de saisie
@@ -53,7 +53,8 @@ export function ImageStudio({
     return scoped[0]?.variants.find((v) => v.variant === "edit")?.id;
   }, [edit, scoped, start]);
 
-  const studio = useCreation({ families: scoped, initial, userId, start: startId });
+  const studio = useCreation({ families: scoped, initial, userId, start: startId, page: "image" });
+  const kinds = useKinds(scoped, studio);
   const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
   const [menu, setMenu] = useState(false);
   const files = useRef<HTMLInputElement>(null);
@@ -61,12 +62,45 @@ export function ImageStudio({
 
   if (!family || !model) return null;
 
+  // Bascule sur un modèle vidéo : la même barre, avec ses fichiers (images,
+  // vidéos, sons) et ses réglages (durée, son).
+  const isVideo = model.output === "video";
   const editVariant = family.variants.find((v) => v.variant === "edit");
   const target = imageField(model) ? model : editVariant;
   const field = imageField(model);
   const images = field ? (media[field.key] ?? []) : [];
+  const mediaFields = model.fields.filter((f): f is MediaField => f.kind === "media");
+  const uploads = isVideo
+    ? mediaFields.flatMap((f) => (media[f.key] ?? []).map((u, i) => ({ ...u, key: f.key, index: i })))
+    : images.map((u, i) => ({ ...u, key: field?.key ?? "", index: i }));
+  const kindsOf = (m: CatalogModel) => new Set(m.fields.flatMap((f) => (f.kind === "media" ? [f.media] : [])));
+  const videoKinds = new Set(family.variants.flatMap((v) => [...kindsOf(v)]));
+  const canAdd = isVideo ? videoKinds.size > 0 : Boolean(target);
+
+  // Modèle vidéo : chaque fichier va dans le champ qui lit son type, en
+  // passant sur la version du modèle qui le lit si besoin.
+  function pickVideoFiles(list: FileList | File[]) {
+    if (!model || !family) return;
+    const files = Array.from(list);
+    const kindOf = (f: File): MediaKind =>
+      f.type.startsWith("video/") ? "video" : f.type.startsWith("audio/") ? "audio" : "image";
+    const kind = kindOf(files[0]);
+    if (kindsOf(model).has(kind)) {
+      void studio.addAny(files);
+      return;
+    }
+    const next = family.variants.find((v) => kindsOf(v).has(kind));
+    const f = next?.fields.find((x): x is MediaField => x.kind === "media" && x.media === kind);
+    if (!next || !f) return;
+    studio.selectModel(next);
+    void studio.addFiles(f, files.filter((file) => kindOf(file) === kind));
+  }
 
   function pickFiles(list: FileList | File[] | null) {
+    if (isVideo) {
+      if (list?.length) pickVideoFiles(list);
+      return;
+    }
     if (!target || !list?.length) return;
     const f = imageField(target);
     if (!f) return;
@@ -85,6 +119,12 @@ export function ImageStudio({
   }
 
   function pickFamily(f: ModelFamily) {
+    if (isVideo) {
+      const same = f.variants.find((v) => v.variant === model?.variant);
+      studio.selectModel(same ?? f.variants[0]);
+      setMenu(false);
+      return;
+    }
     const wantsEdit = edit || images.length > 0;
     const next = (wantsEdit && f.variants.find((v) => v.variant === "edit")) || f.variants[0];
     studio.selectModel(next);
@@ -139,21 +179,31 @@ export function ImageStudio({
         )}
         <div
           className={s.composer}
-          onDragOver={(e) => target && e.preventDefault()}
+          onDragOver={(e) => canAdd && e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
             pickFiles(e.dataTransfer.files);
           }}
         >
-          <KindSwitch current="image" layout="stack" />
+          {!edit && kinds.both && <KindSwitch current={kinds.kind} layout="stack" onPick={kinds.pick} />}
           <div className={s.main}>
-            {images.length > 0 && (
+            {uploads.length > 0 && (
               <div className={s.refs}>
-                {images.map((u, i) => (
+                {uploads.map((u) => (
                   <div key={u.path} className={s.ref}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={u.url} alt="" />
-                    <button type="button" aria-label={c.remove} onClick={() => removeImage(i)}>
+                    {u.kind === "image" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={u.url} alt="" />
+                    ) : u.kind === "video" ? (
+                      <video src={u.url} muted playsInline preload="metadata" />
+                    ) : (
+                      <span className={s.refAudio}>♪</span>
+                    )}
+                    <button
+                      type="button"
+                      aria-label={c.remove}
+                      onClick={() => (isVideo ? studio.removeFile(u.key, u.index) : removeImage(u.index))}
+                    >
                       <X size={11} />
                     </button>
                   </div>
@@ -166,7 +216,7 @@ export function ImageStudio({
               rows={2}
               value={params.prompt ?? ""}
               placeholder={c.placeholder}
-              maxLength={5000}
+              maxLength={isVideo ? promptMax(model.fields.find((f): f is Extract<ModelField, { kind: "prompt" }> => f.kind === "prompt") ?? { kind: "prompt" }) : 5000}
               onChange={(e) => setParam("prompt", e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !missing) studio.generate();
@@ -200,9 +250,9 @@ export function ImageStudio({
               <button
                 type="button"
                 className={s.round}
-                disabled={!target || busyUpload}
+                disabled={!canAdd || busyUpload}
                 aria-label={c.addImage}
-                title={target ? c.addImage : c.textOnly}
+                title={canAdd ? c.addImage : c.textOnly}
                 onClick={() => files.current?.click()}
               >
                 {busyUpload ? <Loader2 size={16} className={s.spin} /> : <ImagePlus size={16} />}
@@ -211,8 +261,8 @@ export function ImageStudio({
                 ref={files}
                 type="file"
                 hidden
-                multiple={(imageField(target)?.max ?? 1) > 1}
-                accept={ACCEPT.image}
+                multiple={isVideo || (imageField(target)?.max ?? 1) > 1}
+                accept={isVideo ? [...videoKinds].map((k) => ACCEPT[k]).join(",") : ACCEPT.image}
                 onChange={(e) => {
                   pickFiles(e.target.files);
                   e.target.value = "";
@@ -226,7 +276,7 @@ export function ImageStudio({
                 </button>
                 {menu && (
                   <ModelMenu
-                    families={scoped}
+                    families={kinds.families}
                     current={family.family}
                     anchor={modelPill}
                     placement="up"

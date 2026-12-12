@@ -182,8 +182,10 @@ async function sendToProvider(admin: ReturnType<typeof createAdminClient>, path:
 
 // Page où le rendu est rangé : celle du modèle, sauf les modèles vidéo
 // lancés depuis le Cinema Studio, qui restent dans son historique.
+// Un rendu se range sur la page d'où il est lancé (bascule Image / Vidéo :
+// une vidéo faite depuis la page Image y reste), sauf « Modifier une vidéo ».
 function pageFor(model: CatalogModel, asked: unknown): CreatePage {
-  if (asked === "cinema" && (model.page === "video" || model.page === "cinema")) return "cinema";
+  if (asked === "cinema" || asked === "image" || asked === "video") return asked;
   return model.page;
 }
 
