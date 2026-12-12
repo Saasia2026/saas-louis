@@ -116,7 +116,7 @@ export function Creator({
   const isVideoPage = page === "video" || page === "video-edit";
 
   return (
-    <div className={editing || page === "video" ? `${s.page} ${s.onVideo}` : s.page}>
+    <div className={editing ? `${s.page} ${s.onVideo}` : page === "video" ? `${s.page} ${s.onVideo} ${s.onCreate}` : s.page}>
       {/* Fond de « Modifier une vidéo » : le monde change autour de la scène
           (horizontal sur ordinateur, une autre vidéo verticale sur téléphone). */}
       {editing && <BackdropVideo h="/backdrops/edit" v="/backdrops/edit-v" />}
