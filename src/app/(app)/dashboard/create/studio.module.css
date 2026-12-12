@@ -117,7 +117,7 @@
 
 /* Avec la bascule Image / Vidéo à gauche : la barre garde la même place
    pour ses réglages. */
-.composer:has(> nav) {
+.composer:has(> [data-kind-switch]) {
   width: min(100%, 56rem);
 }
 

@@ -21,7 +21,11 @@
   justify-content: center;
   gap: 6px;
   min-width: 0;
+  border: 0;
   border-radius: 1rem;
+  font-family: inherit;
+  background: transparent;
+  cursor: pointer;
   font-size: 13px;
   font-weight: 600;
   color: #7d8087;

@@ -43,7 +43,7 @@ import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import { BoardLayout, CardActions, dragProps, useProjectBoard } from "./project-board";
 import s from "./studio.module.css";
-import { ACCEPT, useCreation, type MediaField } from "./use-creation";
+import { ACCEPT, useCreation, useKinds, type MediaField } from "./use-creation";
 
 // Cinema Studio, sur le modèle de l'outil de référence : un titre, puis une
 // zone de saisie avec ses pastilles (références, film, caméra, palette,
@@ -119,6 +119,7 @@ export function CinemaStudio({
   const k = t.cinemaStudio;
   const c = t.create;
   const studio = useCreation({ families, initial, userId, page: "cinema" });
+  const kinds = useKinds(families, studio);
   const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [cameraTab, setCameraTab] = useState<"setup" | "movement">("setup");
@@ -300,7 +301,7 @@ export function CinemaStudio({
               />
             </div>
           )}
-          <KindSwitch current="video" layout="stack" videoHref="/dashboard/cinema" />
+          {kinds.both && <KindSwitch current={kinds.kind} layout="stack" onPick={kinds.pick} />}
           <div className={s.main}>
             {uploads.length > 0 && (
               <div className={s.refs}>
@@ -402,7 +403,7 @@ export function CinemaStudio({
                 </button>
                 {menu && (
                   <ModelMenu
-                    families={families}
+                    families={kinds.families}
                     current={family.family}
                     anchor={modelPill}
                     placement="up"

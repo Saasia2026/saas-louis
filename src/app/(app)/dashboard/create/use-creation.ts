@@ -269,3 +269,32 @@ export function useCreation({
 }
 
 export type Creation = ReturnType<typeof useCreation>;
+
+// Bascule Image / Vidéo dans la même barre : les familles de la sorte
+// choisie pour le menu des modèles, et le retour sur le dernier modèle pris
+// de l'autre sorte (sinon le premier de la liste).
+export type CreationKind = "image" | "video";
+
+export function useKinds(all: ModelFamily[], studio: Pick<Creation, "model" | "selectModel">) {
+  const kind: CreationKind = studio.model?.output ?? "video";
+  const [last, setLast] = useState<Partial<Record<CreationKind, string>>>({});
+  const ofKind = (k: CreationKind) => all.filter((f) => f.variants[0]?.output === k);
+  const families = ofKind(kind);
+  const both = ofKind("image").length > 0 && ofKind("video").length > 0;
+
+  function pick(next: CreationKind) {
+    const current = studio.model;
+    if (next === kind || !current) return;
+    const options = ofKind(next);
+    const remembered = last[next];
+    const target =
+      options.flatMap((f) => f.variants).find((v) => v.id === remembered) ??
+      options[0]?.variants.find((v) => v.variant === "text") ??
+      options[0]?.variants[0];
+    if (!target) return;
+    setLast((l) => ({ ...l, [kind]: current.id }));
+    studio.selectModel(target);
+  }
+
+  return { kind, families, both, pick };
+}

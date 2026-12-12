@@ -20,7 +20,9 @@ export async function createMetadata(page: CreatePage): Promise<Metadata> {
   return { title: `${t.create.titles[page]} — Owarde` };
 }
 
-// Page de création commune : modèles de la page, solde et historique.
+// Page de création commune : modèles de la page, solde et historique. Les
+// pages Image, Vidéo et Cinema Studio reçoivent aussi les modèles de l'autre
+// sorte, pour la bascule Image / Vidéo de leur barre.
 // Réglages lus dans l'adresse : ?model= (modèle ou famille) et ?tool=
 // (outil de « Modifier une vidéo »).
 function one(v: string | string[] | undefined) {
@@ -50,7 +52,13 @@ export async function CreatePageView({
 
   if (page === "image") {
     return (
-      <ImageStudio families={familiesForPage(page)} initial={initial} userId={auth.claims.sub} start={start} edit={edit} />
+      <ImageStudio
+        families={edit ? familiesForPage("image") : [...familiesForPage("image"), ...familiesForPage("video")]}
+        initial={initial}
+        userId={auth.claims.sub}
+        start={start}
+        edit={edit}
+      />
     );
   }
 
@@ -59,6 +67,7 @@ export async function CreatePageView({
     const families = [
       ...familiesForPage("cinema").map((f) => ({ ...f, featured: true })),
       ...familiesForPage("video"),
+      ...familiesForPage("image"),
     ];
     return <CinemaStudio families={families} initial={initial} userId={auth.claims.sub} />;
   }
@@ -68,7 +77,7 @@ export async function CreatePageView({
       start={start}
       tool={tool}
       page={page}
-      families={familiesForPage(page)}
+      families={page === "video" ? [...familiesForPage("video"), ...familiesForPage("image")] : familiesForPage(page)}
       initial={initial}
       userId={auth.claims.sub}
       credits={profile?.credits_remaining ?? 0}
