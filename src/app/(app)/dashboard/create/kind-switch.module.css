@@ -1,0 +1,59 @@
+/* Bascule Image / Vidéo (voir kind-switch.tsx). */
+.stack,
+.row {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 1.25rem;
+  background: #141618;
+}
+.stack {
+  flex-direction: column;
+  width: 5.5rem;
+}
+
+.item,
+.on {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 1rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7d8087;
+  transition: color 0.15s, background 0.15s;
+}
+.stack .item,
+.stack .on {
+  flex-direction: column;
+  padding: 10px 4px;
+}
+.row .item,
+.row .on {
+  padding: 8px 4px;
+  border-radius: 10px;
+}
+.item:hover {
+  color: #fff;
+}
+.on {
+  color: #fff;
+  background: #2a2d32;
+}
+
+/* Téléphone : la barre passe en colonne, la bascule se couche en haut. */
+@media (max-width: 640px) {
+  .stack {
+    width: auto;
+    flex-direction: row;
+  }
+  .stack .item,
+  .stack .on {
+    flex-direction: row;
+    padding: 8px 4px;
+  }
+}

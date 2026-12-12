@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { BackdropPhoto } from "@/app/backdrop-photo";
 import { DirectorButton } from "./director-button";
+import { KindSwitch } from "./kind-switch";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { CatalogModel, ModelFamily, ModelField } from "@/lib/model-rules";
@@ -144,6 +145,7 @@ export function ImageStudio({
             pickFiles(e.dataTransfer.files);
           }}
         >
+          <KindSwitch current="image" layout="stack" />
           <div className={s.main}>
             {images.length > 0 && (
               <div className={s.refs}>
