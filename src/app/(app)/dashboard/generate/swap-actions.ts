@@ -21,6 +21,7 @@ import {
   photosPerCharacter,
   swapCredits,
   swapShotCredits,
+  SWAP_PROMPT_MAX,
   type AspectRatio,
   type SwapEngine,
 } from "@/lib/generation";
@@ -189,7 +190,9 @@ export async function startSwap(input: {
   }));
   // Le prompt du créateur, tel qu'il l'a écrit (vide s'il n'a rien écrit).
   const rawInstructions =
-    typeof input.instructions === "string" && input.instructions.trim() ? input.instructions : "";
+    typeof input.instructions === "string" && input.instructions.trim()
+      ? input.instructions.slice(0, SWAP_PROMPT_MAX)
+      : "";
   // Images en vrac (mode « photos »). Deux cas :
   // — avec consignes + plusieurs photos : chaque photo = une image de
   //   référence distincte ; les consignes disent qui remplacer par quelle
