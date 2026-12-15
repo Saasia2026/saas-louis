@@ -24,13 +24,13 @@ import { useI18n } from "@/i18n/provider";
 import { BackdropVideo } from "@/app/backdrop-video";
 import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
-import { promptMax, type CreatePage, type ModelFamily, type ModelField } from "@/lib/model-rules";
+import { draftFinalizer, promptMax, type CreatePage, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { ModelLogo } from "./model-logo";
 import { ModelMenu } from "./model-menu";
 import { modelPhoto } from "./model-photos";
 import { StepArt } from "./step-art";
-import { ACCEPT, useCreation, useKinds } from "./use-creation";
+import { ACCEPT, useCreation, useKinds, type Finalize } from "./use-creation";
 import s from "./creator.module.css";
 
 // Visuels des trois étapes de « Comment ça marche », pris dans nos propres
@@ -94,6 +94,7 @@ export function Creator({
     reuse: reuseItem,
     remove,
     nameOf,
+    finalizeOf,
   } = useCreation({ families: scoped, initial, userId, start, page });
   const kinds = useKinds(scoped, { model, selectModel });
   const [picker, setPicker] = useState(false);
@@ -302,9 +303,13 @@ export function Creator({
                   f.kind === "enum"
                     ? f.options
                     : f.kind === "int"
-                      ? Array.from({ length: Math.min(30, f.max - f.min + 1) }, (_, i) => String(f.min + i))
+                      ? Array.from({ length: Math.min(60, f.max - f.min + 1) }, (_, i) => String(f.min + i))
                       : [];
-                const show = (o: string) => (f.key === "duration" ? fmt(c.seconds, { n: o }) : o);
+                const show = (o: string) => {
+                  if (f.key === "duration") return fmt(c.seconds, { n: o });
+                  if (f.key === "resolution" && draftFinalizer(model, { resolution: o })) return fmt(c.draft, { q: o });
+                  return o;
+                };
                 const value = params[f.key] ?? "";
                 return (
                   <Dropdown
@@ -409,6 +414,7 @@ export function Creator({
                 name={nameOf(item)}
                 onReuse={() => reuse(item)}
                 onDelete={() => remove(item.id)}
+                finalize={finalizeOf(item)}
               />
             ))}
           </div>
@@ -424,6 +430,7 @@ export function Result({
   name,
   onReuse,
   onDelete,
+  finalize,
   extra,
   footProps,
 }: {
@@ -431,6 +438,8 @@ export function Result({
   name: string;
   onReuse?: () => void;
   onDelete?: () => void;
+  // Brouillon 480p prêt : le finir en 1080p.
+  finalize?: Finalize;
   // Actions en plus (Cinema Studio : ranger, restaurer…) et pied de carte
   // à attraper pour glisser le rendu sur un dossier.
   extra?: React.ReactNode;
@@ -485,6 +494,12 @@ export function Result({
           )}
         </div>
       </div>
+      {finalize && (
+        <button type="button" className={s.finalize} disabled={finalize.pending} onClick={finalize.run}>
+          <span>{c.finalize}</span>
+          <span className={s.finalizeCost}>{finalize.cost} cr</span>
+        </button>
+      )}
     </article>
   );
 }

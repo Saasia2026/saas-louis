@@ -1448,6 +1448,8 @@ export const en: Dictionary = {
     delete: "Delete",
     reuse: "Reuse",
     seconds: "{n}s",
+    draft: "{q} · draft",
+    finalize: "Finish in 1080p",
     errors: {
       credits: "You need {n} more credits.",
       missing: "Add the prompt and the required files before launching.",

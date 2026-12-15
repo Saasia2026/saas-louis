@@ -30,6 +30,7 @@ const FEATURED = [
   "alibaba/happy-wan-prime",
   "bytedance/seedance-2.5",
   "sand/magi-2",
+  "kling-video/v4.5-preview",
   "kling-video/v4.0",
   "kling-video/v4.0-flash",
   "alibaba/wan-3.0-prime",

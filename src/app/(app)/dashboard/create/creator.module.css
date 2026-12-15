@@ -571,6 +571,33 @@
   color: #fff;
 }
 
+/* Brouillon prêt : le finir en 1080p */
+.finalize {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 24px);
+  height: 36px;
+  margin: 0 12px 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  background: #2a2d32;
+  transition: background 0.15s;
+}
+.finalize:hover:not(:disabled) {
+  background: #363a41;
+}
+.finalize:disabled {
+  opacity: 0.5;
+}
+.finalizeCost {
+  font-weight: 500;
+  color: #b4b7bd;
+}
+
 /* Comment ça marche : trois cartes illustrées */
 .how {
   padding: 1rem 0.25rem 2rem;

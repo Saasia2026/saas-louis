@@ -8,7 +8,7 @@ import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import { promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
+import { draftFinalizer, promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { SelectPill } from "./cinema-studio";
 import { Result } from "./creator";
@@ -137,6 +137,10 @@ export function ImageStudio({
   const toggles = model.fields.filter((f): f is Extract<ModelField, { kind: "bool" }> => f.kind === "bool");
   const texts = model.fields.filter((f) => f.kind === "text");
   const plain = new Set(["aspect_ratio", "resolution"]);
+  const show = (key: string, v: string) => {
+    if (model && key === "resolution" && draftFinalizer(model, { resolution: v })) return fmt(c.draft, { q: v });
+    return plain.has(key) ? v : `${label(key)} ${v}`;
+  };
 
   return (
     <div className={s.page}>
@@ -160,6 +164,7 @@ export function ImageStudio({
                 name={studio.nameOf(item)}
                 onReuse={() => studio.reuse(item)}
                 onDelete={() => studio.remove(item.id)}
+                finalize={studio.finalizeOf(item)}
               />
             ))}
           </section>
@@ -289,13 +294,13 @@ export function ImageStudio({
                 const options =
                   f.kind === "enum"
                     ? f.options
-                    : Array.from({ length: Math.min(30, f.max - f.min + 1) }, (_, i) => String(f.min + i));
+                    : Array.from({ length: Math.min(60, f.max - f.min + 1) }, (_, i) => String(f.min + i));
                 return (
                   <SelectPill
                     key={f.key}
                     value={params[f.key] ?? ""}
                     options={options}
-                    format={plain.has(f.key) ? undefined : (v) => `${label(f.key)} ${v}`}
+                    format={(v) => show(f.key, v)}
                     onChange={(v) => setParam(f.key, v)}
                   />
                 );

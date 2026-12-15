@@ -11,6 +11,8 @@ import {
 import {
   billsInputVideo,
   cleanParams,
+  draftFinalizer,
+  finalParams,
   findModel,
   modelCredits,
   videoFields,
@@ -237,10 +239,83 @@ export async function startCreation(input: {
   }
   const cost = modelCredits(model, params, { inputSeconds, hasVideoInput: clipPaths.length > 0 });
 
+  return launch(admin, userId, {
+    model,
+    page: pageFor(model, input.page),
+    params,
+    cost,
+    projectId: input.projectId,
+    folderId: input.folderId,
+    submit: async () => {
+      const urls: Record<string, string[]> = {};
+      for (const f of model.fields) {
+        if (f.kind !== "media" || !media[f.key]) continue;
+        urls[f.key] = await Promise.all(media[f.key].map((p) => sendToProvider(admin, p, f.media)));
+      }
+      return submitHiggsfieldModel(model.id, apiBody(model, params, urls));
+    },
+  });
+}
+
+// Finit en 1080p un brouillon 480p prêt : un nouveau rendu, rangé au même
+// endroit, au prix du 1080p pour la même durée. Le brouillon reste.
+export async function finalizeDraft(draftId: unknown): Promise<StartResult> {
+  const userId = await currentUserId();
+  if (!userId) return { ok: false, error: "auth" };
+  if (!higgsfieldEnabled()) return { ok: false, error: "unavailable" };
+  if (typeof draftId !== "string") return { ok: false, error: "invalid" };
+  const admin = createAdminClient();
+  const [draft] = await readRows(admin, (q) => q.eq("id", draftId).eq("user_id", userId));
+  const model = draft && findModel(draft.model);
+  if (!model || draft.status !== "ready") return { ok: false, error: "invalid" };
+  const draftParams = (draft.params ?? {}) as ModelParams;
+  const slug = draftFinalizer(model, draftParams);
+  if (!slug) return { ok: false, error: "invalid" };
+  // Déjà fini (ou en cours) : jamais facturé deux fois.
+  const { data: done } = await admin
+    .from("creations")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("params->>draft_of", draftId)
+    .neq("status", "failed")
+    .limit(1);
+  if (done?.length) return { ok: false, error: "invalid" };
+  const { data: sent } = await admin.from("creations").select("request_id").eq("id", draftId).maybeSingle();
+  const requestId = sent?.request_id;
+  if (!requestId) return { ok: false, error: "invalid" };
+
+  const params = finalParams(draftParams);
+  return launch(admin, userId, {
+    model,
+    page: draft.page as CreatePage,
+    params: { ...params, draft_of: draftId },
+    cost: modelCredits(model, params),
+    projectId: draft.project_id,
+    folderId: draft.folder_id,
+    submit: () => submitHiggsfieldModel(slug, { draft_id: requestId }),
+  });
+}
+
+// Débite, crée la ligne, envoie la requête ; en cas d'échec, les crédits sont
+// rendus.
+async function launch(
+  admin: Admin,
+  userId: string,
+  job: {
+    model: CatalogModel;
+    page: CreatePage;
+    params: ModelParams;
+    cost: number;
+    projectId?: unknown;
+    folderId?: unknown;
+    submit: () => Promise<string>;
+  },
+): Promise<StartResult> {
+  const { model, params, cost } = job;
   const { data: id, error } = await admin.rpc("start_creation", {
     p_user_id: userId,
     p_model: model.id,
-    p_page: pageFor(model, input.page),
+    p_page: job.page,
     p_output: model.output,
     p_prompt: params.prompt ?? "",
     p_params: params,
@@ -255,15 +330,10 @@ export async function startCreation(input: {
     return { ok: false, error: "failed" };
   }
 
-  await place(admin, userId, id, input.projectId, input.folderId);
+  await place(admin, userId, id, job.projectId, job.folderId);
 
   try {
-    const urls: Record<string, string[]> = {};
-    for (const f of model.fields) {
-      if (f.kind !== "media" || !media[f.key]) continue;
-      urls[f.key] = await Promise.all(media[f.key].map((p) => sendToProvider(admin, p, f.media)));
-    }
-    const requestId = await submitHiggsfieldModel(model.id, apiBody(model, params, urls));
+    const requestId = await job.submit();
     await admin
       .from("creations")
       .update({ status: "processing", request_id: requestId, updated_at: new Date().toISOString() })

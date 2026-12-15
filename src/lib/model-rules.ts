@@ -163,6 +163,22 @@ export function modelCredits(
   return Math.max(1, Math.ceil(usd * CREDITS_PER_USD));
 }
 
+// Modèles dont le 480p est un brouillon : une fois prêt, il peut être fini en
+// 1080p (même scène, même durée), facturé en plus au prix du 1080p.
+const FINALIZERS: Record<string, string> = {
+  "kling-video/v4.5-preview": "kling-video/v4.5-preview/finalize-draft",
+};
+
+// Modèle de l'API qui finit ce brouillon, si ces réglages en font un.
+export function draftFinalizer(model: CatalogModel, params: ModelParams): string | undefined {
+  return params.resolution === "480p" ? FINALIZERS[model.family] : undefined;
+}
+
+// Réglages du rendu fini : ceux du brouillon, en 1080p.
+export function finalParams(params: ModelParams): ModelParams {
+  return { ...params, resolution: "1080p" };
+}
+
 // Prix d'appel d'un modèle, réglages par défaut (5 s ou une image).
 export function startingCredits(model: CatalogModel) {
   return modelCredits(model, defaultParams(model));

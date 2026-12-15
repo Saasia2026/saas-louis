@@ -1450,6 +1450,8 @@ export const fr = {
     delete: "Supprimer",
     reuse: "Réutiliser",
     seconds: "{n} s",
+    draft: "{q} · brouillon",
+    finalize: "Finaliser en 1080p",
     errors: {
       credits: "Il te manque {n} crédits.",
       missing: "Ajoute la consigne et les fichiers demandés avant de lancer.",

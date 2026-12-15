@@ -6,6 +6,8 @@ import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import {
   defaultParams,
+  draftFinalizer,
+  finalParams,
   billsInputVideo,
   modelCredits,
   type CatalogModel,
@@ -17,13 +19,15 @@ import {
 } from "@/lib/model-rules";
 import { createClient } from "@/lib/supabase/client";
 import { uploadSwapFile } from "../generate/swap-input";
-import { checkCreations, deleteCreation, startCreation, type CreationView } from "./actions";
+import { checkCreations, deleteCreation, finalizeDraft, startCreation, type CreationView } from "./actions";
 
 // Ce que partagent les écrans de création (panneau, zone de saisie
 // flottante, Cinema Studio) : modèle choisi, réglages, fichiers déposés,
 // prix, lancement et suivi des rendus.
 
 export type Upload = { path: string; url: string; kind: MediaKind; seconds?: number };
+// Brouillon à finir en 1080p : prix et lancement.
+export type Finalize = { cost: number; pending: boolean; run: () => void };
 export type MediaField = Extract<ModelField, { kind: "media" }>;
 
 export const ACCEPT: Record<MediaKind, string> = {
@@ -205,6 +209,33 @@ export function useCreation({
     });
   }
 
+  // Brouillon prêt et pas encore fini : son prix en 1080p et le lancement.
+  function finalizeOf(item: CreationView): Finalize | undefined {
+    if (item.status !== "ready" || item.trashedAt) return undefined;
+    const m = families.flatMap((f) => f.variants).find((v) => v.id === item.model);
+    if (!m || !draftFinalizer(m, item.params)) return undefined;
+    if (items.some((i) => i.params.draft_of === item.id && i.status !== "failed")) return undefined;
+    const price = modelCredits(m, finalParams(item.params));
+    return {
+      cost: price,
+      pending,
+      run: () => {
+        if (pending) return;
+        setError(null);
+        startTransition(async () => {
+          const res = await finalizeDraft(item.id);
+          if (!res.ok) {
+            const text = res.error === "credits" ? fmt(c.errors.credits, { n: res.need ?? price }) : c.errors[res.error];
+            setError({ text, topUp: res.error === "credits" });
+            return;
+          }
+          setItems((list) => [res.creation, ...list]);
+          router.refresh();
+        });
+      },
+    };
+  }
+
   // Suivi des rendus en cours, toutes les 5 s.
   const runningKey = items
     .filter((i) => i.status === "pending" || i.status === "processing")
@@ -265,6 +296,7 @@ export function useCreation({
     reuse,
     remove,
     nameOf,
+    finalizeOf,
   };
 }
 
