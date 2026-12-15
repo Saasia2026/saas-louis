@@ -8,7 +8,7 @@
 // Le dossier contient catalog.json (sortie de research_notes/hf-harvest.mjs
 // étendu à tous les modèles : slug, title, op, family, options, schema).
 // Modèles écartés : le remplacement de personnage (déjà le studio), Soul ID
-// (entraînement sans schéma), la finition des brouillons Seedance et
+// (entraînement sans schéma), la finition des brouillons (Seedance, Kling 4.5) et
 // l'influenceur IA de l'API (déjà une page à part).
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -16,7 +16,7 @@ const dir = process.argv[2];
 const merge = process.argv.includes("--merge");
 const raw = JSON.parse(await readFile(`${dir}/catalog.json`, "utf8"));
 
-const SKIP = /^(higgsfield\/genjutsu|soul-id$|bytedance\/seedance-2\.5\/finalize-draft$|higgsfield\/ai-influencer$)/;
+const SKIP = /^(higgsfield\/genjutsu|soul-id$|bytedance\/seedance-2\.5\/finalize-draft$|kling-video\/v4\.5-preview\/finalize-draft$|higgsfield\/ai-influencer$)/;
 
 // Famille (slug sans la variante) → nom affiché. Jamais « Higgsfield » ni
 // « Genjutsu » à l'écran.
@@ -53,6 +53,7 @@ const FAMILIES = {
   "kling-video/v3.0/std": "Kling 3.0",
   "kling-video/v4.0-flash": "Kling 4.0 Flash",
   "kling-video/v4.0": "Kling 4.0",
+  "kling-video/v4.5-preview": "Kling 4.5 Preview",
   "lightricks/ltx-2.5/fast": "LTX 2.5 Fast",
   "lightricks/ltx-2.5/pro": "LTX 2.5 Pro",
   "marketing-studio/image": "Marketing Image",

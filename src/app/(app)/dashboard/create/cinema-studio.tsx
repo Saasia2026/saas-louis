@@ -36,7 +36,7 @@ import { clipFor } from "@/lib/cinema-clips";
 import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
 import { CINEMA_PALETTES } from "@/lib/cinema-palettes";
-import { promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
+import { draftFinalizer, promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { Result } from "./creator";
 import { ModelLogo } from "./model-logo";
@@ -200,6 +200,10 @@ export function CinemaStudio({
   );
   const texts = model.fields.filter((f) => f.kind === "text");
   const plain = new Set(["aspect_ratio", "resolution"]);
+  const show = (key: string, v: string) => {
+    if (model && key === "resolution" && draftFinalizer(model, { resolution: v })) return fmt(c.draft, { q: v });
+    return plain.has(key) ? v : `${label(key)} ${v}`;
+  };
   const durationEnum = field("duration");
 
   return (
@@ -232,6 +236,7 @@ export function CinemaStudio({
                       }
                 }
                 onDelete={item.trashedAt ? undefined : () => board.remove(item)}
+                finalize={studio.finalizeOf(item)}
                 extra={<CardActions board={board} item={item} />}
                 footProps={dragProps(item, board)}
               />
@@ -441,13 +446,13 @@ export function CinemaStudio({
                     const options =
                       f.kind === "enum"
                         ? f.options
-                        : Array.from({ length: Math.min(30, f.max - f.min + 1) }, (_, i) => String(f.min + i));
+                        : Array.from({ length: Math.min(60, f.max - f.min + 1) }, (_, i) => String(f.min + i));
                     return (
                       <SelectPill
                         key={f.key}
                         value={params[f.key] ?? ""}
                         options={options}
-                        format={plain.has(f.key) ? undefined : (v) => `${label(f.key)} ${v}`}
+                        format={(v) => show(f.key, v)}
                         onChange={(v) => setParam(f.key, v)}
                       />
                     );

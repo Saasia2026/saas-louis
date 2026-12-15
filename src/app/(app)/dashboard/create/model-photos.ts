@@ -5,6 +5,7 @@ const PHOTOS: Record<string, string> = {
   "alibaba/happy-wan-prime": "happy-wan-prime",
   "bytedance/seedance-2.5": "seedance-2-5",
   "bytedance/seedance-2.0": "seedance-2-0",
+  "kling-video/v4.5-preview": "kling-video-4-5-preview",
   "kling-video/v4.0": "kling-video-4-0",
   "kling-video/v4.0-flash": "kling-video-4-0-flash",
   "alibaba/wan-3.0-prime": "wan-3-0-prime",

@@ -1449,6 +1449,8 @@ export const es: Dictionary = {
     delete: "Eliminar",
     reuse: "Reutilizar",
     seconds: "{n} s",
+    draft: "{q} · borrador",
+    finalize: "Finalizar en 1080p",
     errors: {
       credits: "Te faltan {n} créditos.",
       missing: "Añade la instrucción y los archivos necesarios antes de lanzar.",

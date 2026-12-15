@@ -567,7 +567,7 @@ export function BlockingStudio({
                       f.kind === "enum"
                         ? f.options
                         : f.kind === "int"
-                          ? Array.from({ length: Math.min(30, f.max - f.min + 1) }, (_, i) => String(f.min + i))
+                          ? Array.from({ length: Math.min(60, f.max - f.min + 1) }, (_, i) => String(f.min + i))
                           : [];
                     const value = params[f.key] ?? "";
                     return (
@@ -699,7 +699,7 @@ export function BlockingStudio({
           ) : (
             <div className={cs.grid}>
               {creation.items.map((x) => (
-                <Result key={x.id} item={x} name={creation.nameOf(x)} onDelete={() => creation.remove(x.id)} />
+                <Result key={x.id} item={x} name={creation.nameOf(x)} onDelete={() => creation.remove(x.id)} finalize={creation.finalizeOf(x)} />
               ))}
             </div>
           ))}
