@@ -1453,6 +1453,7 @@ export const en: Dictionary = {
     errors: {
       credits: "You need {n} more credits.",
       missing: "Add the prompt and the required files before launching.",
+      too_short: "Clip too short: 4 s min.",
       too_long: "Clip too long: 30 s max.",
       failed: "The render couldn't start. Your credits are refunded.",
       unavailable: "This model isn't available right now.",

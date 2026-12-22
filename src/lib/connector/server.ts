@@ -440,6 +440,7 @@ export function connectorServer(userId: string) {
           invalid: "These settings or files are not valid for this model (a clip must be readable).",
           missing: "A required field is missing (prompt or file). See list_models with this model.",
           credits: `Not enough credits${result.need ? `: ${result.need} more needed` : ""}. Buy credits at ${siteUrl()}/dashboard/credits.`,
+          too_short: "A clip is too short for this model (4 s at least).",
           too_long: "The clip is too long for this model (30 s at most).",
           failed: "The render could not start (credits refunded). Try again.",
           unavailable: "Rendering is unavailable right now. Try again later.",

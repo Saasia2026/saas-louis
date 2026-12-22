@@ -10,6 +10,7 @@ import {
   finalParams,
   billsInputVideo,
   modelCredits,
+  needsAnyMedia,
   type CatalogModel,
   type CreatePage,
   type MediaKind,
@@ -139,7 +140,8 @@ export function useCreation({
   const missing = model
     ? model.fields.some((f) =>
         f.kind === "media" ? f.required && !media[f.key]?.length : f.kind === "prompt" && f.required && !params.prompt?.trim(),
-      )
+      ) ||
+      (needsAnyMedia(model) && !Object.values(media).some((files) => files.length > 0))
     : true;
   const busyUpload = Object.values(uploading).some(Boolean);
 

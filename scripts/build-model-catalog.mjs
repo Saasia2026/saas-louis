@@ -59,6 +59,8 @@ const FAMILIES = {
   "marketing-studio/image": "Marketing Image",
   "marketing-studio/image/flare": "Marketing Image Flare",
   "marketing-studio/image/sunburst": "Marketing Image Sunburst",
+  "meta/muse-image-2.0": "Muse Image 2.0",
+  "meta/muse-video-2.0": "Muse Video 2.0",
   "minimax/h3-highspeed": "MiniMax H3 Highspeed",
   "minimax/h3-lite": "MiniMax H3 Lite",
   "minimax/hailuo-2.3/standard": "Hailuo 2.3",
@@ -114,6 +116,7 @@ function split(slug) {
     "first-last-frame": "frames",
     "video-edit": "edit",
     "video-extend": "extend",
+    extend: "extend",
     "video-reference": "remake",
   }[last];
   if (!variant) throw new Error(`variante inconnue : ${slug}`);
@@ -141,6 +144,9 @@ const ENUMS = new Set([
   "rendering_speed", "era", "genre", "light", "pacing", "camera_lens", "camera_model",
   "color_palette", "camera_aperture", "bitrate_mode", "output_format",
 ]);
+// Consigne la plus longue gardée : au-delà (Muse Image accepte 600 000
+// caractères), elle alourdirait chaque lecture de l'historique.
+const PROMPT_CAP = 52000;
 const BOOLS = new Set(["generate_audio", "multi_shots", "enhance_prompt", "prompt_extend", "prompt_optimizer"]);
 const TEXTS = new Set(["negative_prompt", "niche", "language", "target_audience"]);
 const INTS = new Set(["duration", "series_amount", "batch_size"]);
@@ -153,7 +159,7 @@ function fieldsOf(schema) {
     const base = { key, required: required.has(key) || undefined };
     // Valeur imposée par l'API (mode, durée qui suit le clip) : rien à régler.
     if (def.const !== undefined) continue;
-    if (key === "prompt") out.push({ ...base, kind: "prompt", max: def.maxLength });
+    if (key === "prompt") out.push({ ...base, kind: "prompt", max: def.maxLength && Math.min(def.maxLength, PROMPT_CAP) });
     else if (MEDIA[key]) {
       const max = MEDIA[key].max ?? def.maxItems ?? 10;
       out.push({ ...base, kind: "media", media: MEDIA[key].media, max });

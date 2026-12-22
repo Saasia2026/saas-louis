@@ -184,6 +184,29 @@ export function startingCredits(model: CatalogModel) {
   return modelCredits(model, defaultParams(model));
 }
 
+// Clips fournis : durée minimale de chacun et durée totale acceptées par
+// l'API, pour les modèles qui en refusent d'autres (vérifié avant le débit).
+const CLIP_LIMITS: Record<string, { min: number; total: number }> = {
+  "meta/muse-video-2.0": { min: 4, total: 30 },
+};
+
+export function limitsClips(model: CatalogModel) {
+  return model.family in CLIP_LIMITS;
+}
+
+export function clipProblem(model: CatalogModel, seconds: number[]): "too_short" | "too_long" | null {
+  const limits = CLIP_LIMITS[model.family];
+  if (!limits || !seconds.length) return null;
+  if (seconds.some((s) => s < limits.min - 0.05)) return "too_short";
+  return seconds.reduce((a, b) => a + b, 0) > limits.total + 0.5 ? "too_long" : null;
+}
+
+// Références de Muse Video : aucun champ n'est obligatoire à lui seul, mais
+// l'API veut au moins une image, une vidéo ou un son.
+export function needsAnyMedia(model: CatalogModel) {
+  return model.family === "meta/muse-video-2.0" && model.variant === "reference";
+}
+
 // Les champs qui attendent un clip (pour mesurer sa durée côté serveur).
 export function videoFields(model: CatalogModel) {
   return model.fields.filter((f) => f.kind === "media" && f.media === "video");

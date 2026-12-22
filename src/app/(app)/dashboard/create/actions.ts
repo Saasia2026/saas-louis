@@ -11,10 +11,13 @@ import {
 import {
   billsInputVideo,
   cleanParams,
+  clipProblem,
   draftFinalizer,
   finalParams,
   findModel,
+  limitsClips,
   modelCredits,
+  needsAnyMedia,
   videoFields,
   type CatalogModel,
   type CreatePage,
@@ -48,7 +51,7 @@ export type StartResult =
   | { ok: true; creation: CreationView; credits: number }
   | {
       ok: false;
-      error: "auth" | "invalid" | "missing" | "credits" | "too_long" | "failed" | "unavailable";
+      error: "auth" | "invalid" | "missing" | "credits" | "too_short" | "too_long" | "failed" | "unavailable";
       need?: number;
     };
 
@@ -216,6 +219,7 @@ export async function startCreation(input: {
     if (paths.length) media[f.key] = paths;
     if (f.required && !paths.length) return { ok: false, error: "missing" };
   }
+  if (needsAnyMedia(model) && !Object.keys(media).length) return { ok: false, error: "missing" };
   const promptField = model.fields.find((f) => f.kind === "prompt");
   if (promptField?.required && !params.prompt) return { ok: false, error: "missing" };
 
@@ -225,8 +229,9 @@ export async function startCreation(input: {
   const clipPaths = videoFields(model).flatMap((f) => media[f.key] ?? []);
   let inputSeconds: number | undefined;
   if (clipPaths.length) {
-    // Modèle qui facture toutes les vidéos fournies : on les mesure toutes.
-    const measured = billsInputVideo(model) ? clipPaths : clipPaths.slice(0, 1);
+    // Modèle qui facture ou limite toutes les vidéos fournies : on les mesure
+    // toutes.
+    const measured = billsInputVideo(model) || limitsClips(model) ? clipPaths : clipPaths.slice(0, 1);
     const seconds: number[] = [];
     for (const path of measured) {
       const { data: signed } = await admin.storage.from(SWAP_INPUTS_BUCKET).createSignedUrl(path, URL_TTL_SECONDS);
@@ -235,6 +240,8 @@ export async function startCreation(input: {
       seconds.push(probe.seconds);
     }
     if (!params.duration && seconds[0] > MAX_INPUT_SECONDS + 0.5) return { ok: false, error: "too_long" };
+    const problem = clipProblem(model, seconds);
+    if (problem) return { ok: false, error: problem };
     inputSeconds = seconds.reduce((a, b) => a + b, 0);
   }
   const cost = modelCredits(model, params, { inputSeconds, hasVideoInput: clipPaths.length > 0 });

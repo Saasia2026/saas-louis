@@ -1455,6 +1455,7 @@ export const fr = {
     errors: {
       credits: "Il te manque {n} crédits.",
       missing: "Ajoute la consigne et les fichiers demandés avant de lancer.",
+      too_short: "Clip trop court : 4 s au moins.",
       too_long: "Clip trop long : 30 s au plus.",
       failed: "Le rendu n'a pas pu partir. Tes crédits sont rendus.",
       unavailable: "Ce modèle n'est pas disponible pour le moment.",

@@ -7323,6 +7323,414 @@
   ]
  },
  {
+  "id": "meta/muse-image-2.0/edit",
+  "family": "meta/muse-image-2.0",
+  "name": "Muse Image 2.0",
+  "maker": "Meta",
+  "output": "image",
+  "variant": "edit",
+  "page": "image",
+  "fields": [
+   {
+    "key": "image_urls",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt",
+    "max": 52000
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3",
+     "4:5",
+     "5:4",
+     "21:9"
+    ],
+    "default": "9:16"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.01,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.01,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "meta/muse-image-2.0/text-to-image",
+  "family": "meta/muse-image-2.0",
+  "name": "Muse Image 2.0",
+  "maker": "Meta",
+  "output": "image",
+  "variant": "text",
+  "page": "image",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt",
+    "max": 52000
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "1k",
+     "2k"
+    ],
+    "default": "2k"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "auto",
+     "1:1",
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "3:2",
+     "2:3",
+     "4:5",
+     "5:4",
+     "21:9"
+    ],
+    "default": "9:16"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.01,
+    "u": "img",
+    "c": {
+     "resolution": "1k"
+    }
+   },
+   {
+    "a": 0.01,
+    "u": "img",
+    "c": {
+     "resolution": "2k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "meta/muse-video-2.0/edit",
+  "family": "meta/muse-video-2.0",
+  "name": "Muse Video 2.0",
+  "maker": "Meta",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 20
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt",
+    "max": 32000
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "1:1",
+     "21:9"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.16,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "meta/muse-video-2.0/extend",
+  "family": "meta/muse-video-2.0",
+  "name": "Muse Video 2.0",
+  "maker": "Meta",
+  "output": "video",
+  "variant": "extend",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 20
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt",
+    "max": 32000
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "1:1",
+     "21:9"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.16,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "meta/muse-video-2.0/reference-to-video",
+  "family": "meta/muse-video-2.0",
+  "name": "Muse Video 2.0",
+  "maker": "Meta",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 20
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt",
+    "max": 32000
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "1:1",
+     "21:9"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.08,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.16,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "meta/muse-video-2.0/text-to-video",
+  "family": "meta/muse-video-2.0",
+  "name": "Muse Video 2.0",
+  "maker": "Meta",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt",
+    "max": 32000
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 10
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "9:16",
+     "4:3",
+     "3:4",
+     "1:1",
+     "21:9"
+    ],
+    "default": "16:9"
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.08,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   }
+  ]
+ },
+ {
   "id": "minimax/h3-highspeed/image-to-video",
   "family": "minimax/h3-highspeed",
   "name": "MiniMax H3 Highspeed",
