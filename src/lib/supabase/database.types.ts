@@ -1308,6 +1308,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      login_method: { Args: { p_email: string }; Returns: string }
       max_video_seconds: { Args: { p_plan: string }; Returns: number }
       refund_swap_redo: {
         Args: { p_credits: number; p_generation_id: string }

@@ -11,7 +11,7 @@ export const OFFER_BAR_COOKIE = "offer_bar_closed";
 
 // Pages où le bandeau gênerait : le tunnel d'accueil (il a déjà ses offres),
 // la page des crédits (c'est là qu'il mène) et les pages de compte.
-const HIDDEN = ["/welcome", "/dashboard/credits", "/auth"];
+const HIDDEN = ["/welcome", "/dashboard/credits", "/auth", "/login"];
 
 // Bandeau d'offre permanent en haut de toutes les pages, comme sur les
 // sites d'outils IA : une vraie offre (l'abonnement annuel, calculé depuis la
