@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BackdropPhoto } from "@/app/backdrop-photo";
 import { LanguageSwitcher } from "@/app/language-switcher";
+import { fmt } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
+import { SIGNUP_CREDITS } from "@/lib/credit-packs";
 import { readRefCode } from "@/lib/referral";
 import { AuthForm } from "./auth-form";
 
@@ -58,7 +60,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             refCode={refCode ?? undefined}
             initialError={error === "lien_invalide" ? t.login.invalidLink : undefined}
           />
-          <p className="mt-5 text-xs text-muted">{t.login.freeCredits}</p>
+          <p className="mt-5 text-xs text-muted">{fmt(t.login.freeCredits, { n: SIGNUP_CREDITS })}</p>
           <p className="mt-1.5 text-xs text-faint">
             {t.terms.accept}{" "}
             <Link href="/conditions" className="underline hover:text-text">

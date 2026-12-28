@@ -1,4 +1,5 @@
 import "server-only";
+import { welcomeDeadline } from "@/lib/credit-packs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,6 +13,9 @@ export type AccountSummary = {
   credits: number;
   full: number;
   plan: string | null;
+  // Fin de l'offre de bienvenue (ms) ; 0 si le compte a déjà acheté, a un
+  // abonnement, ou si les 48 h sont passées.
+  welcomeUntil: number;
 };
 
 export async function getAccountSummary(): Promise<AccountSummary | null> {
@@ -23,7 +27,7 @@ export async function getAccountSummary(): Promise<AccountSummary | null> {
   const [{ data: profile }, { data: lastPurchase }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("email, full_name, avatar_url, credits_remaining, plan, subscription_credits")
+      .select("email, full_name, avatar_url, credits_remaining, plan, subscription_credits, created_at")
       .eq("id", userId)
       .single(),
     createAdminClient()
@@ -38,10 +42,12 @@ export async function getAccountSummary(): Promise<AccountSummary | null> {
   // que null, qui renverrait à la connexion en boucle.
   if (!profile) {
     const email = typeof data.claims.email === "string" ? data.claims.email : "";
-    return { name: email.split("@")[0], email, avatarUrl: null, credits: 0, full: 1, plan: null };
+    return { name: email.split("@")[0], email, avatarUrl: null, credits: 0, full: 1, plan: null, welcomeUntil: 0 };
   }
 
   const credits = profile.credits_remaining ?? 0;
+  const first = !lastPurchase && !profile.subscription_credits;
+  const until = welcomeDeadline(profile.created_at);
   const base = profile.subscription_credits || lastPurchase?.credits || credits;
   const email = profile.email ?? "";
   return {
@@ -51,5 +57,6 @@ export async function getAccountSummary(): Promise<AccountSummary | null> {
     credits,
     full: Math.max(base, credits, 1),
     plan: profile.plan,
+    welcomeUntil: first && until > Date.now() ? until : 0,
   };
 }

@@ -23,7 +23,7 @@ import { useI18n } from "@/i18n/provider";
 import type { AspectRatio } from "@/lib/generation";
 import { CopyButton, PromptText, RefStrip } from "../generation-details";
 import type { SwapHistoryItem } from "../swap-history";
-import { DeleteButton } from "../videos/delete-button";
+import { DeleteButton } from "./delete-button";
 import H from "./history.module.css";
 
 // Hauteur du cadre de la vidéo selon son format ; le 16:9 prend la largeur.
@@ -37,7 +37,7 @@ const FRAME: Record<AspectRatio, React.CSSProperties> = {
 // cadrée à gauche sur sa propre lumière ; à droite le mode en titre, le
 // prompt, les références (clip, images, lieu), les réglages, puis
 // télécharger, « Réutiliser », analyser, copier le prompt et supprimer.
-// `onReuse` : le studio reprend le rendu sur place ; sans lui (Mes vidéos),
+// `onReuse` : le studio reprend le rendu sur place ; sans lui (lien direct),
 // « Réutiliser » y mène.
 export function HistoryList({
   items,

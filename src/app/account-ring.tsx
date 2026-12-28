@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Film, LogOut, Plus } from "lucide-react";
+import { Coins, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/login/actions";
@@ -100,10 +100,6 @@ export function AccountRing({ account }: { account: AccountSummary }) {
             <Link href="/dashboard/credits" className={`btn btn-primary ${s.full}`} onClick={() => setOpen(false)}>
               <Plus />
               {t.shell.recharge}
-            </Link>
-            <Link href="/dashboard/videos" className={s.item} onClick={() => setOpen(false)}>
-              <Film />
-              {t.shell.nav.videos}
             </Link>
             <Link href="/dashboard/credits" className={s.item} onClick={() => setOpen(false)}>
               <Coins />

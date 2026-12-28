@@ -9,12 +9,16 @@ import {
   findCreditPack,
   findSubscriptionPlan,
   planCredits,
+  STARTER_PACK,
+  welcomeBonus,
   type BillingInterval,
+  type CreditPack,
 } from "@/lib/credit-packs";
 import {
   activeSubscription,
   chargeSavedCard,
   createStripe,
+  firstPurchaseOffer,
   getOrCreateCustomer,
   savedCard,
   stripeEnabled,
@@ -49,6 +53,15 @@ async function origin() {
   );
 }
 
+// Ce qu'une recharge livre en plus : le bonus de bienvenue d'une première
+// recharge faite dans les 48 h. La recharge découverte ne se prend qu'une
+// fois, au premier achat : sinon retour à la page avec un message.
+async function purchaseBonus(userId: string, pack: CreditPack) {
+  const offer = await firstPurchaseOffer(userId);
+  if (pack.id === STARTER_PACK.id && !offer.first) redirect(`${PAGE}?error=starter`);
+  return offer.welcome ? welcomeBonus(pack) : 0;
+}
+
 // Ouvre la page de paiement Stripe pour un pack de crédits. La carte est
 // enregistrée pour les achats suivants et le paiement à l'usage. Les
 // crédits sont ajoutés au retour (voir page.tsx) et par le webhook.
@@ -56,6 +69,7 @@ export async function buyCredits(formData: FormData) {
   const pack = findCreditPack(formData.get("pack"));
   if (!pack || !stripeEnabled()) redirect(`${PAGE}?error=unavailable`);
   const user = await currentUser();
+  const bonus = await purchaseBonus(user.id, pack);
 
   const [t, locale, base] = await Promise.all([
     getDictionary().then((d) => d.creditsPage),
@@ -77,7 +91,7 @@ export async function buyCredits(formData: FormData) {
             currency: CREDIT_CURRENCY,
             unit_amount: pack.amount,
             product_data: {
-              name: fmt(t.productName, { credits: pack.credits }),
+              name: fmt(t.productName, { credits: pack.credits + bonus }),
             },
           },
         },
@@ -85,7 +99,7 @@ export async function buyCredits(formData: FormData) {
       // Carte gardée pour payer ensuite sans la ressaisir.
       payment_intent_data: { setup_future_usage: "off_session" },
       client_reference_id: user.id,
-      metadata: { user_id: user.id, pack_id: pack.id },
+      metadata: { user_id: user.id, pack_id: pack.id, ...(bonus ? { bonus_credits: String(bonus) } : {}) },
       success_url: successUrl(base, formData),
       cancel_url: `${base}${PAGE}`,
     });
@@ -153,6 +167,7 @@ export async function buyWithSavedCard(formData: FormData) {
   // Plus de carte : on repasse par la page de paiement.
   if (!customerId || !card) return buyCredits(formData);
 
+  const bonus = await purchaseBonus(user.id, pack);
   const t = await getDictionary();
   const result = await chargeSavedCard({
     userId: user.id,
@@ -160,7 +175,8 @@ export async function buyWithSavedCard(formData: FormData) {
     card,
     pack,
     kind: "oneclick",
-    description: fmt(t.creditsPage.productName, { credits: pack.credits }),
+    bonusCredits: bonus,
+    description: fmt(t.creditsPage.productName, { credits: pack.credits + bonus }),
     returnUrl: `${await origin()}${PAGE}`,
     idempotencyKey: `oneclick-${user.id}-${nonce}`,
   });

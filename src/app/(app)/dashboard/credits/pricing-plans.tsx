@@ -78,6 +78,20 @@ export function PricingPlans({ enabled, initialBilling }: { enabled: boolean; in
           }
         />
       </ul>
+
+      {/* Ce qui est compris est le même dans les deux abonnements : dit une
+          seule fois, sous les deux cartes. */}
+      <div className="mt-8 flex flex-col gap-x-8 gap-y-3 border-t border-line pt-6 lg:flex-row lg:items-baseline">
+        <p className="shrink-0 text-sm text-muted">{P.included}</p>
+        <ul className="flex flex-col gap-x-7 gap-y-2 text-[0.9375rem] sm:flex-row sm:flex-wrap">
+          {P.features.map((line) => (
+            <li key={line} className="flex items-center gap-2">
+              <Check className="size-4 shrink-0 text-muted" strokeWidth={2.5} />
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -137,47 +151,22 @@ function PlanCard({
         <form action={subscribe}>
           <input type="hidden" name="plan" value={plan.id} />
           <input type="hidden" name="interval" value={billing} />
-          <button type="submit" disabled={!enabled} className={`${s.subscribe} sheen`}>
+          {/* Un seul bouton rose à l'écran : celui de l'offre mise en avant.
+              L'autre est blanc. Dans le bouton, un seul chiffre : l'économie
+              en euros si elle existe, sinon le pourcentage. */}
+          <button type="submit" disabled={!enabled} className={popular ? `${s.subscribe} sheen` : `${s.subscribe} ${s.subscribeQuiet}`}>
             {S.subscribe}
             {pct > 0 && (
-              <span className={s.deal}>
-                {fmt(P.off, { pct })}
-                {saving > 0 && (
-                  <>
-                    <span aria-hidden className="opacity-50">·</span>
-                    {fmt(P.save, { amount: price(saving) })}
-                  </>
-                )}
-              </span>
+              <span className={s.deal}>{saving > 0 ? fmt(P.save, { amount: price(saving) }) : fmt(P.off, { pct })}</span>
             )}
           </button>
         </form>
       </div>
 
-      <div className="px-2 pt-6">
-        <p className="flex items-center gap-3 text-lg">
-          <span className="grid size-6 place-items-center rounded-full bg-text text-bg">
-            <Check className="size-3.5" strokeWidth={3} />
-          </span>
-          <span className="font-bold tabular-nums">
-            {fmt(billing === "year" ? S.creditsPerYear : S.creditsPerMonth, { credits: n(credits) })}
-          </span>
-        </p>
-
-        <div className="mt-5">
-          <p className="text-sm text-muted">{P.included}</p>
-          <ul className="mt-3 space-y-2.5 text-[0.9375rem]">
-            {P.features.map((line) => (
-              <li key={line} className="flex items-center gap-3">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full border border-line-strong">
-                  <Check className="size-3" strokeWidth={3} />
-                </span>
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      {/* Ce qui distingue les deux offres : les crédits. */}
+      <p className="px-2 pt-5 text-lg font-bold tabular-nums">
+        {fmt(billing === "year" ? S.creditsPerYear : S.creditsPerMonth, { credits: n(credits) })}
+      </p>
     </li>
   );
 }

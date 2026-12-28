@@ -11,7 +11,7 @@ import { listSwapHistory } from "../swap-history";
 import { Studio, type Job } from "./studio";
 
 export const metadata: Metadata = {
-  title: "Studio — TwinPost", // Même nom dans les trois langues.
+  title: "Swap — TwinPost", // Même nom dans les trois langues.
 };
 
 // Le découpage du clip, le suivi des plans et le montage passent par les
@@ -26,7 +26,7 @@ function stalePendingBefore() {
 }
 
 export default async function GeneratePage(props: PageProps<"/dashboard/generate">) {
-  // ?v= : remplacement en cours rouvert depuis Mes vidéos ; ?reuse= : rendu à
+  // ?v= : remplacement en cours rouvert par son lien ; ?reuse= : rendu à
   // reprendre dans le studio ; ?influencer= : personnage créé sur la page
   // Influenceur IA, posé comme image du personnage.
   const { v, reuse, influencer } = await props.searchParams;

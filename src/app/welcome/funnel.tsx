@@ -9,7 +9,7 @@ import { loadDraft } from "@/app/(app)/dashboard/generate/draft";
 import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import {
-  CREDIT_PACKS,
+  STARTER_PACK,
   formatPrice,
   planCredits,
   subscriptionMonthly,
@@ -51,9 +51,6 @@ function stepsFor(goal: Goal | undefined): Step[] {
 // Écrans larges (deux colonnes sur ordinateur) ; les questions restent
 // étroites.
 const WIDE: Step[] = ["intro", "plan"];
-
-// Le pack sans abonnement proposé sous l'offre recommandée.
-const STARTER_PACK = CREDIT_PACKS[0];
 
 export function Funnel({
   next: initialNext,

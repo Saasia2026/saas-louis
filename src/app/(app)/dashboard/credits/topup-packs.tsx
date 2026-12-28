@@ -4,13 +4,16 @@ import { ChevronsLeftRight } from "lucide-react";
 import { useState } from "react";
 import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import { WelcomeLine } from "@/app/welcome-countdown";
 import {
   SLIDER_PACKS,
+  STARTER_PACK,
   TOPUP_PACKS,
   formatPrice,
   packOff,
   packReference,
   per100,
+  welcomeBonus,
   type CreditPack,
 } from "@/lib/credit-packs";
 import { buyCredits, buyWithSavedCard } from "./actions";
@@ -23,8 +26,23 @@ const CARDS = [...TOPUP_PACKS].reverse();
 
 // Recharges : un curseur de 5 000 à 100 000 crédits, puis des cartes de 4 000
 // à 500. Prix barré = les mêmes crédits au tarif du pack de 500 ; la
-// réduction affichée est donc réelle.
-export function TopupPacks({ card, nonce, enabled }: { card: Card; nonce: string; enabled: boolean }) {
+// réduction affichée est donc réelle. `starter` : le compte n'a encore rien
+// acheté, la recharge découverte lui est proposée. `welcomeUntil` : fin de
+// l'offre de bienvenue (0 sans offre) ; chaque recharge affiche alors les
+// crédits en plus qu'elle livre, ajoutés au paiement (voir actions.ts).
+export function TopupPacks({
+  card,
+  nonce,
+  enabled,
+  starter = false,
+  welcomeUntil = 0,
+}: {
+  card: Card;
+  nonce: string;
+  enabled: boolean;
+  starter?: boolean;
+  welcomeUntil?: number;
+}) {
   const { t, locale } = useI18n();
   const P = t.creditsPage;
   const intl = INTL_LOCALES[locale];
@@ -32,18 +50,44 @@ export function TopupPacks({ card, nonce, enabled }: { card: Card; nonce: string
   const n = (x: number) => x.toLocaleString(intl);
   const [index, setIndex] = useState(0);
   const big = SLIDER_PACKS[index];
+  const W = t.welcomeOffer;
+  const bonus = (p: CreditPack) =>
+    welcomeUntil ? (
+      <p className="mt-1.5 text-sm font-semibold tabular-nums">{fmt(W.bonus, { n: n(welcomeBonus(p)) })}</p>
+    ) : null;
 
   return (
     <div className="space-y-5">
+      {welcomeUntil > 0 && <WelcomeLine deadline={welcomeUntil} />}
+
+      {/* Première recharge : un petit prix pour essayer, une seule fois. */}
+      {starter && (
+        <div className="flex flex-wrap items-end justify-between gap-5 rounded-[1.75rem] border border-line bg-surface p-6 sm:p-7">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold">{W.starterTitle}</span>
+              <span className="text-faint">{W.starterOnce}</span>
+            </p>
+            <h3 className="mt-3 flex items-baseline gap-2">
+              <span className="font-headline text-3xl leading-none tabular-nums sm:text-4xl">{n(STARTER_PACK.credits)}</span>
+              <span className="text-base font-medium opacity-65">{t.common.credits}</span>
+            </h3>
+            {bonus(STARTER_PACK)}
+            <p className="mt-2 text-sm text-muted">{W.starterText}</p>
+          </div>
+          <div className="flex flex-wrap items-end gap-5">
+            <span className="font-headline text-3xl leading-none tabular-nums">{price(STARTER_PACK.amount)}</span>
+            <BuyButton pack={STARTER_PACK} card={card} nonce={nonce} enabled={enabled} />
+          </div>
+        </div>
+      )}
+
       {/* Grand format au curseur. */}
       <div className={c.big}>
         <video src="/demos/demo-11.mp4" poster="/demos/demo-11.jpg" muted loop autoPlay playsInline aria-hidden />
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`${c.badge} ${c.badgeSolid}`}>{P.bestValue}</span>
-              {packOff(big) > 0 && <span className={c.badge}>{fmt(P.off, { pct: packOff(big) })}</span>}
-            </div>
+            {packOff(big) > 0 && <span className={c.badge}>{fmt(P.off, { pct: packOff(big) })}</span>}
             <h3 className={`${c.bigTitle} mt-3`}>
               {n(big.credits)} <em>{t.common.credits}</em>
             </h3>
@@ -54,6 +98,7 @@ export function TopupPacks({ card, nonce, enabled }: { card: Card; nonce: string
               <span className={c.bigPrice}>{price(big.amount)}</span>
             </p>
             <p className={`${c.muted} mt-2 text-sm tabular-nums`}>{fmt(P.per100, { price: price(per100(big)) })}</p>
+            {bonus(big)}
           </div>
         </div>
 
@@ -82,39 +127,34 @@ export function TopupPacks({ card, nonce, enabled }: { card: Card; nonce: string
         </div>
       </div>
 
-      {/* Cartes de 4 000 à 500 crédits ; la plus grande mise en avant. */}
+      {/* Cartes de 4 000 à 500 crédits, toutes au même niveau : la seule offre
+          mise en avant sur la page est l'abonnement Pro. */}
       <ul className="grid gap-5 md:grid-cols-2">
-        {CARDS.map((pack, i) => {
-          const featured = i === 0;
+        {CARDS.map((pack) => {
           const off = packOff(pack);
           return (
-            <li
-              key={pack.id}
-              className={`flex flex-col rounded-[1.75rem] border p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-7 ${
-                featured ? "border-transparent bg-text text-bg" : "border-line bg-surface"
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h3 className="font-headline text-3xl leading-none tabular-nums sm:text-4xl">
-                  {n(pack.credits)} <span className="text-shine text-inherit">{t.common.credits}</span>
-                </h3>
-                {off > 0 && (
-                  <span className={`rounded-full border px-2 py-0.5 text-xs font-bold tabular-nums ${featured ? "border-bg/30" : "border-line-strong"}`}>
-                    {fmt(P.off, { pct: off })}
-                  </span>
-                )}
-              </div>
+            <li key={pack.id} className="flex flex-col rounded-[1.75rem] border border-line bg-surface p-6 sm:p-7">
+              {/* Le nombre seul en grand ; l'italique reste aux titres. */}
+              <h3 className="flex items-baseline gap-2">
+                <span className="font-headline text-3xl leading-none tabular-nums sm:text-4xl">{n(pack.credits)}</span>
+                <span className="text-base font-medium opacity-65">{t.common.credits}</span>
+              </h3>
+              {/* Prix, prix de référence et réduction : les trois ensemble. */}
               <div className="mt-8 flex flex-wrap items-end justify-between gap-4 sm:mt-auto sm:pt-10">
                 <div>
-                  <p className="flex items-baseline gap-2.5">
+                  <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-headline text-3xl leading-none tabular-nums">{price(pack.amount)}</span>
                     {off > 0 && (
-                      <span className="font-headline text-xl line-through decoration-2 opacity-45">{price(packReference(pack))}</span>
+                      <>
+                        <span className="font-headline text-xl line-through decoration-2 opacity-45">{price(packReference(pack))}</span>
+                        <span className="text-sm font-bold tabular-nums">{fmt(P.off, { pct: off })}</span>
+                      </>
                     )}
                   </p>
                   <p className="mt-1.5 text-sm tabular-nums opacity-65">{fmt(P.per100, { price: price(per100(pack)) })}</p>
+                  {bonus(pack)}
                 </div>
-                <BuyButton pack={pack} card={card} nonce={nonce} enabled={enabled} inverted={featured} />
+                <BuyButton pack={pack} card={card} nonce={nonce} enabled={enabled} />
               </div>
             </li>
           );
@@ -176,16 +216,14 @@ function Slider({
 }
 
 // Achat : en un clic avec la carte enregistrée, sinon page de paiement Stripe.
-// `light` : sur la carte sombre de la grande recharge ; `inverted` : sur la
-// carte claire mise en avant ; `block` : pleine largeur, dans la fenêtre
-// d'offre (promo-dialog.tsx).
+// `light` : sur la carte sombre de la grande recharge ; `block` : pleine
+// largeur, dans la fenêtre d'offre (promo-dialog.tsx).
 export function BuyButton({
   pack,
   card,
   nonce,
   enabled,
   light = false,
-  inverted = false,
   block = false,
 }: {
   pack: CreditPack;
@@ -193,7 +231,6 @@ export function BuyButton({
   nonce: string;
   enabled: boolean;
   light?: boolean;
-  inverted?: boolean;
   block?: boolean;
 }) {
   const { t } = useI18n();
@@ -203,9 +240,7 @@ export function BuyButton({
     ? `${c.subscribe} sheen`
     : light
       ? c.buyLight
-      : inverted
-        ? "btn shrink-0 bg-bg px-6 py-3 text-base text-text hover:opacity-90"
-        : "btn btn-primary shrink-0 px-6 py-3 text-base";
+      : "btn btn-primary shrink-0 px-6 py-3 text-base";
   const other = block || light ? c.otherLight : "text-xs opacity-65 hover:opacity-100";
   if (!card) {
     return (

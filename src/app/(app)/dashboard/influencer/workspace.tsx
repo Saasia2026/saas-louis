@@ -104,7 +104,6 @@ export function InfluencerWorkspace({
   return (
     <>
       <header className={`${s.head} animate-fade-up`}>
-        <p className="eyebrow justify-center">{I.eyebrow}</p>
         <h1 className={s.title}>
           <TitleLines text={I.headline} />
         </h1>

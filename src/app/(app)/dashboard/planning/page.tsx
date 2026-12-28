@@ -98,7 +98,7 @@ export default async function PlanningPage(props: PageProps<"/dashboard/planning
 
   return (
     <div>
-      <PageHeader eyebrow={P.eyebrow} title={P.title} />
+      <PageHeader title={P.title} />
 
       {notice && (
         <p

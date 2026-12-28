@@ -42,6 +42,31 @@ export const SLIDER_PACKS: readonly CreditPack[] = [
 ];
 export const CREDIT_PACKS: readonly CreditPack[] = [...TOPUP_PACKS, ...SLIDER_PACKS];
 
+// Crédits offerts à l'inscription : de quoi créer quelques influenceurs IA
+// (2 crédits l'image), pas un rendu vidéo. Un rendu offert se reprendrait à
+// volonté en recréant un compte. Aligné avec le défaut de
+// profiles.credits_remaining.
+export const SIGNUP_CREDITS = 12;
+
+// Recharge découverte : le premier achat d'un compte, une seule fois (une
+// vidéo de 15 s en B-Effect 720p). Hors de CREDIT_PACKS : le tarif de
+// référence des réductions et du paiement à l'usage reste celui du pack de 500.
+export const STARTER_PACK: CreditPack = pack(150, 499, "basic");
+
+// Offre de bienvenue : des crédits en plus sur la première recharge, pendant
+// les 48 h qui suivent l'inscription. Vraie offre, vraie échéance : le bonus
+// est décidé et vérifié côté serveur (voir firstPurchaseOffer dans stripe.ts).
+export const WELCOME_OFFER_HOURS = 48;
+export const WELCOME_BONUS_PERCENT = 20;
+
+export function welcomeBonus(p: CreditPack) {
+  return Math.round((p.credits * WELCOME_BONUS_PERCENT) / 100);
+}
+
+export function welcomeDeadline(createdAt: string) {
+  return Date.parse(createdAt) + WELCOME_OFFER_HOURS * 3_600_000;
+}
+
 // Packs de l'ancienne grille : plus en vente, encore reconnus pour créditer
 // un paiement lancé avant le changement.
 const LEGACY_PACKS: readonly CreditPack[] = [
@@ -51,7 +76,7 @@ const LEGACY_PACKS: readonly CreditPack[] = [
 ];
 
 export function findCreditPack(id: unknown): CreditPack | undefined {
-  return [...CREDIT_PACKS, ...LEGACY_PACKS].find((p) => p.id === id);
+  return [STARTER_PACK, ...CREDIT_PACKS, ...LEGACY_PACKS].find((p) => p.id === id);
 }
 
 export type SubscriptionPlan = {

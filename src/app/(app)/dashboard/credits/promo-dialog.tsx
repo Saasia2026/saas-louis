@@ -7,8 +7,8 @@ import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import type { Promo } from "@/app/offers";
 import {
-  CREDIT_PACKS,
   SUBSCRIPTION_PLANS,
+  findCreditPack,
   formatPrice,
   packMonthlyEquivalent,
   packOff,
@@ -18,6 +18,7 @@ import {
   subscriptionMonthly,
   subscriptionOff,
   subscriptionYearlySaving,
+  welcomeBonus,
 } from "@/lib/credit-packs";
 import { subscribe } from "./actions";
 import c from "./credits.module.css";
@@ -41,11 +42,14 @@ export function PromoDialog({
   card,
   nonce,
   enabled,
+  welcome = false,
 }: {
   promo: Promo;
   card: Card;
   nonce: string;
   enabled: boolean;
+  // Offre de bienvenue en cours : la recharge livre son bonus.
+  welcome?: boolean;
 }) {
   const { t, locale } = useI18n();
   const P = t.creditsPage;
@@ -58,7 +62,7 @@ export function PromoDialog({
 
   const { target } = promo;
   const plan = target.kind === "plan" ? SUBSCRIPTION_PLANS.find((p) => p.id === target.planId) : undefined;
-  const pack = target.kind === "pack" ? CREDIT_PACKS.find((p) => p.id === target.packId) : undefined;
+  const pack = target.kind === "pack" ? findCreditPack(target.packId) : undefined;
   const shown = open && Boolean(plan || pack);
 
   useEffect(() => {
@@ -173,7 +177,11 @@ export function PromoDialog({
                 </div>
                 <div className={s.dealRow}>
                   <p className={s.sub}>{P.topupsNoExpiry}</p>
-                  <p className={s.sub}>{fmt(P.per100, { price: price(per100(pack)) })}</p>
+                  <p className={s.sub}>
+                    {welcome
+                      ? fmt(t.welcomeOffer.bonus, { n: n(welcomeBonus(pack)) })
+                      : fmt(P.per100, { price: price(per100(pack)) })}
+                  </p>
                 </div>
               </div>
               <BuyButton pack={pack} card={card} nonce={nonce} enabled={enabled} block />

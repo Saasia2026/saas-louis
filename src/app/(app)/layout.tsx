@@ -4,6 +4,7 @@ import { AccountRing } from "@/app/account-ring";
 import { LanguageSwitcher } from "@/app/language-switcher";
 import { OfferPopup } from "@/app/offer-popup";
 import { offersFor } from "@/app/offers";
+import { WelcomeCountdown } from "@/app/welcome-countdown";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { getAccountSummary } from "@/lib/account-summary";
 import h from "./app-bar.module.css";
@@ -54,7 +55,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="mx-auto max-w-7xl">{children}</div>
       </main>
       </div>
-      <OfferPopup offers={offersFor(t, locale, true)} />
+      {/* Compte de moins de 48 h sans achat : le bandeau de l'offre de
+          bienvenue, avec sa vraie échéance, à la place des pop-ups. */}
+      {account.welcomeUntil ? (
+        <WelcomeCountdown deadline={account.welcomeUntil} href="/dashboard/credits?promo=welcome" />
+      ) : (
+        <OfferPopup offers={offersFor(t, locale, true)} />
+      )}
     </div>
   );
 }

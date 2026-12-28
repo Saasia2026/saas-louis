@@ -18,9 +18,13 @@ const nextConfig: NextConfig = {
     "/api/swap/webhook": ["./node_modules/ffmpeg-static/ffmpeg*"],
     "/api/swap/tick": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
-  // La page Viralité n'existe plus : ses anciens liens mènent au studio.
+  // Les pages Viralité et Mes vidéos n'existent plus : leurs anciens liens
+  // mènent au studio (les vidéos y sont dans l'onglet Historique).
   async redirects() {
-    return [{ source: "/dashboard/viral", destination: "/dashboard/generate", permanent: false }];
+    return [
+      { source: "/dashboard/viral", destination: "/dashboard/generate", permanent: false },
+      { source: "/dashboard/videos", destination: "/dashboard/generate", permanent: false },
+    ];
   },
 };
 
