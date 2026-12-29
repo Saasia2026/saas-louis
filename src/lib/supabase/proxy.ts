@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/safe-next-path";
 import type { Database } from "./database.types";
 
 // Rafraîchit la session Supabase à chaque requête et redirige selon l'état
@@ -46,9 +47,12 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (isLoggedIn && pathname === "/login") {
+    // Déjà connecté : on va quand même à la page demandée.
+    const target = new URL(safeNextPath(request.nextUrl.searchParams.get("next")), request.url);
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    url.search = "";
+    url.pathname = target.pathname.startsWith("/login") ? "/dashboard" : target.pathname;
+    url.search = target.search;
+    url.hash = target.hash;
     return redirectWithCookies(url, response);
   }
 

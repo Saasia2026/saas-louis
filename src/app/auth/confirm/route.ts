@@ -41,7 +41,19 @@ export async function GET(request: NextRequest) {
     url.hash = target.hash;
   } else {
     url.pathname = "/login";
-    url.searchParams.set("error", "lien_invalide");
+    url.searchParams.set("error", failureReason(searchParams.get("flow"), Boolean(code)));
+    if (next !== "/auth/password") url.searchParams.set("next", next);
   }
   return NextResponse.redirect(url);
+}
+
+// Dit au visiteur ce qui s'est vraiment passé, pour qu'il sache quoi faire.
+function failureReason(flow: string | null, hasCode: boolean) {
+  if (flow === "google") return "google";
+  if (flow === "reset") return "reset_navigateur";
+  // Un ?code= prouve que Supabase a validé l'adresse. L'échange échoue quand
+  // le lien s'ouvre dans un autre navigateur que celui de l'inscription
+  // (appli mail sur téléphone) : le compte est actif, il reste à se connecter.
+  if (flow === "signup") return hasCode ? "compte_confirme" : "lien_utilise";
+  return "lien_invalide";
 }
