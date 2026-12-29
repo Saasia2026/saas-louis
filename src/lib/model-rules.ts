@@ -201,10 +201,12 @@ export function clipProblem(model: CatalogModel, seconds: number[]): "too_short"
   return seconds.reduce((a, b) => a + b, 0) > limits.total + 0.5 ? "too_long" : null;
 }
 
-// Références de Muse Video : aucun champ n'est obligatoire à lui seul, mais
-// l'API veut au moins une image, une vidéo ou un son.
+// Références de Muse Video et Seedance 2.6 : aucun champ n'est obligatoire à
+// lui seul, mais l'API veut au moins une image, une vidéo ou un son.
+const ANY_MEDIA = new Set(["meta/muse-video-2.0", "bytedance/seedance-2.6", "bytedance/seedance-2.6/flash"]);
+
 export function needsAnyMedia(model: CatalogModel) {
-  return model.family === "meta/muse-video-2.0" && model.variant === "reference";
+  return ANY_MEDIA.has(model.family) && model.variant === "reference";
 }
 
 // Les champs qui attendent un clip (pour mesurer sa durée côté serveur).

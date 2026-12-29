@@ -2767,6 +2767,902 @@
   ]
  },
  {
+  "id": "bytedance/seedance-2.6/flash/image-to-video",
+  "family": "bytedance/seedance-2.6/flash",
+  "name": "Seedance 2.6 Flash",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.24,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/flash/reference-to-video",
+  "family": "bytedance/seedance-2.6/flash",
+  "name": "Seedance 2.6 Flash",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 5
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.24,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.24,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/flash/text-to-video",
+  "family": "bytedance/seedance-2.6/flash",
+  "name": "Seedance 2.6 Flash",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.24,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/flash/video-edit",
+  "family": "bytedance/seedance-2.6/flash",
+  "name": "Seedance 2.6 Flash",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 4
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.24,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/flash/video-extend",
+  "family": "bytedance/seedance-2.6/flash",
+  "name": "Seedance 2.6 Flash",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "extend",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 5
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 10
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 4
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.12,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.24,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/image-to-video",
+  "family": "bytedance/seedance-2.6",
+  "name": "Seedance 2.6",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "image",
+  "page": "video",
+  "fields": [
+   {
+    "key": "image_url",
+    "required": true,
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "end_image_url",
+    "kind": "media",
+    "media": "image",
+    "max": 1
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.2647,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.6518,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 1.1052,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/reference-to-video",
+  "family": "bytedance/seedance-2.6",
+  "name": "Seedance 2.6",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "reference",
+  "page": "video",
+  "fields": [
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 10
+   },
+   {
+    "key": "prompt",
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.2647,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.6518,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 1.1052,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "has_video_input": "false"
+    }
+   },
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p",
+     "has_video_input": "true"
+    }
+   },
+   {
+    "a": 1.2309,
+    "u": "s",
+    "c": {
+     "resolution": "4k",
+     "has_video_input": "true"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/text-to-video",
+  "family": "bytedance/seedance-2.6",
+  "name": "Seedance 2.6",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "text",
+  "page": "video",
+  "fields": [
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "aspect_ratio",
+    "kind": "enum",
+    "options": [
+     "16:9",
+     "4:3",
+     "1:1",
+     "3:4",
+     "9:16",
+     "21:9"
+    ],
+    "default": "16:9"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.2647,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.6518,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 1.1052,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/video-edit",
+  "family": "bytedance/seedance-2.6",
+  "name": "Seedance 2.6",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "edit",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 9
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 1.2309,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bytedance/seedance-2.6/video-extend",
+  "family": "bytedance/seedance-2.6",
+  "name": "Seedance 2.6",
+  "maker": "ByteDance",
+  "output": "video",
+  "variant": "extend",
+  "page": "video-edit",
+  "fields": [
+   {
+    "key": "video_url",
+    "required": true,
+    "kind": "media",
+    "media": "video",
+    "max": 1
+   },
+   {
+    "key": "audio_urls",
+    "kind": "media",
+    "media": "audio",
+    "max": 10
+   },
+   {
+    "key": "image_urls",
+    "kind": "media",
+    "media": "image",
+    "max": 30
+   },
+   {
+    "key": "video_urls",
+    "kind": "media",
+    "media": "video",
+    "max": 9
+   },
+   {
+    "key": "prompt",
+    "required": true,
+    "kind": "prompt"
+   },
+   {
+    "key": "duration",
+    "kind": "int",
+    "min": 4,
+    "max": 30,
+    "default": 5
+   },
+   {
+    "key": "resolution",
+    "kind": "enum",
+    "options": [
+     "720p",
+     "1080p"
+    ],
+    "default": "720p"
+   },
+   {
+    "key": "bitrate_mode",
+    "kind": "enum",
+    "options": [
+     "standard",
+     "high"
+    ],
+    "default": "high"
+   },
+   {
+    "key": "generate_audio",
+    "kind": "bool",
+    "default": true
+   }
+  ],
+  "prices": [
+   {
+    "a": 0.3264,
+    "u": "s",
+    "c": {
+     "resolution": "720p"
+    }
+   },
+   {
+    "a": 0.7858,
+    "u": "s",
+    "c": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "a": 1.2309,
+    "u": "s",
+    "c": {
+     "resolution": "4k"
+    }
+   }
+  ]
+ },
+ {
   "id": "bytedance/seedream/v5.0/pro/edit",
   "family": "bytedance/seedream/v5.0/pro",
   "name": "Seedream 5.0 Pro",
