@@ -15,6 +15,8 @@ export type AuthStep = "email" | "password" | "create" | "google" | "forgot" | "
 export type AuthState = { error?: string; message?: string; step?: AuthStep };
 
 const MIN_PASSWORD_LENGTH = 8;
+// Longueur réglée dans Supabase (Email > Email OTP Length).
+const CODE_PATTERN = /^\d{6}$/;
 
 function readEmail(formData: FormData) {
   return String(formData.get("email") ?? "").trim().toLowerCase();
@@ -69,7 +71,14 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    if (error.code === "email_not_confirmed") return { step: "confirm", error: t.errors.notConfirmed };
+    // Inscription laissée en route : un nouveau code part tout de suite.
+    if (error.code === "email_not_confirmed") {
+      const sent = await sendSignupCode(supabase, email, safeNextPath(formData.get("next")));
+      // Refus car un code est parti il y a moins d'une minute : il est encore
+      // bon, rien à signaler.
+      if (!sent || /security purposes/i.test(sent.message)) return { step: "confirm" };
+      return { step: "confirm", error: isEmailLimit(sent) ? t.errors.emailLimit : t.errors.resetFailed };
+    }
     if (error.code === "over_request_rate_limit" || error.status === 429) return { error: t.errors.tooMany };
     if (error.code === "invalid_credentials" || error.status === 400) return { error: t.errors.wrong };
     // Panne du service d'authentification (quota dépassé, indisponibilité).
@@ -124,6 +133,36 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   return { step: "confirm" };
 }
 
+async function sendSignupCode(supabase: Awaited<ReturnType<typeof createClient>>, email: string, next: string) {
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: await confirmUrl(next, "signup") },
+  });
+  return error;
+}
+
+// Code à 6 chiffres reçu par email : active le compte et ouvre la session
+// dans la même page.
+export async function verifyCode(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = readEmail(formData);
+  const token = String(formData.get("token") ?? "").replace(/\s/g, "");
+  const t = (await getDictionary()).login;
+  if (!email || !CODE_PATTERN.test(token)) return { error: t.errors.badCode };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error) {
+    if (error.status === 429) return { error: t.errors.tooMany };
+    if (error.code === "otp_expired" || error.status === 403) return { error: t.errors.badCode };
+    console.error("verifyOtp", error.code, error.status);
+    return { error: t.errors.verifyFailed };
+  }
+
+  await claimRefCode(supabase);
+  redirect(safeNextPath(formData.get("next")));
+}
+
 // Renvoie l'email qui active le compte.
 export async function resendConfirmation(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = readEmail(formData);
@@ -131,11 +170,7 @@ export async function resendConfirmation(_prev: AuthState, formData: FormData): 
   if (!email) return { error: t.errors.badEmail };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resend({
-    type: "signup",
-    email,
-    options: { emailRedirectTo: await confirmUrl(safeNextPath(formData.get("next")), "signup") },
-  });
+  const error = await sendSignupCode(supabase, email, safeNextPath(formData.get("next")));
   if (error) return { error: isEmailLimit(error) ? t.errors.emailLimit : t.errors.resetFailed };
   return { message: t.resent };
 }

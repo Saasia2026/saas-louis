@@ -1,7 +1,8 @@
 <!--
   Modèle Supabase « Confirm signup » (Authentication > Emails > Templates).
   À coller tel quel dans le corps du modèle. Objet conseillé :
-  « Confirme ton adresse — Owarde ».
+  « {{ .Token }} : ton code Owarde ».
+  La page de connexion attend 6 chiffres : régler « Email OTP Length » sur 6.
   Au style du site : fond noir, le nom en capitales larges, un titre en deux
   temps, un bouton blanc. Rien que du HTML en ligne, lu par tous les clients.
 -->
@@ -27,14 +28,17 @@
             </tr>
             <tr>
               <td style="padding-top:20px;font-size:15px;line-height:1.55;color:rgba(255,255,255,0.74);">
-                Confirme ton adresse pour ouvrir le studio et recevoir tes crédits offerts.
+                Entre ce code sur la page d'inscription pour ouvrir le studio et recevoir tes crédits offerts.
               </td>
             </tr>
             <tr>
               <td style="padding-top:32px;">
-                <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 28px;border-radius:999px;background:#ffffff;color:#0c0c10;font-size:15px;font-weight:700;text-decoration:none;">
-                  Confirmer mon adresse
-                </a>
+                <span style="display:inline-block;padding:18px 28px;border-radius:16px;background:#ffffff;color:#0c0c10;font-size:34px;line-height:1;font-weight:800;letter-spacing:8px;">{{ .Token }}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-top:20px;font-size:13px;line-height:1.5;color:rgba(255,255,255,0.5);">
+                Page fermée ? <a href="{{ .ConfirmationURL }}" style="color:#ffffff;">Active ton compte avec ce lien</a>.
               </td>
             </tr>
             <tr>

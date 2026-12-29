@@ -2,7 +2,7 @@
 
 import { Eye, EyeOff, MailCheck } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import {
@@ -12,12 +12,15 @@ import {
   signIn,
   signInWithGoogle,
   signUp,
+  verifyCode,
   type AuthState,
   type AuthStep,
 } from "./actions";
 
 // Délai imposé par Supabase entre deux emails à la même adresse.
 const RESEND_DELAY = 60;
+// Même longueur que dans actions.ts et dans les réglages Supabase.
+const CODE_LENGTH = 6;
 
 type Action = (prev: AuthState, formData: FormData) => Promise<AuthState>;
 
@@ -59,7 +62,7 @@ export function AuthForm({
     create: [L.createTitle, freeCredits],
     google: [L.googleTitle, L.googleIntro],
     forgot: [L.forgotTitle, L.forgotIntro],
-    confirm: [L.checkTitle, L.confirmIntro],
+    confirm: [L.codeTitle, L.confirmIntro],
     reset: [L.checkTitle, L.resetIntro],
   };
   const [title, intro] = heads[step];
@@ -263,10 +266,12 @@ function ForgotStep({ email, go, initialError }: StepProps) {
 }
 
 function ConfirmStep({ email, next, go, initialError }: StepProps) {
-  const [state, formAction, pending] = useStepAction(resendConfirmation, go, initialError);
-  // Compte non activé retrouvé à la connexion (initialError) : aucun email
-  // ne vient de partir, on peut en demander un tout de suite.
+  const [state, formAction, pending] = useStepAction(verifyCode, go);
+  const [sent, resendAction, resending] = useStepAction(resendConfirmation, go, initialError);
+  const [code, setCode] = useState("");
+  // Envoi refusé (initialError) : on peut réessayer tout de suite.
   const [wait, setWait] = useState(initialError ? 0 : RESEND_DELAY);
+  const formRef = useRef<HTMLFormElement>(null);
   const { t } = useI18n();
 
   useEffect(() => {
@@ -275,18 +280,69 @@ function ConfirmStep({ email, next, go, initialError }: StepProps) {
     return () => clearTimeout(id);
   }, [wait]);
 
+  // Sixième chiffre tapé ou code collé : la vérification part toute seule.
+  useEffect(() => {
+    if (code.length === CODE_LENGTH) formRef.current?.requestSubmit();
+  }, [code]);
+
   return (
-    <form action={formAction} onSubmit={() => setWait(RESEND_DELAY)} className="flex flex-col gap-3">
-      <Hidden email={email} next={next} />
-      <p className="text-center text-sm text-muted">{t.login.spam}</p>
-      <Feedback state={state} />
-      <button type="button" onClick={() => go("password")} className="btn btn-accent w-full py-3.5 text-base">
-        {t.login.confirmed}
-      </button>
-      <button type="submit" disabled={pending || wait > 0} className="btn btn-secondary w-full py-3.5">
-        {pending ? t.login.wait : wait > 0 ? fmt(t.login.resendIn, { s: wait }) : t.login.resend}
-      </button>
-    </form>
+    <>
+      <form ref={formRef} action={formAction} className="flex flex-col gap-3">
+        <Hidden email={email} next={next} />
+        <CodeField value={code} onChange={setCode} invalid={Boolean(state.error) && !pending} />
+        <Feedback state={pending ? {} : state} />
+        <Submit pending={pending}>{t.login.verify}</Submit>
+      </form>
+      <form action={resendAction} onSubmit={() => setWait(RESEND_DELAY)} className="mt-4 flex flex-col items-center gap-1 text-center">
+        <Hidden email={email} next={next} />
+        <Feedback state={sent} />
+        <p className="text-sm text-muted">{t.login.spam}</p>
+        <button
+          type="submit"
+          disabled={resending || wait > 0}
+          className="py-2 text-sm underline hover:text-text disabled:text-muted disabled:no-underline"
+        >
+          {resending ? t.login.wait : wait > 0 ? fmt(t.login.resendIn, { s: wait }) : t.login.resend}
+        </button>
+      </form>
+    </>
+  );
+}
+
+// Un seul vrai champ, posé sur six cases dessinées : coller, effacer et le
+// remplissage automatique du téléphone marchent sans code en plus.
+function CodeField({ value, onChange, invalid }: { value: string; onChange: (v: string) => void; invalid: boolean }) {
+  const { t } = useI18n();
+  const active = Math.min(value.length, CODE_LENGTH - 1);
+
+  return (
+    <div className="group relative">
+      <div aria-hidden className="grid grid-cols-6 gap-2">
+        {Array.from({ length: CODE_LENGTH }, (_, i) => (
+          <span
+            key={i}
+            className={`grid h-14 place-items-center rounded-[0.875rem] border bg-surface-2 text-2xl font-semibold tabular-nums ${
+              invalid ? "border-danger" : "border-line"
+            } ${i === active ? "group-focus-within:border-text" : ""}`}
+          >
+            {value[i] ?? ""}
+          </span>
+        ))}
+      </div>
+      <input
+        type="text"
+        name="token"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        autoFocus
+        required
+        aria-label={t.login.codeLabel}
+        aria-invalid={invalid}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH))}
+        className="absolute inset-0 size-full cursor-text opacity-0"
+      />
+    </div>
   );
 }
 
