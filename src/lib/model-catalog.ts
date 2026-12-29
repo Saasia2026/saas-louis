@@ -28,6 +28,8 @@ export function modelsForPage(page: CreatePage) {
 const FEATURED = [
   "alibaba/happy-wan",
   "alibaba/happy-wan-prime",
+  "bytedance/seedance-2.6",
+  "bytedance/seedance-2.6/flash",
   "bytedance/seedance-2.5",
   "sand/magi-2",
   "kling-video/v4.5-preview",

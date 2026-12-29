@@ -30,6 +30,8 @@ const FAMILIES = {
   "alibaba/wan-3.0": "Wan 3.0",
   "bytedance/seedance-2.0": "Seedance 2.0",
   "bytedance/seedance-2.5": "Seedance 2.5",
+  "bytedance/seedance-2.6": "Seedance 2.6",
+  "bytedance/seedance-2.6/flash": "Seedance 2.6 Flash",
   "bytedance/seedream/v5.0/pro": "Seedream 5.0 Pro",
   "higgsfield-ai/soul": "Soul",
   "higgsfield-ai/soul/v2": "Soul 2",
@@ -205,6 +207,16 @@ function pageOf(output, variant) {
   return "video";
 }
 
+// Réglages de Seedance 2.6 laissés de côté : le bucket « generations » refuse
+// le .mov et les fichiers de plus de 100 Mo (la 4K peut les dépasser), et le
+// rendu payé resterait bloqué « en cours ». À rouvrir avec le bucket.
+function storable(slug, fields) {
+  if (!slug.startsWith("bytedance/seedance-2.6/")) return fields;
+  return fields
+    .filter((f) => f.key !== "output_format")
+    .map((f) => (f.key === "resolution" ? { ...f, options: f.options.filter((o) => o !== "4k") } : f));
+}
+
 const models = [];
 for (const m of raw) {
   if (SKIP.test(m.slug)) continue;
@@ -222,7 +234,7 @@ for (const m of raw) {
     output,
     variant,
     page: pageOf(output, variant),
-    fields: fieldsOf(m.schema),
+    fields: storable(m.slug, fieldsOf(m.schema)),
     prices: pricesOf(m.options),
   });
 }
