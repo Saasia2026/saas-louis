@@ -207,9 +207,8 @@ function pageOf(output, variant) {
   return "video";
 }
 
-// Réglages de Seedance 2.6 laissés de côté : le bucket « generations » refuse
-// le .mov et les fichiers de plus de 100 Mo (la 4K peut les dépasser), et le
-// rendu payé resterait bloqué « en cours ». À rouvrir avec le bucket.
+// Réglages de Seedance 2.6 laissés de côté : la 4K et le .mov. Le bucket
+// « generations » les accepte depuis (500 Mo au plus) : à ouvrir si voulu.
 function storable(slug, fields) {
   if (!slug.startsWith("bytedance/seedance-2.6/")) return fields;
   return fields
