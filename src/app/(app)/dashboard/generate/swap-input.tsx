@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/provider";
 import {
   GENJUTSU_MIN_SECONDS,
   SWAP_IMAGE_TYPES,
+  SWAP_PROMPT_MAX,
   SWAP_INPUTS_BUCKET,
   SWAP_MAX_BYTES,
 } from "@/lib/generation";
@@ -632,6 +633,7 @@ function PromptBox({
   images: SwapFile[];
   hasVideo: boolean;
 }) {
+  const { t } = useI18n();
   const area = useRef<HTMLTextAreaElement>(null);
   // Mot « @… » en cours de frappe juste avant le curseur, et sa position.
   const [mention, setMention] = useState<{ query: string; at: number } | null>(null);
@@ -689,11 +691,20 @@ function PromptBox({
             setMention(null);
           }
         }}
-        maxLength={1000}
+        maxLength={SWAP_PROMPT_MAX}
         rows={2}
         placeholder={placeholder}
         className={b.input}
       />
+      {/* Le compteur n'apparaît qu'à l'approche de la limite. */}
+      {value.length > SWAP_PROMPT_MAX * 0.8 && (
+        <p className={b.count}>
+          {fmt(t.studioBar.promptCount, {
+            n: value.length.toLocaleString(),
+            max: SWAP_PROMPT_MAX.toLocaleString(),
+          })}
+        </p>
+      )}
       {mention && options.length > 0 && (
         <ul role="listbox" className={b.mentions}>
           {options.map((o, i) => (

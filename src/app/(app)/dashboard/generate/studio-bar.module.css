@@ -236,7 +236,7 @@
 .input {
   width: 100%;
   min-height: 40px;
-  max-height: 180px;
+  max-height: min(62vh, 640px);
   padding: 8px 6px 4px;
   border: 0;
   outline: none;
@@ -485,6 +485,13 @@
 /* Le prompt et la liste des @image1… proposés en tapant « @ ». */
 .promptWrap {
   position: relative;
+}
+.promptWrap .count {
+  padding: 0 6px 2px;
+  color: rgb(255 255 255 / 0.5);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 .mentions {
   position: absolute;
