@@ -11,15 +11,18 @@ import {
   GENJUTSU_MIN_SECONDS,
   DEFAULT_GENJUTSU_MODEL,
   DEFAULT_SWAP_QUALITY,
-  GENJUTSU_LIGHT_MAX_SECONDS,
   RESTYLE_MAX_IMAGES,
   genjutsuSettingsOf,
   isGenjutsuModel,
   isSwapQuality,
   type GenjutsuModel,
   type SwapQuality,
+  museSeconds,
   photosPerCharacter,
+  swapBackend,
   swapCredits,
+  swapModelMaxSeconds,
+  swapModelQualities,
   swapShotCredits,
   type AspectRatio,
   type SwapEngine,
@@ -46,14 +49,16 @@ import { createClient } from "@/lib/supabase/server";
 import {
   advanceSwap,
   cancelSwap as cancelSwapGeneration,
+  prepareMuseClip,
   probeVideo,
   trimClip,
   type SwapMetadata,
   type SwapPart,
 } from "@/lib/swap";
 
-// Le clip déposé, envoyé chez Higgsfield tel quel : ni découpe ni
-// réencodage, Genjutsu lit lui-même les vidéos de téléphone (2026-11-08).
+// Le clip déposé, envoyé chez Higgsfield tel quel pour Genjutsu : ni découpe
+// ni réencodage, Genjutsu lit lui-même les vidéos de téléphone (2026-11-08).
+// Muse reçoit, lui, le passage réencodé à la seconde pleine (prepareMuseClip).
 // Le dépôt Higgsfield n'accepte que le type video/mp4 (422 sur
 // video/quicktime, 2026-11-08) : toute vidéo est déclarée ainsi, le fichier
 // restant intact. Un .mov d'iPhone a le même conteneur qu'un .mp4, et
@@ -96,12 +101,12 @@ async function uploadMannequinSheet(admin: ReturnType<typeof createAdminClient>,
 }
 
 // Remplacement de personnage. Le clip et les photos sont déjà déposés dans
-// swap-inputs par le navigateur. On mesure le clip, on le contrôle et on le
-// découpe en séquences (rien n'est débité si le contrôle le refuse), on
-// débite, puis chaque séquence passe par Genjutsu : une fois par défaut, ou
-// deux en haute fidélité, où les personnes deviennent d'abord des mannequins
-// neutres, puis les mannequins les personnages (voir advanceParts dans
-// swap.ts). Un à trois personnages.
+// swap-inputs par le navigateur. On mesure le clip, on le découpe au passage
+// choisi, on débite, puis le passage passe par le modèle choisi : Muse Video
+// 2.0 (B-Effect) ou Genjutsu Light (B-Effect 2.0), une fois par défaut, ou
+// deux en haute fidélité (B-Effect 2.0 seulement), où les personnes
+// deviennent d'abord des mannequins neutres, puis les mannequins les
+// personnages (voir advanceParts dans swap.ts). Un à huit personnages.
 export async function startSwap(input: {
   videoPath: string;
   // Chaque personnage, ses autres photos (visage, profil…) et qui il
@@ -115,10 +120,12 @@ export async function startSwap(input: {
   presetId?: string;
   // Rendu en 1080p (ancien réglage, remplacé par `quality`).
   hd?: boolean;
-  // Genjutsu (Light chez Higgsfield) ou Genjutsu Max, et qualité du rendu.
+  // B-Effect (standard, Muse) ou B-Effect 2.0 (max, Genjutsu Light), et
+  // qualité du rendu (720p seulement en B-Effect).
   model?: GenjutsuModel;
   quality?: SwapQuality;
-  // Haute fidélité : méthode du mannequin, deux passes, au double du prix.
+  // Haute fidélité : méthode du mannequin, deux passes, au double du prix
+  // (B-Effect 2.0 seulement).
   vessel?: boolean;
   // Changement de décor : photo du lieu déposée par le créateur. La scène est
   // reconstruite dans ce décor (Motion Transfer). Absente : le décor du clip
@@ -128,7 +135,7 @@ export async function startSwap(input: {
   // (Motion Transfer), avec ou sans photo de lieu.
   transfer?: boolean;
   // Onglet « Restyle » : tout le clip est refait dans le style choisi
-  // (toujours avec B-Effect 2.0). Les images deviennent facultatives : sans
+  // (toujours par Genjutsu). Les images deviennent facultatives : sans
   // elles, les personnages du clip sont restylés.
   restyle?: { presetId: string };
   // Consignes libres, facultatives : demandes en plus du remplacement
@@ -150,22 +157,34 @@ export async function startSwap(input: {
   if (!higgsfieldEnabled()) return { error: errors.startFailed };
   const engine: SwapEngine = "genjutsu";
   // Restyle : le style doit être dans le catalogue du moment ; ce mode
-  // n'existe qu'avec B-Effect 2.0, en une passe.
+  // n'existe que par Genjutsu (réglage « max »), en une passe.
   const restyleId = typeof input.restyle?.presetId === "string" ? input.restyle.presetId : undefined;
   const restyle = restyleId !== undefined;
   const style = restyle
     ? (await listRestyleStyles().catch(() => [])).find((s) => s.id === restyleId)
     : undefined;
   if (restyle && (!style || input.presetId !== undefined)) return { error: errors.restyleStyle };
-  const model = restyle ? "max" : isGenjutsuModel(input.model) ? input.model : DEFAULT_GENJUTSU_MODEL;
-  const quality = isSwapQuality(input.quality)
+  // Restyle : ni photo de lieu ni transfert, le style refait toute l'image.
+  const decorImagePath =
+    !restyle && typeof input.decorImagePath === "string" ? input.decorImagePath : undefined;
+  const transfer = !restyle && (input.transfer === true || Boolean(decorImagePath));
+  // B-Effect (Muse) ne fait que le remplacement en place : le Restyle et le
+  // Motion Transfer (photo de lieu, transfert) passent par Genjutsu, donc par
+  // le réglage « max » (B-Effect 2.0).
+  const model: GenjutsuModel =
+    restyle || transfer ? "max" : isGenjutsuModel(input.model) ? input.model : DEFAULT_GENJUTSU_MODEL;
+  const askedQuality: SwapQuality = isSwapQuality(input.quality)
     ? input.quality
     : input.hd === true
       ? "1080p"
       : DEFAULT_SWAP_QUALITY;
+  // Muse ne rend qu'en 720p.
+  const quality: SwapQuality = swapModelQualities(model).includes(askedQuality) ? askedQuality : DEFAULT_SWAP_QUALITY;
   const hd = quality === "1080p";
   const settings = { model, quality, restyle };
-  let vessel = input.vessel === true && !restyle;
+  const muse = swapBackend(settings) === "muse";
+  // Haute fidélité (méthode du mannequin) : Genjutsu seulement.
+  let vessel = input.vessel === true && !restyle && !muse;
 
   // Chemins sous le dossier de l'utilisateur uniquement.
   const own = (p: unknown) =>
@@ -215,10 +234,6 @@ export async function startSwap(input: {
       characters = [{ imagePath: flatPhotos[0], extraPaths: flatPhotos.slice(1), target: "", object: false }];
     }
   }
-  // Restyle : ni photo de lieu ni transfert, le style refait toute l'image.
-  const decorImagePath =
-    !restyle && typeof input.decorImagePath === "string" ? input.decorImagePath : undefined;
-  const transfer = !restyle && (input.transfer === true || Boolean(decorImagePath));
   // Sans image dans la case principale, seul le lieu change ; en Restyle, les
   // personnages du clip sont restylés.
   if (!characters.length && !decorImagePath && !restyle) return { error: errors.swapFiles };
@@ -255,11 +270,12 @@ export async function startSwap(input: {
   });
   if (!probe) return { error: errors.swapUnreadable };
 
-  // Sans découpe, le clip part tel quel, en un seul envoi. Seules comptent
-  // les règles de Genjutsu : 4 s au moins, et il ne lit que les 30 premières
-  // secondes (15 pour B-Effect), seules facturées. Avec la fenêtre de découpe
-  // du studio, seul le passage choisi part (voir trimClip).
-  const maxSeconds = model === "standard" ? GENJUTSU_LIGHT_MAX_SECONDS : SWAP_ENGINES[engine].maxSeconds;
+  // Sans découpe, le clip part entier, en un seul envoi : 4 s au moins, et
+  // seules les premières secondes que le modèle lit comptent (30 en B-Effect,
+  // 15 en B-Effect 2.0), seules facturées. Avec la fenêtre de découpe du
+  // studio, seul le passage choisi part (voir trimClip). Muse reçoit dans
+  // tous les cas le passage réencodé à la seconde pleine (prepareMuseClip).
+  const maxSeconds = Math.min(swapModelMaxSeconds(model), SWAP_ENGINES[engine].maxSeconds);
   const asked = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
   const askedStart = preset ? 0 : Math.min(asked(input.start) ?? 0, Math.max(0, probe.seconds - 1));
   const start = askedStart < 0.05 ? 0 : askedStart;
@@ -338,8 +354,9 @@ export async function startSwap(input: {
     started_at: new Date().toISOString(),
     ...(target && { target }),
   };
-  // Secondes facturées par Higgsfield : la durée lue, à la seconde entamée.
-  const billedSeconds = Math.ceil(clipSeconds - 0.01);
+  // Secondes facturées par Higgsfield : la durée lue, à la seconde entamée ;
+  // Muse facture la durée demandée, 4 s au moins (voir museSeconds).
+  const billedSeconds = muse ? museSeconds(clipSeconds) : Math.ceil(clipSeconds - 0.01);
   const debit = () =>
     admin.rpc("start_swap_generation", {
       p_user_id: userId,
@@ -353,8 +370,7 @@ export async function startSwap(input: {
       p_hd: hd,
       // Haute fidélité : la passe mannequin, au tarif de celle des personnages.
       p_vessel: vessel,
-      // Absents pour Genjutsu Max en 720p ou 1080p : la fonction reste
-      // appelable tant que la migration swap_genjutsu_models n'est pas passée.
+      // p_light : B-Effect (Muse depuis la migration swap_muse_light).
       ...(model === "standard" && { p_light: true }),
       ...(quality === "480p" && { p_quality: quality }),
       // Restyle : son barème est lu dans p_metadata (« restyle »), voir la
@@ -387,11 +403,16 @@ export async function startSwap(input: {
   // passage découpé est aussi gardé dans swap-inputs (hors de la bibliothèque
   // du créateur) : c'est lui que montre la fiche du rendu, et son son sert au
   // montage.
+  // B-Effect (Muse) : ce qui part chez Higgsfield est le passage réencodé à
+  // la seconde pleine, découpé ou non (voir prepareMuseClip) ; le passage
+  // découpé est gardé tel quel pour la fiche et le son du montage.
+  const sendMuseClip = async () =>
+    uploadToHiggsfield((await prepareMuseClip(sourceUrl, start, clipSeconds, probe.hdr)).data, "video/mp4");
   const sendClip = async () => {
-    if (!cut) return { videoUrl: await uploadOriginal(sourceUrl), cutPath: undefined };
+    if (!cut) return { videoUrl: muse ? await sendMuseClip() : await uploadOriginal(sourceUrl), cutPath: undefined };
     const cutPath = `${userId}/cuts/${generationId}.mp4`;
     const [videoUrl, stored] = await Promise.all([
-      uploadToHiggsfield(cut.data, "video/mp4"),
+      muse ? sendMuseClip() : uploadToHiggsfield(cut.data, "video/mp4"),
       admin.storage.from(SWAP_INPUTS_BUCKET).upload(cutPath, cut.data, { contentType: "video/mp4", upsert: true }),
     ]);
     if (stored.error) console.error("startSwap découpe", stored.error.message);

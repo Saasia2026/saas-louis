@@ -10,12 +10,14 @@ import { useI18n } from "@/i18n/provider";
 import {
   DEFAULT_SWAP_QUALITY,
   GENJUTSU_MODELS,
-  SWAP_ENGINES,
+
   DEFAULT_GENJUTSU_MODEL,
-  GENJUTSU_LIGHT_MAX_SECONDS,
+
   GENJUTSU_MAX_IMAGES,
   RESTYLE_MAX_IMAGES,
   STUDIO_QUALITIES,
+  swapModelMaxSeconds,
+  swapModelQualities,
   SWAP_INPUTS_BUCKET,
   SWAP_MAX_CHARACTERS,
   swapCredits,
@@ -124,18 +126,24 @@ export function Studio({
   // qui (voir planSwapCast).
   const [video, setVideo] = useState<SwapFile | null>(null);
   const [images, setImages] = useState<SwapFile[]>([]);
-  // Genjutsu (par défaut) ou Genjutsu Max, et qualité du rendu.
+  // B-Effect (Muse Video 2.0, par défaut) ou B-Effect 2.0 (Genjutsu Light),
+  // et qualité du rendu.
   const [chosenModel, setModel] = useState<GenjutsuModel>(DEFAULT_GENJUTSU_MODEL);
-  const [quality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
-  // Haute fidélité : méthode du mannequin, deux passes, au double du prix.
+  const [chosenQuality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
+  // Haute fidélité : méthode du mannequin, deux passes, au double du prix
+  // (B-Effect 2.0 seulement ; plus de réglage dans la barre, repris des
+  // brouillons et des rendus réutilisés).
   const [chosenFidelity, setFidelity] = useState(false);
-  // Pas de mode à choisir : tout passe par le remplacement (Object Swap).
+  // Pas de mode à choisir : tout passe par le remplacement en place.
   // Style optionnel (Restyle) : quand un style est choisi, le rendu passe en
-  // mode restyle côté API (B-Effect 2.0, une passe).
+  // mode restyle côté API (Genjutsu, réglage « max », une passe).
   const [style, setStyle] = useState<StudioStyle | null>(null);
   const restyle = Boolean(style);
   const model: GenjutsuModel = restyle ? "max" : chosenModel;
-  const fidelity = chosenFidelity && !restyle;
+  // Qualités du modèle choisi : B-Effect ne rend qu'en 720p.
+  const qualities = swapModelQualities(model).filter((q) => STUDIO_QUALITIES.includes(q));
+  const quality: SwapQuality = qualities.includes(chosenQuality) ? chosenQuality : DEFAULT_SWAP_QUALITY;
+  const fidelity = chosenFidelity && !restyle && model === "max";
   const settings = { model, quality, restyle };
   // Le prompt unique : qui remplace qui et toute autre demande, reformulé
   // côté serveur (voir planSwapCast).
@@ -171,10 +179,10 @@ export function Studio({
   // Notification éphémère après un lancement réussi.
   const [launched, setLaunched] = useState(false);
   const started = phase.kind !== "idle";
-  // Genjutsu lit au plus 30 s (15 s pour B-Effect) du clip, ou du passage
-  // choisi dans la fenêtre de découpe. Même calcul que le serveur (voir
+  // Secondes lues du clip, ou du passage choisi dans la fenêtre de découpe :
+  // 30 s en B-Effect, 15 s en B-Effect 2.0. Même calcul que le serveur (voir
   // startSwap).
-  const maxSeconds = model === "standard" ? GENJUTSU_LIGHT_MAX_SECONDS : SWAP_ENGINES[engine].maxSeconds;
+  const maxSeconds = swapModelMaxSeconds(model);
   const durationKnown = Number.isFinite(video?.seconds);
   const clipSeconds = durationKnown ? keptSeconds(video!, maxSeconds) : NaN;
   const seconds = durationKnown
@@ -583,9 +591,10 @@ export function Studio({
                 noneLabel={t.studioBar.styleNone}
               />
             )}
-            <BarMenu label={quality} title={t.studio.qualityLabel}>
+            {/* B-Effect ne rend qu'en 720p : le menu n'a alors rien à choisir. */}
+            <BarMenu label={quality} title={t.studio.qualityLabel} disabled={qualities.length < 2}>
               {(close) =>
-                STUDIO_QUALITIES.map((q) => (
+                qualities.map((q) => (
                   <BarOption
                     key={q}
                     selected={quality === q}
@@ -624,7 +633,7 @@ export function Studio({
       />
 
       {/* Ce qu'il faut savoir avant de lancer, sous la barre. */}
-      {(restoring || short || byCard || (durationKnown && seconds > 15)) && (
+      {(restoring || short || byCard) && (
         <div className={sb.notes}>
           {restoring && <p>{t.studio.restoring}</p>}
           {short && <p className={sb.danger}>{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>}
@@ -636,7 +645,7 @@ export function Studio({
               })}
             </p>
           )}
-          {durationKnown && seconds > 15 && <p className={sb.warning}>{t.studio.longClipWarning}</p>}
+
         </div>
       )}
     </form>

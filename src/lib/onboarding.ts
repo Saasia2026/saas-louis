@@ -27,7 +27,8 @@ export type OnboardingAnswers = {
 
 // Vidéos publiées par mois pour chaque rythme.
 export const PACE_VIDEOS: Record<Pace, number> = { weekly: 4, few: 12, daily: 30, multi: 60 };
-// Durée de référence d'une vidéo : la limite d'un rendu B-Effect.
+// Durée de référence d'une vidéo : la limite d'un rendu B-Effect 2.0, et la
+// durée type d'une vidéo courte.
 export const CLIP_SECONDS = 15;
 
 // Seuls les objectifs d'audience demandent les abonnés.

@@ -17,12 +17,13 @@ import {
 } from "@/lib/blocking-format";
 import {
   GENERATIONS_BUCKET,
-  GENJUTSU_LIGHT_MAX_SECONDS,
   GENJUTSU_MIN_SECONDS,
-  SWAP_ENGINES,
   SWAP_INPUTS_BUCKET,
   SWAP_MAX_BYTES,
+  museSeconds,
+  swapBackend,
   swapCredits,
+  swapModelMaxSeconds,
 } from "@/lib/generation";
 import { cleanParams, familiesForPage, findModel, modelCredits, videoFields, type CatalogModel } from "@/lib/model-catalog";
 import { siteUrl } from "@/lib/site";
@@ -302,7 +303,7 @@ export function connectorServer(userId: string) {
     {
       title: "Swap a character into a clip",
       description:
-        "Owarde's main feature: replaces the person in a filmed clip with the character in the photos, keeping gestures, set, camera and sound. Engine 'b-effect' (default, up to 15 s) or 'b-effect-2' (best quality, up to 30 s). With place_photo, the whole scene is rebuilt in that place. Call with confirm=false first to get the price, then confirm=true once the user agrees.",
+        "Owarde's main feature: replaces the person in a filmed clip with the character in the photos, keeping gestures, set, camera and sound. Engine 'b-effect' (default, up to 30 s, 720p only, edits in place and applies any change written in instructions) or 'b-effect-2' (up to 15 s, 720p or 1080p, high_fidelity and place_photo available). With place_photo, the whole scene is rebuilt in that place (always on b-effect-2). Call with confirm=false first to get the price, then confirm=true once the user agrees.",
       inputSchema: z.object({
         video: z.string().describe("Path of the clip in the library (list_media)."),
         photos: z.array(z.string()).max(8).describe("Paths of the character photos in the library (first = main view). Can be empty if place_photo is given."),
@@ -321,22 +322,25 @@ export function connectorServer(userId: string) {
       const paths = [input.video, ...input.photos, ...(input.place_photo ? [input.place_photo] : [])];
       if (!paths.every((p) => own(userId, p))) return fail("Use paths from list_media.");
       if (!input.photos.length && !input.place_photo) return fail("Give at least one character photo or a place photo.");
-      const model = input.engine === "b-effect-2" ? "max" : "standard";
-      const quality = input.quality ?? "720p";
-      const vessel = input.high_fidelity === true;
+      // Le lieu passe par le Motion Transfer de Genjutsu : B-Effect 2.0.
+      const model = input.engine === "b-effect-2" || input.place_photo ? "max" : "standard";
+      // B-Effect (Muse) : 720p seulement, pas de méthode du mannequin.
+      const quality = model === "standard" ? "720p" : (input.quality ?? "720p");
+      const vessel = input.high_fidelity === true && model === "max";
 
       if (!input.confirm) {
         const url = await signedInput(input.video);
         const probe = url ? await probeVideo(url).catch(() => null) : null;
         if (!probe) return fail("This clip could not be read.");
-        const maxSeconds = model === "standard" ? GENJUTSU_LIGHT_MAX_SECONDS : SWAP_ENGINES.genjutsu.maxSeconds;
+        const maxSeconds = swapModelMaxSeconds(model);
         const start = Math.min(input.start ?? 0, Math.max(0, probe.seconds - 1));
         const clip = Math.min(input.seconds ?? probe.seconds - start, probe.seconds - start, maxSeconds);
         if (clip < GENJUTSU_MIN_SECONDS - 0.5) return fail(`The part kept must last at least ${Math.ceil(GENJUTSU_MIN_SECONDS - 0.5)} s.`);
         const credits = swapCredits(
           Math.max(1, Math.round(clip)),
           "genjutsu",
-          Math.ceil(clip - 0.01),
+          // Même calcul que startSwap.
+          swapBackend({ model }) === "muse" ? museSeconds(clip) : Math.ceil(clip - 0.01),
           Math.max(1, input.photos.length),
           { model, quality },
           false,
@@ -349,6 +353,7 @@ export function connectorServer(userId: string) {
           clip_seconds: Math.round(probe.seconds * 10) / 10,
           format: probe.aspectRatio,
           engine: model === "max" ? "B-Effect 2.0" : "B-Effect",
+          quality,
           note:
             probe.seconds - start > maxSeconds
               ? `Only the first ${maxSeconds} s are rendered with this engine.`
