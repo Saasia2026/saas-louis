@@ -560,6 +560,8 @@ export const fr = {
       "Refait toute la vidéo dans un style (animé, 3D, pâte à modeler…) en gardant les mouvements et le son. Les images sont facultatives.",
     styleLabel: "Style",
     styleSelect: "Choisir un style",
+    // Réglage hors de l'abonnement (voir plan-access.ts).
+    planExcluded: "Non inclus dans {plan}",
     styleHint: "Le look de toute ta vidéo",
     styleChange: "Changer de style",
     missingStyle: "Pour lancer : choisis un style.",
@@ -1046,6 +1048,10 @@ export const fr = {
     rateLimited:
       "Le service de génération est saturé, réessaie dans quelques secondes. Tes crédits ont été rendus.",
     startFailed: "Le remplacement n'a pas pu démarrer. Tes crédits ont été rendus.",
+    planExcluded:
+      "Ce réglage n'est pas compris dans ton abonnement {plan} : un rendu de 5 s coûterait {cost} crédits, plus du tiers de ton mois. Il est inclus à partir de {next}.",
+    planExcludedTop:
+      "Ce réglage n'est pas compris dans ton abonnement {plan} : un rendu de 5 s coûterait {cost} crédits, plus du tiers de ton mois. Il se paie en recharge.",
     notFound: "Vidéo introuvable.",
   },
 
@@ -1082,6 +1088,21 @@ export const fr = {
     mostPopular: "Le plus populaire",
     included: "Inclus",
     features: ["B-Effect et B-Effect 2.0", "Rendus en 720p et 1080p", "Crédits rendus si un rendu échoue", "Résiliable à tout moment"],
+    // Ce que l'abonnement comprend (voir plan-access.ts) : un rendu de 5 s doit
+    // tenir trois fois dans le mois.
+    access: {
+      cap: "Tout modèle jusqu'à {n} crédits le rendu de 5 s",
+      excluded: "Non inclus : {list}.",
+      all: "Tous les modèles, sans exception.",
+      items: {
+        restyle: "Restyle",
+        restyle1080: "Restyle en 1080p",
+        max1080: "B-Effect 2.0 en 1080p",
+        fidelity720: "haute fidélité",
+        fidelity1080: "haute fidélité en 1080p",
+        catalog: "{n} modèles vidéo du catalogue",
+      },
+    },
     save: "Tu économises {amount}",
     topupsTitle: "Recharges de crédits",
     topupsIntro: "Packs ponctuels, ajoutés à ton solde tout de suite.",
@@ -1100,7 +1121,7 @@ export const fr = {
       intro: "Moins cher que les packs, sans engagement : résiliable à tout moment. Les crédits d'une période sont valables jusqu'à sa fin.",
       monthly: "Mensuel",
       yearly: "Annuel",
-      plans: { pro: "Pro", creator: "Creator" },
+      plans: { basic: "Basic", pro: "Pro", creator: "Creator" },
       perMonth: "mois",
       perYear: "an",
       creditsPerMonth: "{credits} crédits par mois",
@@ -1353,6 +1374,10 @@ export const fr = {
     ],
     featured: "En vedette",
     recommended: "Conseillé",
+    // Modèle hors de l'abonnement (voir plan-access.ts).
+    planExcluded: "Hors {plan}",
+    planBlocked: "Ce modèle n'est pas compris dans ton abonnement {plan} : un rendu coûterait plus du tiers de tes crédits du mois. Il est inclus à partir de {next}.",
+    planBlockedTop: "Ce modèle n'est pas compris dans ton abonnement {plan} : un rendu coûterait plus du tiers de tes crédits du mois.",
     allModels: "Tous les modèles",
     startWith: "Commence à créer avec",
     imageHint: "Décris une scène, un personnage, une ambiance ou un style, et regarde-le prendre vie.",
@@ -1488,6 +1513,7 @@ export const fr = {
       too_short: "Clip trop court : 4 s au moins.",
       too_long: "Clip trop long : 30 s au plus.",
       failed: "Le rendu n'a pas pu partir. Tes crédits sont rendus.",
+      plan: "Ce modèle n'est pas compris dans ton abonnement. Passe à l'abonnement supérieur pour l'utiliser.",
       unavailable: "Ce modèle n'est pas disponible pour le moment.",
       invalid: "Fichier illisible ou réglage refusé.",
       auth: "Connecte-toi pour lancer un rendu.",

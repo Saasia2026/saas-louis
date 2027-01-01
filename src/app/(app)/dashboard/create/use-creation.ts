@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import type { SubscriptionPlan } from "@/lib/credit-packs";
+import { planAllows, planCovering, planLabel } from "@/lib/plan-access";
 import {
   defaultParams,
   draftFinalizer,
@@ -11,6 +13,7 @@ import {
   billsInputVideo,
   modelCredits,
   needsAnyMedia,
+  startingCredits,
   type CatalogModel,
   type CreatePage,
   type MediaKind,
@@ -69,12 +72,16 @@ export function useCreation({
   userId,
   start,
   page,
+  plan = null,
 }: {
   families: ModelFamily[];
   initial: CreationView[];
   userId: string;
   start?: string;
   page?: CreatePage;
+  // Abonnement du compte : un modèle trop cher pour lui est fermé ici et
+  // refusé par le serveur (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
 }) {
   const { t } = useI18n();
   const c = t.create;
@@ -136,6 +143,15 @@ export function useCreation({
   const cost = model ? modelCredits(model, params, { inputSeconds: clipSeconds, hasVideoInput }) : 0;
   // Rien de saisi (ni texte, ni image, ni vidéo) : aucun prix affiché.
   const empty = !params.prompt?.trim() && !Object.values(media).some((files) => files.length > 0);
+  // Modèle hors de l'abonnement : la raison à afficher, sinon null.
+  const planBlocked = (() => {
+    if (!plan || !model || planAllows(plan, startingCredits(model))) return null;
+    const names = t.creditsPage.subscriptions.plans;
+    const next = planCovering(startingCredits(model));
+    return next
+      ? fmt(c.planBlocked, { plan: planLabel(plan, names), next: planLabel(next, names) })
+      : fmt(c.planBlockedTop, { plan: planLabel(plan, names) });
+  })();
 
   const missing = model
     ? model.fields.some((f) =>
@@ -289,7 +305,8 @@ export function useCreation({
     pending,
     cost,
     empty,
-    missing,
+    missing: missing || planBlocked !== null,
+    planBlocked,
     selectModel,
     addFiles,
     addAny,

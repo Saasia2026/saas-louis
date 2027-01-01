@@ -32,6 +32,7 @@ import { BackdropVideo } from "@/app/backdrop-video";
 import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import type { SubscriptionPlan } from "@/lib/credit-packs";
 import { clipFor } from "@/lib/cinema-clips";
 import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
@@ -110,17 +111,20 @@ export function CinemaStudio({
   families,
   initial,
   userId,
+  plan = null,
 }: {
   families: ModelFamily[];
   initial: CreationView[];
   userId: string;
+  // Abonnement du compte (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
 }) {
   const { t } = useI18n();
   const k = t.cinemaStudio;
   const c = t.create;
-  const studio = useCreation({ families, initial, userId, page: "cinema" });
+  const studio = useCreation({ families, initial, userId, page: "cinema", plan });
   const kinds = useKinds(families, studio);
-  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
+  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, planBlocked, items } = studio;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [cameraTab, setCameraTab] = useState<"setup" | "movement">("setup");
   const files = useRef<HTMLInputElement>(null);
@@ -246,10 +250,10 @@ export function CinemaStudio({
       </div>
 
       <div className={s.dock}>
-        {error && (
+        {(error || planBlocked) && (
           <p className={s.error}>
-            {error.text}{" "}
-            {error.topUp && (
+            {error?.text ?? planBlocked}{" "}
+            {error?.topUp && (
               <Link href="/dashboard/credits" className={s.errorLink}>
                 {t.shell.nav.credits}
               </Link>
@@ -414,6 +418,7 @@ export function CinemaStudio({
                     placement="up"
                     onPick={pickFamily}
                     onClose={() => setMenu(false)}
+                    plan={plan}
                   />
                 )}
               </span>

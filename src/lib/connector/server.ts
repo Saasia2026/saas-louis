@@ -28,6 +28,8 @@ import {
 import { cleanParams, familiesForPage, findModel, modelCredits, videoFields, type CatalogModel } from "@/lib/model-catalog";
 import { siteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { currentPlan } from "@/lib/current-plan";
+import { planAllows, planLabel, swapTypicalCredits } from "@/lib/plan-access";
 import { advanceSwap, probeVideo } from "@/lib/swap";
 
 // Connecteur MCP : le Claude ou le ChatGPT du client parle au site en son nom
@@ -326,6 +328,14 @@ export function connectorServer(userId: string) {
       // B-Effect (Muse) : 720p seulement, pas de méthode du mannequin.
       const quality = model === "standard" ? "720p" : (input.quality ?? "720p");
       const vessel = input.high_fidelity === true && model === "max";
+      // Abonnement du compte : un réglage trop cher pour le mois est refusé
+      // (voir plan-access.ts), au devis comme au lancement.
+      const plan = await currentPlan(createAdminClient(), userId);
+      if (plan && !planAllows(plan, swapTypicalCredits({ model, quality }, vessel))) {
+        return fail(
+          `Not included in the user's ${planLabel(plan, { basic: "Basic", pro: "Pro", creator: "Creator" })} plan: a 5 s render would cost more than a third of the monthly credits. Higher plans are at ${siteUrl()}/dashboard/credits.`,
+        );
+      }
 
       if (!input.confirm) {
         const url = await signedInput(input.video);
@@ -448,6 +458,7 @@ export function connectorServer(userId: string) {
           too_long: "The clip is too long for this model (30 s at most).",
           failed: "The render could not start (credits refunded). Try again.",
           unavailable: "Rendering is unavailable right now. Try again later.",
+          plan: `This model is not included in the user's subscription: one render would cost more than a third of the monthly credits. Higher plans are at ${siteUrl()}/dashboard/credits.`,
         };
         return fail(why[result.error]);
       }

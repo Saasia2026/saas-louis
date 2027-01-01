@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getDictionary } from "@/i18n/server";
+import { currentPlan } from "@/lib/current-plan";
 import { familiesForPage, type CreatePage } from "@/lib/model-catalog";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { listCreations } from "./actions";
 import { CinemaStudio } from "./cinema-studio";
@@ -45,9 +47,12 @@ export async function CreatePageView({
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) redirect(`/login?next=${edit ? "/dashboard/image/edit" : PATHS[page]}`);
 
-  const [{ data: profile }, initial] = await Promise.all([
+  const [{ data: profile }, initial, plan] = await Promise.all([
     supabase.from("profiles").select("credits_remaining").eq("id", auth.claims.sub).single(),
     listCreations(page).catch(() => []),
+    // Abonnement du compte : les modèles trop chers pour lui sont marqués et
+    // refusés (voir plan-access.ts).
+    currentPlan(createAdminClient(), auth.claims.sub).catch(() => null),
   ]);
 
   if (page === "image") {
@@ -58,6 +63,7 @@ export async function CreatePageView({
         userId={auth.claims.sub}
         start={start}
         edit={edit}
+        plan={plan}
       />
     );
   }
@@ -69,7 +75,7 @@ export async function CreatePageView({
       ...familiesForPage("video"),
       ...familiesForPage("image"),
     ];
-    return <CinemaStudio families={families} initial={initial} userId={auth.claims.sub} />;
+    return <CinemaStudio families={families} initial={initial} userId={auth.claims.sub} plan={plan} />;
   }
 
   return (
@@ -81,6 +87,7 @@ export async function CreatePageView({
       initial={initial}
       userId={auth.claims.sub}
       credits={profile?.credits_remaining ?? 0}
+      plan={plan}
     />
   );
 }

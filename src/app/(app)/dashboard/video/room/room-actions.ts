@@ -264,7 +264,7 @@ export async function deleteRoom(id: unknown) {
 
 export type StartEditResult =
   | { ok: true; edit: RoomEdit; creation: CreationView; credits: number }
-  | { ok: false; error: "auth" | "invalid" | "missing" | "credits" | "too_long" | "too_short" | "failed" | "unavailable"; need?: number };
+  | { ok: false; error: "auth" | "invalid" | "missing" | "credits" | "too_long" | "too_short" | "failed" | "unavailable" | "plan"; need?: number };
 
 // Lance une modification sur un passage : le passage est découpé dans la
 // copie de travail et envoyé au modèle de l'outil avec la consigne.

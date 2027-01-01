@@ -44,6 +44,8 @@ import {
 } from "@/lib/predictions";
 import { payShortfall } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { currentPlan } from "@/lib/current-plan";
+import { planAllows, planCovering, planLabel, swapTypicalCredits } from "@/lib/plan-access";
 import { createClient } from "@/lib/supabase/server";
 
 import {
@@ -252,6 +254,21 @@ export async function startSwap(input: {
   }
 
   const admin = createAdminClient();
+  // Abonnement du compte : un réglage dont le rendu de 5 s dépasse le tiers
+  // des crédits du mois est refusé (voir plan-access.ts), quoi qu'affiche le
+  // navigateur.
+  const plan = await currentPlan(admin, userId);
+  if (plan && !planAllows(plan, swapTypicalCredits(settings, vessel))) {
+    const typical = swapTypicalCredits(settings, vessel);
+    const names = t.creditsPage.subscriptions.plans;
+    const next = planCovering(typical);
+    const vars = { plan: planLabel(plan, names), cost: typical };
+    return {
+      error: next
+        ? fmt(errors.planExcluded, { ...vars, next: planLabel(next, names) })
+        : fmt(errors.planExcludedTop, vars),
+    };
+  }
   // Le clip, puis toutes les photos (personnage par personnage), puis le lieu.
   const allPhotoPaths = characters.flatMap((c) => [c.imagePath as string, ...c.extraPaths]);
   const extraPaths = decorImagePath ? [decorImagePath] : [];

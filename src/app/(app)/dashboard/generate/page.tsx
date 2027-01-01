@@ -1,6 +1,7 @@
 import { StudioStage } from "@/app/studio-stage";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { currentPlan } from "@/lib/current-plan";
 import { SWAP_INPUTS_BUCKET, isAspectRatio } from "@/lib/generation";
 import { higgsfieldEnabled, studioRestyleStyles } from "@/lib/higgsfield";
 import { magichourEnabled } from "@/lib/magichour";
@@ -49,7 +50,7 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
     .lt("created_at", stalePendingBefore());
   for (const g of stale ?? []) await admin.rpc("fail_generation", { p_generation_id: g.id });
 
-  const [{ data: profile }, history, styles] = await Promise.all([
+  const [{ data: profile }, history, styles, plan] = await Promise.all([
     supabase
       .from("profiles")
       .select("credits_remaining, stripe_customer_id, pay_as_you_go, auto_recharge_failed, onboarded_at")
@@ -58,6 +59,9 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
     listSwapHistory(),
     // Styles du mode Restyle, gardés dix minutes en mémoire.
     studioRestyleStyles(),
+    // Abonnement du compte : les réglages trop chers pour lui sont fermés
+    // (voir plan-access.ts).
+    currentPlan(admin, auth.claims.sub).catch(() => null),
   ]);
 
   // Nouvel inscrit : le tunnel d'accueil d'abord (le projet préparé dans le
@@ -128,6 +132,7 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
       reuseId={typeof reuse === "string" ? reuse : undefined}
       startImage={startImage}
       credits={profile?.credits_remaining ?? 0}
+      plan={plan}
       payAsYouGo={Boolean(profile?.pay_as_you_go && profile.stripe_customer_id) && !profile?.auto_recharge_failed}
       engines={[
         ...(higgsfieldEnabled() ? (["genjutsu"] as const) : []),

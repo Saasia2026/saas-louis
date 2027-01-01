@@ -145,6 +145,17 @@
   color: #fb7185;
 }
 
+/* Modèle hors de l'abonnement du compte (voir plan-access.ts). */
+.badgeOff {
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  padding: 1px 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.6);
+}
+
 .facts {
   display: flex;
   flex-wrap: wrap;

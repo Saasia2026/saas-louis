@@ -71,16 +71,19 @@ export function BarOption({
   detail,
   aside,
   selected,
+  disabled = false,
   onSelect,
 }: {
   title: string;
   detail?: string;
   aside?: string;
   selected: boolean;
+  // Réglage hors de l'abonnement du compte : visible, grisé, pas choisissable.
+  disabled?: boolean;
   onSelect: () => void;
 }) {
   return (
-    <button type="button" className={b.item} onClick={onSelect} aria-pressed={selected}>
+    <button type="button" className={b.item} onClick={onSelect} aria-pressed={selected} disabled={disabled}>
       <span>
         <b>{title}</b>
         {detail && <small>{detail}</small>}
@@ -100,6 +103,7 @@ export function StyleMenu({
   label,
   title,
   noneLabel,
+  disabled = false,
 }: {
   styles: StudioStyle[];
   value: StudioStyle | null;
@@ -107,6 +111,8 @@ export function StyleMenu({
   label: string;
   title: string;
   noneLabel: string;
+  // Restyle hors de l'abonnement du compte : la pastille reste visible, grisée.
+  disabled?: boolean;
 }) {
   const { open, setOpen, ref } = usePopover();
   const pick = (style: StudioStyle | null) => {
@@ -115,7 +121,7 @@ export function StyleMenu({
   };
   return (
     <div ref={ref} className={b.menuWrap}>
-      <button type="button" className={b.pill} title={title} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className={b.pill} title={title} aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)}>
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value.previewUrl} alt="" className={b.styleDot} />

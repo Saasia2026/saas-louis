@@ -3,7 +3,9 @@
 // à partir du relevé de l'API ; ne pas éditer model-catalog.json à la main.
 import "server-only";
 import raw from "./model-catalog.json";
-import type { CatalogModel, CreatePage, ModelFamily, ModelVariant } from "./model-rules";
+import type { SubscriptionPlan } from "./credit-packs";
+import { planAllows } from "./plan-access";
+import { startingCredits, type CatalogModel, type CreatePage, type ModelFamily, type ModelVariant } from "./model-rules";
 
 export * from "./model-rules";
 
@@ -69,3 +71,19 @@ export function familiesForPage(page: CreatePage): ModelFamily[] {
   return [...map.values()].sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
 }
 
+
+// Familles vidéo du catalogue (pages Vidéo, Modifier une vidéo et Cinema
+// Studio) que l'abonnement ne comprend pas (voir plan-access.ts), pour la
+// carte de l'offre.
+export function catalogExcludedCount(plan: SubscriptionPlan) {
+  const seen = new Set<string>();
+  let n = 0;
+  for (const page of ["video", "video-edit", "cinema"] as const) {
+    for (const f of familiesForPage(page)) {
+      if (seen.has(f.family)) continue;
+      seen.add(f.family);
+      if (!planAllows(plan, Math.min(...f.variants.map((v) => startingCredits(v))))) n++;
+    }
+  }
+  return n;
+}

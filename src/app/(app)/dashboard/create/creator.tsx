@@ -21,6 +21,7 @@ import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Dropdown } from "@/app/dropdown";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import type { SubscriptionPlan } from "@/lib/credit-packs";
 import { BackdropVideo } from "@/app/backdrop-video";
 import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
@@ -51,6 +52,7 @@ export function Creator({
   credits,
   start,
   tool,
+  plan = null,
 }: {
   page: CreatePage;
   families: ModelFamily[];
@@ -59,6 +61,8 @@ export function Creator({
   credits: number;
   start?: string;
   tool?: string;
+  // Abonnement du compte (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
 }) {
   const { t } = useI18n();
   const c = t.create;
@@ -83,6 +87,7 @@ export function Creator({
     busyUpload,
     items,
     error,
+    planBlocked,
     pending,
     cost,
     empty,
@@ -95,7 +100,7 @@ export function Creator({
     remove,
     nameOf,
     finalizeOf,
-  } = useCreation({ families: scoped, initial, userId, start, page });
+  } = useCreation({ families: scoped, initial, userId, start, page, plan });
   const kinds = useKinds(scoped, { model, selectModel });
   const [picker, setPicker] = useState(false);
   const modelBox = useRef<HTMLDivElement>(null);
@@ -193,6 +198,7 @@ export function Creator({
                 setPicker(false);
               }}
               onClose={() => setPicker(false)}
+              plan={plan}
             />
           )}
           </div>
@@ -345,10 +351,10 @@ export function Creator({
             </label>
           ))}
 
-          {error && (
+          {(error || planBlocked) && (
             <p className={s.error}>
-              {error.text}{" "}
-              {error.topUp && (
+              {error?.text ?? planBlocked}{" "}
+              {error?.topUp && (
                 <Link href="/dashboard/credits" className={s.errorLink}>
                   {t.shell.nav.credits}
                 </Link>

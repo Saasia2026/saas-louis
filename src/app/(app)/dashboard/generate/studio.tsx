@@ -4,7 +4,8 @@ import { CalendarClock, Check, CirclePlay, Coins, Download, Film, History, Loade
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { fmt, INTL_LOCALES, plural } from "@/i18n/config";
-import { formatPrice, usageCharge } from "@/lib/credit-packs";
+import { formatPrice, usageCharge, type SubscriptionPlan } from "@/lib/credit-packs";
+import { planAllows, planCovering, planLabel, swapTypicalCredits } from "@/lib/plan-access";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n/provider";
 import {
@@ -25,6 +26,7 @@ import {
   swapShotCredits,
   type AspectRatio,
   type GenjutsuModel,
+  type GenjutsuSettings,
   type SwapEngine,
   type SwapQuality,
 } from "@/lib/generation";
@@ -81,6 +83,7 @@ type Active = { id: string; job: Job };
 export function Studio({
   userId,
   credits,
+  plan = null,
   payAsYouGo = false,
   engines,
   styles = [],
@@ -96,6 +99,9 @@ export function Studio({
   // est gardé dans le navigateur et il passe par la connexion (voir draft.ts).
   userId: string | null;
   credits: number;
+  // Abonnement du compte : un réglage dont le rendu de 5 s dépasse le tiers
+  // des crédits du mois est fermé (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
   // Paiement à l'usage : un solde trop bas ne bloque pas le lancement, la
   // carte paie ce qui manque (voir payShortfall).
   payAsYouGo?: boolean;
@@ -143,8 +149,24 @@ export function Studio({
   // Qualités du modèle choisi : B-Effect ne rend qu'en 720p.
   const qualities = swapModelQualities(model).filter((q) => STUDIO_QUALITIES.includes(q));
   const quality: SwapQuality = qualities.includes(chosenQuality) ? chosenQuality : DEFAULT_SWAP_QUALITY;
-  const fidelity = chosenFidelity && !restyle && model === "max";
+  // Réglages hors de l'abonnement du compte (voir plan-access.ts).
+  const planNames = t.creditsPage.subscriptions.plans;
+  const allowed = (s: GenjutsuSettings, f = false) => planAllows(plan, swapTypicalCredits(s, f));
+  const offLabel = plan ? fmt(t.studio.planExcluded, { plan: planLabel(plan, planNames) }) : "";
+  const fidelity = chosenFidelity && !restyle && model === "max" && allowed({ model, quality, restyle }, true);
   const settings = { model, quality, restyle };
+  const planOff = !allowed(settings, fidelity);
+  const planNote =
+    plan && planOff
+      ? (() => {
+          const typical = swapTypicalCredits(settings, fidelity);
+          const next = planCovering(typical);
+          const vars = { plan: planLabel(plan, planNames), cost: typical };
+          return next
+            ? fmt(t.generateErrors.planExcluded, { ...vars, next: planLabel(next, planNames) })
+            : fmt(t.generateErrors.planExcludedTop, vars);
+        })()
+      : null;
   // Le prompt unique : qui remplace qui et toute autre demande, reformulé
   // côté serveur (voir planSwapCast).
   const [prompt, setPrompt] = useState("");
@@ -199,7 +221,7 @@ export function Studio({
   const short = !guest && ready && credits < gate && !payAsYouGo;
   // Paiement à l'usage : ce que la carte paiera, annoncé avant de lancer.
   const byCard = !guest && ready && credits < gate && payAsYouGo;
-  const canSend = available && !launching && !restoring && ready;
+  const canSend = available && !launching && !restoring && ready && !planOff;
 
   // Lancement, fin ou erreur : le rendu suivi revient à l'écran (sur mobile,
   // il est sous le formulaire).
@@ -569,7 +591,8 @@ export function Studio({
                     selected={model === m}
                     title={modelName(m)}
                     detail={modelTagline(m)}
-                    aside={rate(swapMethodRate({ model: m, quality, restyle }, fidelity))}
+                    aside={allowed({ model: m, quality, restyle }, fidelity) ? rate(swapMethodRate({ model: m, quality, restyle }, fidelity)) : offLabel}
+                    disabled={!allowed({ model: m, quality, restyle }, fidelity)}
                     onSelect={() => {
                       setModel(m);
                       close();
@@ -589,6 +612,7 @@ export function Studio({
                 label={t.studio.styleLabel}
                 title={t.studio.styleSelect}
                 noneLabel={t.studioBar.styleNone}
+                disabled={!restyle && !allowed({ model: "max", quality, restyle: true })}
               />
             )}
             {/* B-Effect ne rend qu'en 720p : le menu n'a alors rien à choisir. */}
@@ -599,7 +623,8 @@ export function Studio({
                     key={q}
                     selected={quality === q}
                     title={q}
-                    aside={rate(swapMethodRate({ model, quality: q, restyle }, fidelity))}
+                    aside={allowed({ model, quality: q, restyle }, fidelity) ? rate(swapMethodRate({ model, quality: q, restyle }, fidelity)) : offLabel}
+                    disabled={!allowed({ model, quality: q, restyle }, fidelity)}
                     onSelect={() => {
                       setQuality(q);
                       close();
@@ -633,9 +658,10 @@ export function Studio({
       />
 
       {/* Ce qu'il faut savoir avant de lancer, sous la barre. */}
-      {(restoring || short || byCard) && (
+      {(restoring || short || byCard || planNote) && (
         <div className={sb.notes}>
           {restoring && <p>{t.studio.restoring}</p>}
+          {planNote && <p className={sb.danger}>{planNote}</p>}
           {short && <p className={sb.danger}>{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>}
           {byCard && (
             <p>

@@ -12,7 +12,9 @@ import {
 import { createPortal } from "react-dom";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import type { SubscriptionPlan } from "@/lib/credit-packs";
 import { startingCredits, type ModelFamily } from "@/lib/model-rules";
+import { planAllows, planLabel } from "@/lib/plan-access";
 import { ModelLogo } from "./model-logo";
 import { modelPhoto } from "./model-photos";
 import s from "./model-menu.module.css";
@@ -64,6 +66,7 @@ export function ModelMenu({
   placement,
   onPick,
   onClose,
+  plan = null,
 }: {
   families: ModelFamily[];
   current: string;
@@ -71,6 +74,9 @@ export function ModelMenu({
   placement: "side" | "up";
   onPick: (f: ModelFamily) => void;
   onClose: () => void;
+  // Abonnement du compte : les familles trop chères pour lui sont marquées
+  // (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
 }) {
   const { t } = useI18n();
   const c = t.create;
@@ -175,6 +181,11 @@ export function ModelMenu({
           <span className={s.name}>
             {f.name}
             {f.recommended && <span className={s.badge}>{c.recommended}</span>}
+            {plan && !planAllows(plan, Math.min(...f.variants.map((v) => startingCredits(v)))) && (
+              <span className={s.badgeOff}>
+                {fmt(c.planExcluded, { plan: planLabel(plan, t.creditsPage.subscriptions.plans) })}
+              </span>
+            )}
           </span>
           <span className={s.facts}>
             {facts(f).map((x) => (
