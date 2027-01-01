@@ -2,15 +2,16 @@
 -- generation.ts) :
 -- - B-Effect (p_light) tourne sur Muse Video 2.0 de Meta, mode édition :
 --   0,16 $ la seconde rendue, 720p seulement, 4 à 30 s, une seule passe
---   (ni méthode du mannequin, ni 480p ni 1080p). Barème : 10 crédits la
+--   (ni méthode du mannequin, ni 480p ni 1080p). Barème : 8 crédits la
 --   seconde. Avant : Genjutsu Light à 5 / 9 / 18.
 -- - B-Effect 2.0 (non light) tourne sur Genjutsu Light : 0,0739 / 0,1471 /
---   0,2936 $ la seconde en 480p / 720p / 1080p, 15 s lues au plus. Barème
---   inchangé, celui de Genjutsu Light : 5 / 9 / 18. Avant : le Genjutsu
---   complet à 10 / 21 / 50, qui ne sert plus qu'au Restyle (19 / 40 / 96,
---   inchangé).
--- La signature ne change pas ; seuls le barème de p_light et ses garde-fous
--- changent. Le reste de la fonction est identique à swap_restyle.
+--   0,2936 $ la seconde en 480p / 720p / 1080p, 15 s lues au plus. Barème :
+--   4 / 8 / 16. Avant : le Genjutsu complet à 10 / 21 / 50, qui ne sert plus
+--   qu'au Restyle (19 / 40 / 96, inchangé).
+-- Barème « grille A » choisi par le propriétaire le 2027-01-01 (~13 % net
+-- sur B-Effect, ~18 % sur B-Effect 2.0, après Stripe et URSSAF).
+-- La signature ne change pas ; seuls les barèmes et les garde-fous de
+-- p_light changent. Le reste de la fonction est identique à swap_restyle.
 
 create or replace function public.start_swap_generation(
   p_user_id uuid,
@@ -62,10 +63,10 @@ begin
       if v_quality <> '720p' or coalesce(p_vessel, false) then
         raise exception 'invalid_engine' using errcode = 'P0001';
       end if;
-      v_rate := 10;
+      v_rate := 8;
     else
       -- B-Effect 2.0 : Genjutsu Light.
-      v_rate := case v_quality when '480p' then 5 when '720p' then 9 else 18 end;
+      v_rate := case v_quality when '480p' then 4 when '720p' then 8 else 16 end;
     end if;
     v_max_seconds := 90;
   elsif p_engine = 'kling' then

@@ -54,13 +54,15 @@ export function isSwapEngine(value: unknown): value is SwapEngine {
 //   1080p, le Motion Transfer (lieu, onglet Transfert du connecteur) et la
 //   méthode du mannequin. Avant : Genjutsu complet (0,154 / 0,3446 /
 //   0,8346 $), qui ne sert plus qu'au Restyle.
-// Barème : ~61 crédits par dollar de coût (~20 % net après Stripe et
-// l'URSSAF), comme le catalogue (CREDITS_PER_USD). B-Effect : 10 la seconde
-// (0,16 $). B-Effect 2.0 : 5 / 9 / 18, le barème de Genjutsu Light relevé le
-// 2026-11-16, inchangé. En 720p, B-Effect 2.0 coûte donc un crédit de moins
-// que B-Effect : choix du propriétaire à confirmer. Ces prix n'ont pas été
-// vérifiés sur une facture du compte.
-// Alignés avec public.start_swap_generation.
+// Barème choisi par le propriétaire le 2027-01-01 (« grille A ») : prix bas
+// pour que 5 s restent une petite dépense (40 crédits), marge nette gardée
+// après Stripe et l'URSSAF, crédits vendus ~3,30 $ les 100. B-Effect : 8 la
+// seconde (0,16 $ de coût, ~13 % net ; à 7 la marge disparaît). B-Effect
+// 2.0 : 4 / 8 / 16 (~18 % net). Même prix en 720p : B-Effect 2.0 se
+// distingue par le 1080p, la haute fidélité et le lieu reconstruit. Le
+// catalogue garde sa propre règle (CREDITS_PER_USD). Ces coûts viennent des
+// pages publiques de l'API, pas d'une facture du compte.
+// Alignés avec public.start_swap_generation (migration swap_muse_light).
 export const GENJUTSU_MODELS = ["standard", "max"] as const;
 export type GenjutsuModel = (typeof GENJUTSU_MODELS)[number];
 export const SWAP_QUALITIES = ["480p", "720p", "1080p"] as const;
@@ -68,8 +70,8 @@ export type SwapQuality = (typeof SWAP_QUALITIES)[number];
 export const GENJUTSU_RATES: Record<GenjutsuModel, Record<SwapQuality, number>> = {
   // Muse ne rend qu'en 720p : les deux autres valeurs ne servent qu'aux types
   // et aux rendus Light d'avant, refaits aujourd'hui par Muse en 720p.
-  standard: { "480p": 10, "720p": 10, "1080p": 10 },
-  max: { "480p": 5, "720p": 9, "1080p": 18 },
+  standard: { "480p": 8, "720p": 8, "1080p": 8 },
+  max: { "480p": 4, "720p": 8, "1080p": 16 },
 };
 // B-Effect par défaut depuis le 2026-11-16.
 export const DEFAULT_GENJUTSU_MODEL: GenjutsuModel = "standard";
