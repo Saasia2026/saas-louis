@@ -1101,6 +1101,7 @@ export const fr = {
         fidelity720: "haute fidélité",
         fidelity1080: "haute fidélité en 1080p",
         catalog: "{n} modèles vidéo du catalogue",
+        catalogOne: "1 modèle vidéo du catalogue",
       },
     },
     save: "Tu économises {amount}",

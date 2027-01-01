@@ -1096,6 +1096,7 @@ export const en: Dictionary = {
         fidelity720: "high fidelity",
         fidelity1080: "high fidelity in 1080p",
         catalog: "{n} video models of the catalog",
+        catalogOne: "1 video model of the catalog",
       },
     },
     save: "You save {amount}",

@@ -129,7 +129,8 @@ function PlanCard({
   const A = P.access;
   const excluded = [
     ...swapExclusions(plan).map((k) => A.items[k]),
-    ...(catalogExcluded > 0 ? [fmt(A.items.catalog, { n: n(catalogExcluded) })] : []),
+    ...(catalogExcluded === 1 ? [A.items.catalogOne] : []),
+    ...(catalogExcluded > 1 ? [fmt(A.items.catalog, { n: n(catalogExcluded) })] : []),
   ];
 
   return (
