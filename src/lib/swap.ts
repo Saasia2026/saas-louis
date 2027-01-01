@@ -225,8 +225,9 @@ export type SwapMetadata = {
   face?: boolean;
   face_image_path?: string;
   // Changement de décor (moteur genjutsu) : photo du lieu déposée par le
-  // créateur, et son URL chez Higgsfield. La scène est reconstruite dans ce
-  // décor via Motion Transfer (voir createGenjutsuSwap) ; absent, le décor
+  // créateur, et son URL chez Higgsfield. Muse (B-Effect) y met
+  // l'arrière-plan en place ; Genjutsu (B-Effect 2.0) reconstruit la scène
+  // dedans via Motion Transfer (voir createGenjutsuSwap) ; absent, le décor
   // du clip est gardé.
   decor_image_path?: string;
   decor_url?: string;

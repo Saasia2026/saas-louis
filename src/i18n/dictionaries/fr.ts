@@ -529,7 +529,7 @@ export const fr = {
     decorDropSub: "Sans photo, le décor du clip est repris",
     instructions: "Prompt",
     instructionsPlaceholder:
-      "Dis ce que tu veux, ex. : « @image1 remplace l'homme en noir, @image2 remplace la chaise ». Cite tes images avec @image1, @image2…",
+      "Dis ce que tu veux, ex. : « @image1 remplace l'homme en noir, @image2 remplace la chaise, le fond devient une plage au coucher du soleil ». Cite tes images avec @image1, @image2…",
     targetsMissing: "Dis qui chaque personnage remplace",
     uploading: "Envoi…",
     change: "Changer",
@@ -548,7 +548,7 @@ export const fr = {
     methodFidelityHint: "Méthode du mannequin · {rate} crédits/s · rien de la personne d'origine ne transparaît, rendu 2× plus long",
     modeReplace: "Remplacer",
     modeTransfer: "Transférer le mouvement",
-    modeReplaceHint: "Change une personne, un objet ou une tenue, et garde le reste.",
+    modeReplaceHint: "Change une personne, un objet, une tenue ou l'arrière-plan, et garde le reste.",
     modeTransferHint:
       "Refait toute la scène à partir des mouvements : le personnage prend tout le corps, animal ou créature compris. Le décor peut changer un peu.",
     decorRequiredTitle: "Nouveau lieu",

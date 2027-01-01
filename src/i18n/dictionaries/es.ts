@@ -527,7 +527,7 @@ export const es: Dictionary = {
     decorDropSub: "Sin foto, se retoma el decorado del clip",
     instructions: "Prompt",
     instructionsPlaceholder:
-      "Di lo que quieres, p. ej.: «@image1 reemplaza al hombre de negro, @image2 reemplaza la silla». Cita tus imágenes con @image1, @image2…",
+      "Di lo que quieres, p. ej.: «@image1 reemplaza al hombre de negro, @image2 reemplaza la silla, el fondo pasa a ser una playa al atardecer». Cita tus imágenes con @image1, @image2…",
     targetsMissing: "Indica a quién reemplaza cada personaje",
     uploading: "Subiendo…",
     change: "Cambiar",
@@ -546,7 +546,7 @@ export const es: Dictionary = {
     methodFidelityHint: "Método del maniquí · {rate} créditos/s · nada de la persona original se transparenta, render 2× más largo",
     modeReplace: "Reemplazar",
     modeTransfer: "Transferir el movimiento",
-    modeReplaceHint: "Cambia a una persona, un objeto o la ropa, y conserva el resto.",
+    modeReplaceHint: "Cambia a una persona, un objeto, la ropa o el fondo, y conserva el resto.",
     modeTransferHint:
       "Rehace toda la escena a partir de los movimientos: el personaje ocupa todo el cuerpo, animales y criaturas incluidos. El decorado puede cambiar un poco.",
     decorRequiredTitle: "Nuevo lugar",

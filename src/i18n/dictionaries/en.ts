@@ -527,7 +527,7 @@ export const en: Dictionary = {
     decorDropSub: "Without one, the clip's own setting is used",
     instructions: "Prompt",
     instructionsPlaceholder:
-      "Say what you want, e.g. '@image1 replaces the man in black, @image2 replaces the chair'. Mention your images with @image1, @image2…",
+      "Say what you want, e.g. '@image1 replaces the man in black, @image2 replaces the chair, the background becomes a beach at sunset'. Mention your images with @image1, @image2…",
     targetsMissing: "Say who each character replaces",
     uploading: "Uploading…",
     change: "Change",
@@ -546,7 +546,7 @@ export const en: Dictionary = {
     methodFidelityHint: "Mannequin method · {rate} credits/s · nothing of the original person shows through, 2× longer render",
     modeReplace: "Replace",
     modeTransfer: "Motion transfer",
-    modeReplaceHint: "Swap a person, an object or an outfit, and keep the rest.",
+    modeReplaceHint: "Swap a person, an object, an outfit or the background, and keep the rest.",
     modeTransferHint:
       "Rebuilds the whole scene from the moves: the character takes over the full body, animals and creatures included. The set may change slightly.",
     decorRequiredTitle: "New location",

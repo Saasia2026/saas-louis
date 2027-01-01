@@ -127,12 +127,13 @@ export async function startSwap(input: {
   // Haute fidélité : méthode du mannequin, deux passes, au double du prix
   // (B-Effect 2.0 seulement).
   vessel?: boolean;
-  // Changement de décor : photo du lieu déposée par le créateur. La scène est
-  // reconstruite dans ce décor (Motion Transfer). Absente : le décor du clip
-  // est gardé, seuls les personnages changent.
+  // Changement de décor : photo du lieu déposée par le créateur. B-Effect
+  // (Muse) y met l'arrière-plan en place ; B-Effect 2.0 (Genjutsu)
+  // reconstruit la scène dedans (Motion Transfer). Absente : le décor du clip
+  // est gardé, sauf demande écrite du créateur.
   decorImagePath?: string;
   // Onglet « Transfert » : toute la scène est refaite à partir des mouvements
-  // (Motion Transfer), avec ou sans photo de lieu.
+  // (Motion Transfer, Genjutsu seulement), avec ou sans photo de lieu.
   transfer?: boolean;
   // Onglet « Restyle » : tout le clip est refait dans le style choisi
   // (toujours par Genjutsu). Les images deviennent facultatives : sans
@@ -167,12 +168,13 @@ export async function startSwap(input: {
   // Restyle : ni photo de lieu ni transfert, le style refait toute l'image.
   const decorImagePath =
     !restyle && typeof input.decorImagePath === "string" ? input.decorImagePath : undefined;
-  const transfer = !restyle && (input.transfer === true || Boolean(decorImagePath));
-  // B-Effect (Muse) ne fait que le remplacement en place : le Restyle et le
-  // Motion Transfer (photo de lieu, transfert) passent par Genjutsu, donc par
-  // le réglage « max » (B-Effect 2.0).
+  // Le Restyle et le Motion Transfer (onglet « Transfert ») n'existent que
+  // chez Genjutsu : réglage « max » (B-Effect 2.0). La photo de lieu, elle,
+  // passe partout : Muse change l'arrière-plan en place, Genjutsu reconstruit
+  // la scène dedans (Motion Transfer).
   const model: GenjutsuModel =
-    restyle || transfer ? "max" : isGenjutsuModel(input.model) ? input.model : DEFAULT_GENJUTSU_MODEL;
+    restyle || input.transfer === true ? "max" : isGenjutsuModel(input.model) ? input.model : DEFAULT_GENJUTSU_MODEL;
+  const transfer = !restyle && model === "max" && (input.transfer === true || Boolean(decorImagePath));
   const askedQuality: SwapQuality = isSwapQuality(input.quality)
     ? input.quality
     : input.hd === true

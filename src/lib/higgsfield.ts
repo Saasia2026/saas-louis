@@ -239,13 +239,17 @@ function transferPrompt(instructions: string) {
 }
 
 // Consigne pour Muse Video 2.0 : la même matière que genjutsuPrompt (qui est
-// remplacé par quoi, les demandes du créateur, tout le reste intact) en
-// phrases simples, écrites comme à un monteur : c'est la forme qui a marché
-// aux essais du 2026-12-30. Muse modifie tout ce que la consigne nomme, un
-// personnage comme un objet, une tenue ou le décor ; les demandes libres du
-// créateur passent donc telles quelles, après le remplacement.
+// remplacé par quoi, le lieu, les demandes du créateur, tout le reste intact)
+// en phrases simples, écrites comme à un monteur : c'est la forme qui a
+// marché aux essais du 2026-12-30. Muse modifie tout ce que la consigne
+// nomme, comme Genjutsu : un personnage, un objet, une tenue, l'arrière-plan
+// (décrit, ou donné en photo de lieu, toujours la dernière image) ; les
+// demandes libres du créateur passent donc telles quelles, et seul ce qui
+// n'est pas demandé doit rester intact.
 export function musePrompt(
   characters: { imageUrls: string[]; target?: string; object?: boolean }[],
+  // Photo du lieu en dernière image : l'arrière-plan devient ce lieu.
+  decor = false,
   instructions?: string,
 ) {
   const asked = instructions?.trim();
@@ -257,13 +261,16 @@ export function musePrompt(
   const refs = (c: { imageUrls: string[] }) => {
     const first = next;
     next += c.imageUrls.length;
-    if (!several) return c.imageUrls.length > 1 ? "the reference images" : "the reference image";
+    if (!several && !decor) return c.imageUrls.length > 1 ? "the reference images" : "the reference image";
     return c.imageUrls.length > 1 ? `reference images ${first} to ${next - 1}` : `reference image ${first}`;
   };
+  const place = decor
+    ? `Replace the setting with the place shown in ${characters.length ? "the final reference image" : "the reference image"}: the background, walls, ground, furniture and depth of the shot now belong to that place, while the people, their framing, movements and the camera work stay as in the source video. Light everyone consistently with that place, with natural contact shadows.`
+    : undefined;
   const changes = guided
     ? [
-        `Edit the video as the creator asks: ${asked}`,
-        'In these instructions, "@image1" is reference image 1, "@image2" is reference image 2, and so on, in the order the images are given. A reference image can show a character (a person, an animal or a creature), an outfit or an object. A replaced person disappears entirely and the character takes their place, movements, expressions and lip sync.',
+        `Edit the video as the creator asks: ${asked}${/[.!?…]$/.test(asked ?? "") ? "" : "."}`,
+        `In these instructions, "@image1" is reference image 1, "@image2" is reference image 2, and so on, in the order the images are given. A reference image can show a character (a person, an animal or a creature), an outfit, an object or a place. A replaced person disappears entirely and the character takes their place, movements, expressions and lip sync.${decor ? ` ${place}` : ""}`,
       ]
     : [
         "Edit the video.",
@@ -273,11 +280,17 @@ export function musePrompt(
             : `Replace ${describeTarget(c.target)} with the character shown in ${refs(c)}: same face, age, skin or fur, hairstyle and hair colour, body proportions, clothing and accessories as in the image. That character performs exactly what this person does, with the same movements, gestures, expressions and lip sync, and nothing of the original person stays visible.`,
         ),
         ...(several ? ["Each group of reference images shows one element from several angles, never several elements."] : []),
+        ...(place ? [place] : []),
         ...(asked ? [`Also apply these changes asked by the creator: ${asked}`] : []),
       ];
+  // Ce qui n'est pas demandé reste intact ; le décor n'en fait partie que
+  // s'il n'est pas remplacé.
+  const kept = decor
+    ? "timing, cuts, framing, camera motion, every other person"
+    : "timing, cuts, framing, camera motion, lighting, background, set, objects and every other person";
   return [
     changes.join(" "),
-    "Keep everything else exactly as in the source video: the same timing, cuts, framing, camera motion, lighting, background, set, objects and every other person, the same gestures, head movements, gaze, facial expressions and lip sync at the same moments. Keep the original audio. Do not copy the reference images' backgrounds, borders or labels into the video, and do not add or remove anything else.",
+    `Apart from these changes, keep everything else exactly as in the source video: the same ${kept}, the same gestures, head movements, gaze, facial expressions and lip sync at the same moments. Keep the original audio. Do not copy the reference images' borders or labels into the video, and do not add or remove anything that was not asked for.`,
   ].join("\n\n");
 }
 
@@ -345,9 +358,9 @@ function genjutsuPrompt(
 }
 
 // Un passage de 4 à 30 s, coupes comprises, par Muse (B-Effect) ou Genjutsu
-// Light (B-Effect 2.0, et tout ce que Muse ne fait pas : mannequin, lieu,
-// transfert). Les images sont les photos du personnage déposées par le
-// créateur (8 au plus, tous personnages confondus).
+// Light (B-Effect 2.0, et tout ce que Muse ne fait pas : mannequin,
+// Motion Transfer). Les images sont les photos du personnage déposées par le
+// créateur (8 au plus, tous personnages confondus), et la photo du lieu.
 // `webhookUrl` : Higgsfield y signale la fin du rendu (paramètre
 // hf_webhook), pour que la vidéo avance sans page ouverte (voir
 // /api/swap/webhook). `target` : qui remplacer quand
@@ -363,8 +376,8 @@ export async function createGenjutsuSwap(input: {
   // Ce qui change : personnages et objets, chacun avec ce qu'il remplace.
   // Vide : seul le lieu change.
   characters: { imageUrls: string[]; target?: string; object?: boolean }[];
-  // Photo du lieu (déjà chez Higgsfield) : la scène est reconstruite dans ce
-  // décor, via Motion Transfer.
+  // Photo du lieu (déjà chez Higgsfield) : Muse y met l'arrière-plan en
+  // place ; Genjutsu reconstruit la scène dedans, via Motion Transfer.
   decorUrl?: string;
   // Onglet « Transfert » : Motion Transfer, même sans photo de lieu. Sans
   // lui ni photo de lieu : Object Swap, le clip est gardé.
@@ -388,17 +401,20 @@ export async function createGenjutsuSwap(input: {
   const hook = input.webhookUrl ? `?hf_webhook=${encodeURIComponent(input.webhookUrl)}` : "";
   const model = input.model ?? "max";
   const resolution = input.quality ?? "720p";
-  // Muse : le remplacement en place seulement ; mannequin, lieu et transfert
-  // restent à Genjutsu (le serveur les met déjà en « max », voir startSwap).
-  if (swapBackend({ model }) === "muse" && !input.mannequins && !input.transfer && !input.decorUrl) {
+  // Muse : édition en place, personnages, objets et lieu compris (la photo du
+  // lieu part en dernière image, comme pour Genjutsu) ; la passe mannequin et
+  // le Motion Transfer restent à Genjutsu (le serveur les met déjà en
+  // « max », voir startSwap).
+  if (swapBackend({ model }) === "muse" && !input.mannequins && !input.transfer) {
+    const museUrls = input.characters.flatMap((c) => c.imageUrls).slice(0, MUSE_MAX_IMAGES - (input.decorUrl ? 1 : 0));
     const response = await fetch(`${BASE_URL}/${MUSE_EDIT_MODEL}${hook}`, {
       method: "POST",
       headers: headers(),
       signal: AbortSignal.timeout(60_000),
       body: JSON.stringify({
-        prompt: musePrompt(input.characters, input.instructions),
+        prompt: musePrompt(input.characters, Boolean(input.decorUrl), input.instructions),
         video_url: input.videoUrl,
-        image_urls: input.characters.flatMap((c) => c.imageUrls).slice(0, MUSE_MAX_IMAGES),
+        image_urls: input.decorUrl ? [...museUrls, input.decorUrl] : museUrls,
         duration: museSeconds(Math.max(MUSE_MIN_SECONDS, input.durationSeconds)),
         resolution: "720p",
         aspect_ratio: input.aspectRatio ?? "9:16",
