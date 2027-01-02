@@ -4,17 +4,19 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import { formatPrice, planCredits, subscriptionMonthly } from "@/lib/credit-packs";
-import { planVideos, WELCOME_PLAN } from "@/lib/onboarding";
+import { formatPrice, planCredits, subscriptionMonthly, type SubscriptionPlan } from "@/lib/credit-packs";
+import { planVideos } from "@/lib/onboarding";
 import { subscribe } from "../credits/actions";
 
 // Offre sous un aperçu gratuit terminé, pour qui n'a pas de quoi lancer la
-// vidéo complète : la même, au mois, que celle du tunnel d'accueil.
+// vidéo complète : l'abonnement au mois le moins cher qui la couvre.
 export function TrialOffer({
+  plan,
   cost,
   keepDraft,
   onAllOffers,
 }: {
+  plan: SubscriptionPlan;
   // Prix de la vidéo complète, si le projet est à l'écran.
   cost?: string;
   // Le projet est gardé avant de partir payer : il attend au retour.
@@ -24,7 +26,6 @@ export function TrialOffer({
   const { t, locale } = useI18n();
   const W = t.welcome.plan;
   const S = t.creditsPage.subscriptions;
-  const plan = WELCOME_PLAN;
   const name = S.plans[plan.tier];
 
   return (

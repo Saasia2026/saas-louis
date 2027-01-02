@@ -449,7 +449,7 @@ function PlanStep({
     fmt(billing === "year" ? S.creditsPerYear : S.creditsPerMonth, {
       credits: planCredits(plan, billing).toLocaleString(INTL_LOCALES[locale]),
     }),
-    fmt(W.plan.covers, { n: videos, max: planVideos(plan, true) }),
+    fmt(W.plan.covers, { n: videos }),
     W.plan.unlockSwap,
     W.plan.unlockEngines,
     W.plan.unlockSchedule,

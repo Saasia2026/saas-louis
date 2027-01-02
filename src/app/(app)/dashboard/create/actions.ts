@@ -12,17 +12,21 @@ import {
   billsInputVideo,
   cleanParams,
   clipProblem,
+  defaultParams,
   draftFinalizer,
   finalParams,
   findModel,
   limitsClips,
   modelCredits,
   needsAnyMedia,
+  startingCredits,
   videoFields,
   type CatalogModel,
   type CreatePage,
   type ModelParams,
 } from "@/lib/model-catalog";
+import { currentPlan } from "@/lib/current-plan";
+import { planAllows } from "@/lib/plan-access";
 import { copyOutputToStorage } from "@/lib/predictions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -51,7 +55,8 @@ export type StartResult =
   | { ok: true; creation: CreationView; credits: number }
   | {
       ok: false;
-      error: "auth" | "invalid" | "missing" | "credits" | "too_short" | "too_long" | "failed" | "unavailable";
+      // plan : modèle hors de l'abonnement du compte (voir plan-access.ts).
+      error: "auth" | "invalid" | "missing" | "credits" | "too_short" | "too_long" | "failed" | "unavailable" | "plan";
       need?: number;
     };
 
@@ -224,6 +229,8 @@ export async function startCreation(input: {
   if (promptField?.required && !params.prompt) return { ok: false, error: "missing" };
 
   const admin = createAdminClient();
+  // Modèle hors de l'abonnement du compte : refusé avant toute mesure.
+  if (!planAllows(await currentPlan(admin, userId), startingCredits(model))) return { ok: false, error: "plan" };
 
   // Clip fourni : sa durée, mesurée ici, fixe le prix des modèles sans durée.
   const clipPaths = videoFields(model).flatMap((f) => media[f.key] ?? []);
@@ -292,6 +299,10 @@ export async function finalizeDraft(draftId: unknown): Promise<StartResult> {
   if (!requestId) return { ok: false, error: "invalid" };
 
   const params = finalParams(draftParams);
+  // Le rendu fini (1080p) doit lui aussi être compris dans l'abonnement.
+  if (!planAllows(await currentPlan(admin, userId), modelCredits(model, finalParams(defaultParams(model))))) {
+    return { ok: false, error: "plan" };
+  }
   return launch(admin, userId, {
     model,
     page: draft.page as CreatePage,

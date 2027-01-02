@@ -4,18 +4,21 @@ import { CalendarClock, Check, CirclePlay, Coins, Download, Film, History, Loade
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { fmt, INTL_LOCALES, plural } from "@/i18n/config";
-import { formatPrice, usageCharge } from "@/lib/credit-packs";
+import { formatPrice, usageCharge, type SubscriptionPlan } from "@/lib/credit-packs";
+import { planAllows, planCovering, planForVideo, planLabel, swapTypicalCredits } from "@/lib/plan-access";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n/provider";
 import {
   DEFAULT_SWAP_QUALITY,
   GENJUTSU_MODELS,
-  SWAP_ENGINES,
+
   DEFAULT_GENJUTSU_MODEL,
-  GENJUTSU_LIGHT_MAX_SECONDS,
+
   GENJUTSU_MAX_IMAGES,
   RESTYLE_MAX_IMAGES,
   STUDIO_QUALITIES,
+  swapModelMaxSeconds,
+  swapModelQualities,
   SWAP_INPUTS_BUCKET,
   SWAP_MAX_CHARACTERS,
   TRIAL_SECONDS,
@@ -24,12 +27,13 @@ import {
   swapShotCredits,
   type AspectRatio,
   type GenjutsuModel,
+  type GenjutsuSettings,
   type SwapEngine,
   type SwapQuality,
 } from "@/lib/generation";
 import { finishOnboarding } from "@/app/welcome/actions";
 import { objectiveLine } from "@/app/welcome/objective";
-import type { OnboardingAnswers } from "@/lib/onboarding";
+import { WELCOME_PLAN, type OnboardingAnswers } from "@/lib/onboarding";
 import type { SwapPreset } from "@/lib/presets";
 import type { SwapHistoryItem } from "../swap-history";
 import { getGeneration, type GenerationView } from "./actions";
@@ -90,6 +94,7 @@ export function Studio({
   wantsTrial = false,
   answers: savedAnswers = null,
   paymentsEnabled = false,
+  plan = null,
   payAsYouGo = false,
   engines,
   styles = [],
@@ -113,6 +118,9 @@ export function Studio({
   // l'aperçu gratuit.
   answers?: OnboardingAnswers | null;
   paymentsEnabled?: boolean;
+  // Abonnement du compte : un réglage dont le rendu de 5 s dépasse le tiers
+  // des crédits du mois est fermé (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
   // Paiement à l'usage : un solde trop bas ne bloque pas le lancement, la
   // carte paie ce qui manque (voir payShortfall).
   payAsYouGo?: boolean;
@@ -143,19 +151,41 @@ export function Studio({
   // qui (voir planSwapCast).
   const [video, setVideo] = useState<SwapFile | null>(null);
   const [images, setImages] = useState<SwapFile[]>([]);
-  // Genjutsu (par défaut) ou Genjutsu Max, et qualité du rendu.
+  // B-Effect (Muse Video 2.0, par défaut) ou B-Effect 2.0 (Genjutsu Light),
+  // et qualité du rendu.
   const [chosenModel, setModel] = useState<GenjutsuModel>(DEFAULT_GENJUTSU_MODEL);
-  const [quality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
-  // Haute fidélité : méthode du mannequin, deux passes, au double du prix.
+  const [chosenQuality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
+  // Haute fidélité : méthode du mannequin, deux passes, au double du prix
+  // (B-Effect 2.0 seulement ; plus de réglage dans la barre, repris des
+  // brouillons et des rendus réutilisés).
   const [chosenFidelity, setFidelity] = useState(false);
-  // Pas de mode à choisir : tout passe par le remplacement (Object Swap).
+  // Pas de mode à choisir : tout passe par le remplacement en place.
   // Style optionnel (Restyle) : quand un style est choisi, le rendu passe en
-  // mode restyle côté API (B-Effect 2.0, une passe).
+  // mode restyle côté API (Genjutsu, réglage « max », une passe).
   const [style, setStyle] = useState<StudioStyle | null>(null);
   const restyle = Boolean(style);
   const model: GenjutsuModel = restyle ? "max" : chosenModel;
-  const fidelity = chosenFidelity && !restyle;
+  // Qualités du modèle choisi : B-Effect ne rend qu'en 720p.
+  const qualities = swapModelQualities(model).filter((q) => STUDIO_QUALITIES.includes(q));
+  const quality: SwapQuality = qualities.includes(chosenQuality) ? chosenQuality : DEFAULT_SWAP_QUALITY;
+  // Réglages hors de l'abonnement du compte (voir plan-access.ts).
+  const planNames = t.creditsPage.subscriptions.plans;
+  const allowed = (s: GenjutsuSettings, f = false) => planAllows(plan, swapTypicalCredits(s, f));
+  const offLabel = plan ? fmt(t.studio.planExcluded, { plan: planLabel(plan, planNames) }) : "";
+  const fidelity = chosenFidelity && !restyle && model === "max" && allowed({ model, quality, restyle }, true);
   const settings = { model, quality, restyle };
+  const planOff = !allowed(settings, fidelity);
+  const planNote =
+    plan && planOff
+      ? (() => {
+          const typical = swapTypicalCredits(settings, fidelity);
+          const next = planCovering(typical);
+          const vars = { plan: planLabel(plan, planNames), cost: typical };
+          return next
+            ? fmt(t.generateErrors.planExcluded, { ...vars, next: planLabel(next, planNames) })
+            : fmt(t.generateErrors.planExcludedTop, vars);
+        })()
+      : null;
   // Le prompt unique : qui remplace qui et toute autre demande, reformulé
   // côté serveur (voir planSwapCast).
   const [prompt, setPrompt] = useState("");
@@ -199,10 +229,10 @@ export function Studio({
     void finishOnboarding(given);
   }
   const started = phase.kind !== "idle";
-  // Genjutsu lit au plus 30 s (15 s pour B-Effect) du clip, ou du passage
-  // choisi dans la fenêtre de découpe. Même calcul que le serveur (voir
+  // Secondes lues du clip, ou du passage choisi dans la fenêtre de découpe :
+  // 30 s en B-Effect, 15 s en B-Effect 2.0. Même calcul que le serveur (voir
   // startSwap).
-  const maxSeconds = model === "standard" ? GENJUTSU_LIGHT_MAX_SECONDS : SWAP_ENGINES[engine].maxSeconds;
+  const maxSeconds = swapModelMaxSeconds(model);
   const durationKnown = Number.isFinite(video?.seconds);
   const clipSeconds = durationKnown ? keptSeconds(video!, maxSeconds) : NaN;
   const seconds = durationKnown
@@ -222,7 +252,8 @@ export function Studio({
   // Aperçu gratuit : proposé à qui n'a pas de quoi payer la vidéo. Un style ne
   // tourne que sur B-Effect 2.0, l'aperçu non.
   const canTry = trial === "available" && !restyle && !preset && (guest || wantsTrial || (!byCard && credits < gate));
-  const canSend = available && !launching && !restoring && ready;
+  // L'aperçu passe toujours en B-Effect 720p : l'abonnement ne le bloque pas.
+  const canSend = available && !launching && !restoring && ready && (canTry || !planOff);
 
   // Lancement, fin ou erreur : le rendu suivi revient à l'écran (sur mobile,
   // il est sous le formulaire).
@@ -634,7 +665,8 @@ export function Studio({
                     selected={model === m}
                     title={modelName(m)}
                     detail={modelTagline(m)}
-                    aside={rate(swapMethodRate({ model: m, quality, restyle }, fidelity))}
+                    aside={allowed({ model: m, quality, restyle }, fidelity) ? rate(swapMethodRate({ model: m, quality, restyle }, fidelity)) : offLabel}
+                    disabled={!allowed({ model: m, quality, restyle }, fidelity)}
                     onSelect={() => {
                       setModel(m);
                       close();
@@ -654,16 +686,19 @@ export function Studio({
                 label={t.studio.styleLabel}
                 title={t.studio.styleSelect}
                 noneLabel={t.studioBar.styleNone}
+                disabled={!restyle && !allowed({ model: "max", quality, restyle: true })}
               />
             )}
-            <BarMenu label={quality} title={t.studio.qualityLabel}>
+            {/* B-Effect ne rend qu'en 720p : le menu n'a alors rien à choisir. */}
+            <BarMenu label={quality} title={t.studio.qualityLabel} disabled={qualities.length < 2}>
               {(close) =>
-                STUDIO_QUALITIES.map((q) => (
+                qualities.map((q) => (
                   <BarOption
                     key={q}
                     selected={quality === q}
                     title={q}
-                    aside={rate(swapMethodRate({ model, quality: q, restyle }, fidelity))}
+                    aside={allowed({ model, quality: q, restyle }, fidelity) ? rate(swapMethodRate({ model, quality: q, restyle }, fidelity)) : offLabel}
+                    disabled={!allowed({ model, quality: q, restyle }, fidelity)}
                     onSelect={() => {
                       setQuality(q);
                       close();
@@ -703,15 +738,16 @@ export function Studio({
       />
 
       {/* Ce qu'il faut savoir avant de lancer, sous la barre. */}
-      {(restoring || canTry || trial === "full" || short || byCard || (durationKnown && seconds > 15)) && (
+      {(restoring || canTry || trial === "full" || short || byCard || planNote) && (
         <div className={sb.notes}>
           {restoring && <p>{t.studio.restoring}</p>}
           {canTry && <p>{fmt(t.trial.note, { s: TRIAL_SECONDS })}</p>}
-          {canTry && !guest && ready && (
+          {canTry && !guest && ready && !planOff && (
             <button type="button" onClick={() => launch(true)} className="underline underline-offset-4">
               {fmt(t.trial.skip, { cost: costLabel })}
             </button>
           )}
+          {planNote && !canTry && <p className={sb.danger}>{planNote}</p>}
           {trial === "full" && (guest || credits < gate) && <p>{t.trial.full}</p>}
           {short && !canTry && <p className={sb.danger}>{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>}
           {byCard && (
@@ -722,7 +758,7 @@ export function Studio({
               })}
             </p>
           )}
-          {durationKnown && seconds > 15 && <p className={sb.warning}>{t.studio.longClipWarning}</p>}
+
         </div>
       )}
     </form>
@@ -770,6 +806,7 @@ export function Studio({
             offer={
               paymentsEnabled && !payAsYouGo && (!video || credits < gate) ? (
                 <TrialOffer
+                  plan={(video && planForVideo(gate, swapTypicalCredits(settings, fidelity))) || WELCOME_PLAN}
                   cost={video ? costLabel : undefined}
                   keepDraft={keepDraft}
                   onAllOffers={() => (video ? goPay(gate - credits) : router.push("/dashboard/credits#packs"))}

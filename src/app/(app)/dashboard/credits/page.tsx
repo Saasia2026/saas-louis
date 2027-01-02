@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  SUBSCRIPTION_PLANS,
   findSubscriptionPlan,
   formatPrice,
   usageCharge,
@@ -22,6 +23,7 @@ import {
 import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { GENJUTSU_RATES } from "@/lib/generation";
+import { catalogExcludedCount } from "@/lib/model-catalog";
 import { CANCEL_REASONS, PAUSE_MONTHS, RETENTION_OFF_PERCENT } from "@/lib/retention";
 import { safeNextPath } from "@/lib/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
@@ -430,7 +432,11 @@ export default async function CreditsPage(props: PageProps<"/dashboard/credits">
             )}
           </div>
         ) : (
-          <PricingPlans enabled={enabled} initialBilling={billing} />
+          <PricingPlans
+            enabled={enabled}
+            initialBilling={billing}
+            catalogExcluded={Object.fromEntries(SUBSCRIPTION_PLANS.map((p) => [p.id, catalogExcludedCount(p)]))}
+          />
         )}
       </section>
 

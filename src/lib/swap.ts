@@ -21,6 +21,8 @@ import {
   genjutsuSettingsOf,
   type GenjutsuModel,
   type SwapQuality,
+  museSeconds,
+  swapBackend,
   swapShotCredits,
   SWAP_INPUTS_BUCKET,
   type AspectRatio,
@@ -66,13 +68,17 @@ import { WATERMARK_PNG } from "@/lib/watermark";
 // 2. vidéo : Kling part de l'image clé et suit les gestes du plan ;
 // 3. contrôle : Claude vérifie le plan rendu, refait une fois s'il est raté.
 //
-// Moteur genjutsu (Higgsfield, voir createGenjutsuSwap) : il suit les coupes
-// tout seul. Le passage est découpé en séquences de quelques secondes (voir
-// groupIntoBlocks), rendues toutes en même temps à partir de la fiche
-// personnage (les photos déposées par le créateur), sans image clé. Un rendu
-// raté n'est pas facturé par Higgsfield et se retente ; un rendu réussi coûte
+// Moteur genjutsu (Higgsfield, voir createGenjutsuSwap) : B-Effect (Muse
+// Video 2.0) ou B-Effect 2.0 (Genjutsu Light), tous deux suivent les coupes
+// tout seuls. Le passage part entier, en une seule séquence, à partir des
+// photos déposées par le créateur, sans image clé (le découpage en séquences,
+// voir groupIntoBlocks, ne sert plus qu'aux rendus d'avant). Un rendu raté
+// n'est pas facturé par Higgsfield et se retente ; un rendu réussi coûte
 // trop cher pour être refait d'office : le contrôle le signale, et le
-// créateur peut refaire la séquence seule.
+// créateur peut refaire la séquence seule. Muse rend exactement la durée
+// demandée, à la seconde entière : le passage lui est envoyé prolongé jusque
+// là (voir prepareMuseClip) et le montage le ramène à sa durée réelle, sur
+// le son d'origine (Muse resynthétise une partie du sien).
 //
 // Moteur magichour (Magic Hour, voir createMagicHourSwap) : seul le visage
 // change. Le passage entier part en une seule requête, découpé par Magic Hour
@@ -107,6 +113,10 @@ function genjutsuFormatFilter(hd?: boolean) {
   const side = hd ? 1080 : 720;
   return `scale='if(lt(iw,ih),trunc(min(iw,${side})/2)*2,-2)':'if(lt(iw,ih),-2,trunc(min(ih,${side})/2)*2)',setsar=1,fps=30,format=yuv420p`;
 }
+// Vidéo HDR (iPhone en HLG, Dolby Vision) ramenée en couleurs ordinaires.
+// ffmpeg compilé sans zscale : le filtre échoue, l'appelant repasse sans lui.
+const HDR_TO_SDR_FILTER =
+  "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv";
 // Magic Hour rend à la cadence du clip : le montage ramène tout à 30 images/s.
 const OUTPUT_FPS: Record<SwapEngine, number> = { kling: 30, genjutsu: 24, magichour: 30 };
 
@@ -207,17 +217,22 @@ export type SwapMetadata = {
   trial?: boolean;
   // Genjutsu en 1080p (remplacements d'avant `quality`).
   hd?: boolean;
-  // Genjutsu (Light chez Higgsfield) ou Genjutsu Max, et qualité du rendu.
-  // Absents : Max, qualité tirée de `hd` (voir genjutsuSettingsOf).
+  // B-Effect (standard : Muse Video 2.0 depuis le 2026-12-30, Genjutsu Light
+  // avant) ou B-Effect 2.0 (max : Genjutsu Light depuis le 2026-12-30, le
+  // Genjutsu complet avant), et qualité du rendu. Absents : max, qualité
+  // tirée de `hd` (voir genjutsuSettingsOf).
   model?: GenjutsuModel;
   quality?: SwapQuality;
+  // Format du clip (voir probeVideo), demandé tel quel à Muse.
+  aspect_ratio?: AspectRatio;
   // Option « + visage exact » : passe Magic Hour sur chaque morceau rendu,
   // avec la photo du visage si elle est donnée, sinon celle du personnage.
   face?: boolean;
   face_image_path?: string;
   // Changement de décor (moteur genjutsu) : photo du lieu déposée par le
-  // créateur, et son URL chez Higgsfield. La scène est reconstruite dans ce
-  // décor via Motion Transfer (voir createGenjutsuSwap) ; absent, le décor
+  // créateur, et son URL chez Higgsfield. Muse (B-Effect) y met
+  // l'arrière-plan en place ; Genjutsu (B-Effect 2.0) reconstruit la scène
+  // dedans via Motion Transfer (voir createGenjutsuSwap) ; absent, le décor
   // du clip est gardé.
   decor_image_path?: string;
   decor_url?: string;
@@ -302,9 +317,6 @@ export async function probeVideo(url: string) {
   return { seconds, aspectRatio: nearestFormat(width / height), hdr };
 }
 
-// Vidéo HDR ramenée en couleurs ordinaires.
-const TONEMAP =
-  "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv";
 
 // Passage d'un aperçu gratuit : exactement TRIAL_SECONDS secondes, en 720p. Le
 // nombre d'images est imposé et le son s'arrête un souffle avant : le fichier
@@ -345,7 +357,7 @@ export async function trimTrial(url: string, start: number, hdr = false) {
     });
   try {
     const fit = genjutsuFormatFilter(false);
-    if (hdr) await encode(`${TONEMAP},${fit}`).catch(() => encode(fit));
+    if (hdr) await encode(`${HDR_TO_SDR_FILTER},${fit}`).catch(() => encode(fit));
     else await encode(fit);
     return { data: await readFile(output), seconds: TRIAL_SECONDS };
   } finally {
@@ -416,9 +428,65 @@ export async function trimClip(url: string, start: number, seconds: number, hdr 
     }
     // Sans le filtre de couleurs (ffmpeg compilé sans zscale), l'HDR sort
     // délavé mais le passage part quand même.
-    if (hdr) await encode(`${fit},${TONEMAP}`).catch(() => encode(fit));
+    if (hdr) await encode(`${fit},${HDR_TO_SDR_FILTER}`).catch(() => encode(fit));
     else await encode(fit);
     return { data: await readFile(output), seconds: await measured() };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+// Passage envoyé à Muse Video 2.0 (B-Effect) : Muse rend exactement
+// `duration` secondes entières (4 à 30, voir museSeconds), le passage est donc
+// réencodé à cette longueur, sa dernière image et un silence prolongeant la
+// fin jusqu'à la seconde pleine ; le montage ramène le rendu à la durée réelle
+// (voir concatenateParts). Petit côté de 720 px au plus, ce que Muse rend.
+// Renvoie le fichier et la durée demandée.
+export async function prepareMuseClip(url: string, start: number, seconds: number, hdr = false) {
+  if (!ffmpegPath) throw new Error("ffmpeg indisponible sur cette plateforme");
+  const ffmpeg = ffmpegPath;
+  const whole = museSeconds(seconds);
+  const dir = await mkdtemp(path.join(tmpdir(), "twinpost-muse-"));
+  const output = path.join(dir, "muse.mp4");
+  const fit = "scale='if(lt(iw,ih),trunc(min(iw,720)/2)*2,-2)':'if(lt(iw,ih),-2,trunc(min(ih,720)/2)*2)'";
+  const encode = (filter: string) =>
+    execFileAsync(
+      ffmpeg,
+      [
+        "-hide_banner",
+        "-loglevel", "error",
+        "-y",
+        "-threads", "2",
+        "-ss", start.toFixed(3),
+        "-t", seconds.toFixed(3),
+        "-i", url,
+        "-map", "0:v:0",
+        "-map", "0:a:0?",
+        // tpad : la dernière image tient jusqu'à la seconde pleine ; apad : le
+        // son aussi ; -t coupe les deux à la durée demandée.
+        "-vf", `${filter},setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=${whole}`,
+        "-af", "apad",
+        "-t", String(whole),
+        "-c:v", "libx264",
+        "-threads", "2",
+        "-preset", "veryfast",
+        "-crf", "16",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-movflags", "+faststart",
+        output,
+      ],
+      { timeout: 240_000 },
+    ).catch((e) => {
+      // Jamais la commande (elle porte l'URL signée) : seulement la raison.
+      const err = e as { code?: unknown; signal?: unknown; stderr?: unknown };
+      const stderr = typeof err.stderr === "string" ? err.stderr.trim().slice(-300) : "";
+      throw new Error(`ffmpeg (Muse) : code ${String(err.code)}, signal ${String(err.signal)}${stderr ? ` · ${stderr}` : ""}`);
+    });
+  try {
+    if (hdr) await encode(`${fit},${HDR_TO_SDR_FILTER}`).catch(() => encode(fit));
+    else await encode(fit);
+    return { data: await readFile(output), seconds: whole };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -945,6 +1013,8 @@ async function advanceParts(
               : mannequinPass
               ? await createGenjutsuSwap({
                   videoUrl: part.videoUrl!,
+                  durationSeconds: part.seconds,
+                  aspectRatio: metadata.aspect_ratio,
                   characters: mannequins!.map((m, k) => ({ imageUrls: [m.sheet_url], target: people[k]?.target })),
                   mannequins: mannequins!.map(({ figure, color }) => ({ figure, color })),
                   ...genjutsuSettingsOf(metadata),
@@ -952,6 +1022,8 @@ async function advanceParts(
                 })
               : await createGenjutsuSwap({
                   videoUrl: part.vesselUrl ?? part.videoUrl!,
+                  durationSeconds: part.seconds,
+                  aspectRatio: metadata.aspect_ratio,
                   characters: people.map((c, k) => ({
                     imageUrls: c.urls,
                     target: part.vesselUrl && mannequins?.[k] ? mannequinTarget(mannequins[k].color) : c.target,
@@ -1512,7 +1584,10 @@ async function assembleSwap(generation: { id: string; user_id: string }, metadat
       parts: metadata.swap_parts!,
       sourceUrl: source?.signedUrl,
       sourceStart: metadata.source_start ?? 0,
-      asIs: metadata.engine === "genjutsu" && !metadata.trial,
+      // Muse (B-Effect) : jamais tel quel. Son rendu dure la seconde pleine
+      // et porte un son resynthétisé : le montage le recoupe à la durée du
+      // passage, sur le son d'origine.
+      asIs: !metadata.trial && metadata.engine === "genjutsu" && swapBackend(genjutsuSettingsOf(metadata)) === "genjutsu",
       watermark: metadata.trial,
     });
     for (const part of metadata.swap_parts!) part.redo = undefined;

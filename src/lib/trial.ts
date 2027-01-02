@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 // Aperçu gratuit : un vrai remplacement de TRIAL_SECONDS secondes, avec
 // filigrane, une fois par compte (voir la migration swap_trials). Higgsfield
-// le facture de 0,59 à 0,74 $ (B-Effect, 720p, 4 ou 5 secondes facturées).
+// le facture 0,64 $ (B-Effect sur Muse Video 2.0, 4 s à 0,16 $).
 
 // Essais par jour, tous comptes confondus : le plafond de dépense. Réglé par
 // SWAP_TRIALS_PER_DAY ; 0 coupe les essais.

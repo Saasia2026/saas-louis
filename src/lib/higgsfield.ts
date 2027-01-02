@@ -1,16 +1,37 @@
 import "server-only";
-import { RESTYLE_MAX_IMAGES, type GenjutsuModel, type SwapQuality } from "@/lib/generation";
+import {
+  MUSE_MIN_SECONDS,
+  RESTYLE_MAX_IMAGES,
+  museSeconds,
+  swapBackend,
+  type AspectRatio,
+  type GenjutsuModel,
+  type SwapQuality,
+} from "@/lib/generation";
 import type { PredictionState } from "@/lib/predictions";
 
-// Higgsfield : Genjutsu, le moteur « qualité maximale » du remplacement de
-// personnage (voir swap.ts). API REST appelée directement : le SDK officiel
-// retente tout seul la création d'une requête, au risque de la payer deux fois.
+// Higgsfield : les moteurs du remplacement de personnage (voir swap.ts),
+// Muse Video 2.0 et Genjutsu, et le catalogue des modèles. API REST appelée
+// directement : le SDK officiel retente tout seul la création d'une requête,
+// au risque de la payer deux fois.
 const BASE_URL = "https://api.higgsfield.ai";
 
-// Les deux modes de Genjutsu, comme sur Higgsfield (vérifiés le 2026-11-08 :
-// les quatre identifiants répondent). 0,681 $/s en 720p, 1,632 $/s en 1080p
-// (Genjutsu Max) ; 0,10 $/s en 720p (Genjutsu Light, affiché « B-Effect »,
-// 15 s lues au plus). Vidéo source 4–30 s.
+// B-Effect (réglage « standard ») : Muse Video 2.0 de Meta, mode édition.
+// Vidéo 4 à 30 s, 20 images de référence au plus, 720p seulement, `duration`
+// entière = durée rendue (le passage envoyé fait exactement cette durée, voir
+// prepareMuseClip), `aspect_ratio` parmi 16:9, 9:16, 4:3, 3:4, 1:1, 21:9. Il
+// modifie le clip en place d'après une consigne écrite et garde le reste :
+// gestes, synchro labiale, décor, caméra, coupes, durée (essais du
+// 2026-12-30 : chanteur en voiture, interview sur canapé). Son partiellement
+// resynthétisé : le montage remet la piste d'origine. 0,16 $ la seconde rendue.
+const MUSE_EDIT_MODEL = "meta/muse-video-2.0/edit";
+const MUSE_MAX_IMAGES = 20;
+
+// B-Effect 2.0 (réglage « max ») : Genjutsu Light (vérifié le 2026-11-08 ; le
+// Genjutsu complet, `higgsfield/genjutsu/object-swap/v1.0` et
+// `.../motion-transfer/v1.0`, ne sert plus qu'au Restyle depuis le
+// 2026-12-30). 0,147 $/s en 720p, 0,294 $/s en 1080p, 15 s lues au plus.
+// Vidéo source 4–30 s.
 // — Object Swap (onglet « Remplacer ») : remplace ce que dit le prompt et
 //   garde le reste du clip (décor, caméra, jeu, coupes). Il retouche la vidéo
 //   en place : un personnage de forme humaine passe, un animal reste collé
@@ -20,19 +41,14 @@ const BASE_URL = "https://api.higgsfield.ai";
 //   personnage prend tout le corps (animal, créature), mais le décor est
 //   redessiné : c'est le mode des rendus du site Higgsfield que le créateur
 //   prend pour modèle (« hf_mult_motion_control », 2026-10-15 et 16).
+//   Muse n'a pas ce mode : il passe toujours par Genjutsu (voir startSwap).
 const GENJUTSU_ENDPOINTS = {
-  max: {
-    swap: "higgsfield/genjutsu/object-swap/v1.0",
-    transfer: "higgsfield/genjutsu/motion-transfer/v1.0",
-  },
-  standard: {
-    swap: "higgsfield/genjutsu-light/object-swap/v1.0",
-    transfer: "higgsfield/genjutsu-light/motion-transfer/v1.0",
-  },
+  swap: "higgsfield/genjutsu-light/object-swap/v1.0",
+  transfer: "higgsfield/genjutsu-light/motion-transfer/v1.0",
 } as const;
 
-function genjutsuEndpoint(model: GenjutsuModel, transfer = false) {
-  return GENJUTSU_ENDPOINTS[model === "standard" ? "standard" : "max"][transfer ? "transfer" : "swap"];
+function genjutsuEndpoint(transfer = false) {
+  return GENJUTSU_ENDPOINTS[transfer ? "transfer" : "swap"];
 }
 
 // HF_CREDENTIALS : "identifiant:secret" de la clé (console.higgsfield.ai).
@@ -222,6 +238,62 @@ function transferPrompt(instructions: string) {
   return instructions.trim().replace(/@(?:image|img|photo)\s*(\d+)/gi, "image $1");
 }
 
+// Consigne pour Muse Video 2.0 : la même matière que genjutsuPrompt (qui est
+// remplacé par quoi, le lieu, les demandes du créateur, tout le reste intact)
+// en phrases simples, écrites comme à un monteur : c'est la forme qui a
+// marché aux essais du 2026-12-30. Muse modifie tout ce que la consigne
+// nomme, comme Genjutsu : un personnage, un objet, une tenue, l'arrière-plan
+// (décrit, ou donné en photo de lieu, toujours la dernière image) ; les
+// demandes libres du créateur passent donc telles quelles, et seul ce qui
+// n'est pas demandé doit rester intact.
+export function musePrompt(
+  characters: { imageUrls: string[]; target?: string; object?: boolean }[],
+  // Photo du lieu en dernière image : l'arrière-plan devient ce lieu.
+  decor = false,
+  instructions?: string,
+) {
+  const asked = instructions?.trim();
+  const several = characters.length > 1;
+  // Images en vrac du studio sans ciblage : les consignes du créateur disent
+  // qui devient quoi (« @image1 »…), comme sur l'interface Higgsfield.
+  const guided = Boolean(asked) && (several || !characters.length) && characters.every((c) => !c.target);
+  let next = 1;
+  const refs = (c: { imageUrls: string[] }) => {
+    const first = next;
+    next += c.imageUrls.length;
+    if (!several && !decor) return c.imageUrls.length > 1 ? "the reference images" : "the reference image";
+    return c.imageUrls.length > 1 ? `reference images ${first} to ${next - 1}` : `reference image ${first}`;
+  };
+  const place = decor
+    ? `Replace the setting with the place shown in ${characters.length ? "the final reference image" : "the reference image"}: the background, walls, ground, furniture and depth of the shot now belong to that place, while the people, their framing, movements and the camera work stay as in the source video. Light everyone consistently with that place, with natural contact shadows.`
+    : undefined;
+  const changes = guided
+    ? [
+        `Edit the video as the creator asks: ${asked}${/[.!?…]$/.test(asked ?? "") ? "" : "."}`,
+        `In these instructions, "@image1" is reference image 1, "@image2" is reference image 2, and so on, in the order the images are given. A reference image can show a character (a person, an animal or a creature), an outfit, an object or a place. A replaced person disappears entirely and the character takes their place, movements, expressions and lip sync.${decor ? ` ${place}` : ""}`,
+      ]
+    : [
+        "Edit the video.",
+        ...characters.map((c) =>
+          c.object
+            ? `Replace ${c.target} with the object shown in ${refs(c)}: same shape, proportions, colours, materials and details as in the image, at the same position, scale and movement as what it replaces, with every interaction kept.`
+            : `Replace ${describeTarget(c.target)} with the character shown in ${refs(c)}: same face, age, skin or fur, hairstyle and hair colour, body proportions, clothing and accessories as in the image. That character performs exactly what this person does, with the same movements, gestures, expressions and lip sync, and nothing of the original person stays visible.`,
+        ),
+        ...(several ? ["Each group of reference images shows one element from several angles, never several elements."] : []),
+        ...(place ? [place] : []),
+        ...(asked ? [`Also apply these changes asked by the creator: ${asked}`] : []),
+      ];
+  // Ce qui n'est pas demandé reste intact ; le décor n'en fait partie que
+  // s'il n'est pas remplacé.
+  const kept = decor
+    ? "timing, cuts, framing, camera motion, every other person"
+    : "timing, cuts, framing, camera motion, lighting, background, set, objects and every other person";
+  return [
+    changes.join(" "),
+    `Apart from these changes, keep everything else exactly as in the source video: the same ${kept}, the same gestures, head movements, gaze, facial expressions and lip sync at the same moments. Keep the original audio. Do not copy the reference images' borders or labels into the video, and do not add or remove anything that was not asked for.`,
+  ].join("\n\n");
+}
+
 // Consigne Genjutsu, en blocs titrés : la vidéo source commande tout le jeu,
 // les références commandent l'identité ; chaque personne remplacée est liée à
 // son personnage pour tout le clip ; la scène reste intacte ; la planche de
@@ -285,8 +357,10 @@ function genjutsuPrompt(
   ].join("\n\n");
 }
 
-// Un passage de 4 à 30 s, coupes comprises. Les images sont les photos du
-// personnage déposées par le créateur (8 au plus, tous personnages confondus).
+// Un passage de 4 à 30 s, coupes comprises, par Muse (B-Effect) ou Genjutsu
+// Light (B-Effect 2.0, et tout ce que Muse ne fait pas : mannequin,
+// Motion Transfer). Les images sont les photos du personnage déposées par le
+// créateur (8 au plus, tous personnages confondus), et la photo du lieu.
 // `webhookUrl` : Higgsfield y signale la fin du rendu (paramètre
 // hf_webhook), pour que la vidéo avance sans page ouverte (voir
 // /api/swap/webhook). `target` : qui remplacer quand
@@ -295,11 +369,15 @@ function genjutsuPrompt(
 // dans le verrou au lieu d'être doublé par le suivi suivant.
 export async function createGenjutsuSwap(input: {
   videoUrl: string;
+  // Durée réelle du passage : Muse rend la seconde entamée (voir museSeconds).
+  durationSeconds: number;
+  // Format du clip (Muse l'exige ; les trois formats du site sont acceptés).
+  aspectRatio?: AspectRatio;
   // Ce qui change : personnages et objets, chacun avec ce qu'il remplace.
   // Vide : seul le lieu change.
   characters: { imageUrls: string[]; target?: string; object?: boolean }[];
-  // Photo du lieu (déjà chez Higgsfield) : la scène est reconstruite dans ce
-  // décor, via Motion Transfer.
+  // Photo du lieu (déjà chez Higgsfield) : Muse y met l'arrière-plan en
+  // place ; Genjutsu reconstruit la scène dedans, via Motion Transfer.
   decorUrl?: string;
   // Onglet « Transfert » : Motion Transfer, même sans photo de lieu. Sans
   // lui ni photo de lieu : Object Swap, le clip est gardé.
@@ -314,7 +392,8 @@ export async function createGenjutsuSwap(input: {
   // planche est dans `characters` (même ordre) ; décor et consignes
   // attendent la passe des personnages.
   mannequins?: { figure: MannequinFigure; color: MannequinColor }[];
-  // Genjutsu (Light chez Higgsfield) ou Genjutsu Max ; Max par défaut.
+  // B-Effect (standard, Muse) ou B-Effect 2.0 (max, Genjutsu Light) ; max par
+  // défaut, comme les rendus d'avant le choix du modèle.
   model?: GenjutsuModel;
   quality?: SwapQuality;
   webhookUrl?: string;
@@ -322,8 +401,32 @@ export async function createGenjutsuSwap(input: {
   const hook = input.webhookUrl ? `?hf_webhook=${encodeURIComponent(input.webhookUrl)}` : "";
   const model = input.model ?? "max";
   const resolution = input.quality ?? "720p";
+  // Muse : édition en place, personnages, objets et lieu compris (la photo du
+  // lieu part en dernière image, comme pour Genjutsu) ; la passe mannequin et
+  // le Motion Transfer restent à Genjutsu (le serveur les met déjà en
+  // « max », voir startSwap).
+  if (swapBackend({ model }) === "muse" && !input.mannequins && !input.transfer) {
+    const museUrls = input.characters.flatMap((c) => c.imageUrls).slice(0, MUSE_MAX_IMAGES - (input.decorUrl ? 1 : 0));
+    const response = await fetch(`${BASE_URL}/${MUSE_EDIT_MODEL}${hook}`, {
+      method: "POST",
+      headers: headers(),
+      signal: AbortSignal.timeout(60_000),
+      body: JSON.stringify({
+        prompt: musePrompt(input.characters, Boolean(input.decorUrl), input.instructions),
+        video_url: input.videoUrl,
+        image_urls: input.decorUrl ? [...museUrls, input.decorUrl] : museUrls,
+        duration: museSeconds(Math.max(MUSE_MIN_SECONDS, input.durationSeconds)),
+        resolution: "720p",
+        aspect_ratio: input.aspectRatio ?? "9:16",
+      }),
+    });
+    if (!response.ok) throw await failure("création", response);
+    const { request_id } = (await response.json()) as { request_id?: string };
+    if (!request_id) throw new Error("Higgsfield création : réponse sans identifiant");
+    return `hf:swap:${request_id}`;
+  }
   if (input.mannequins) {
-    const response = await fetch(`${BASE_URL}/${genjutsuEndpoint(model)}${hook}`, {
+    const response = await fetch(`${BASE_URL}/${genjutsuEndpoint()}${hook}`, {
       method: "POST",
       headers: headers(),
       signal: AbortSignal.timeout(60_000),
@@ -343,7 +446,7 @@ export async function createGenjutsuSwap(input: {
     return `hf:swap:${request_id}`;
   }
   // Onglet « Transfert » ou photo de lieu : Motion Transfer ; sinon Object Swap.
-  const endpoint = genjutsuEndpoint(model, Boolean(input.transfer || input.decorUrl));
+  const endpoint = genjutsuEndpoint(Boolean(input.transfer || input.decorUrl));
   const raw = input.transfer && !input.decorUrl && input.directPrompt && input.instructions?.trim();
   // 8 images au plus ; le décor prend la dernière place (le prompt le désigne
   // comme la dernière image).
