@@ -1133,7 +1133,7 @@
   grid-column: auto;
   justify-self: end;
   width: auto;
-  height: min(34vh, 300px);
+  height: min(29vh, 300px);
   max-height: none;
 }
 
@@ -1154,7 +1154,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: clamp(112px, 18vh, 168px);
+  height: clamp(92px, 13vh, 132px);
   overflow: hidden;
   border: 1.5px dashed rgb(255 255 255 / 0.45);
   border-radius: 12px;
@@ -1196,6 +1196,57 @@
   border-style: solid;
 }
 
+/* Images déposées : une seule remplit la case, plusieurs se la partagent. */
+.tryPictures {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.tryPictures[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tryPictures:is([data-count="5"], [data-count="6"]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tryPictures:is([data-count="7"], [data-count="8"]) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tryPictures img {
+  position: static;
+  min-height: 0;
+}
+
+/* Nombre impair : la première prend deux rangées, sans trou. */
+.tryPictures:is([data-count="3"], [data-count="5"], [data-count="7"]) img:first-child {
+  grid-row: span 2;
+}
+
+.tryClear {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(14 14 20 / 0.75);
+  color: var(--white);
+}
+
+.tryClear svg {
+  width: 16px;
+  height: 16px;
+}
+
 .trySlotText {
   position: relative;
   display: grid;
@@ -1226,6 +1277,32 @@
   width: 100%;
   background: linear-gradient(to top, rgb(0 0 0 / 0.78), transparent);
   padding-top: 24px;
+}
+
+/* Ligne facultative : un simple trait, pour ne pas concurrencer les cases. */
+.tryPrompt {
+  width: 100%;
+  height: 34px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 0;
+  background: none;
+  color: var(--white);
+  /* 16px : en dessous, l'iPhone zoome sur la page. */
+  font-size: 16px;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s;
+}
+
+.tryPrompt::placeholder {
+  font-size: 0.86rem;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.tryPrompt:focus {
+  outline: none;
+  border-bottom-color: var(--white);
 }
 
 .tryGo {
@@ -1289,7 +1366,7 @@
   }
 
   .trySlot {
-    height: clamp(96px, 16vh, 140px);
+    height: clamp(80px, 10.5vh, 112px);
   }
 }
 

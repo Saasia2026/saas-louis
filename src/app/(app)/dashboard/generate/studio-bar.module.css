@@ -194,6 +194,57 @@
   width: 12px;
   height: 12px;
 }
+/* Numéro de l'image, celui que cite le prompt (@image1…). */
+.pictureN {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.75);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+/* Plusieurs images : ce que devient chacune. */
+.cast {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 14px;
+}
+.cast small {
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.75);
+}
+.cast span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cast button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cast button:hover:not(:disabled) {
+  border-color: #fff;
+}
+.cast button:disabled {
+  opacity: 0.45;
+}
 .addTile {
   display: grid;
   place-items: center;

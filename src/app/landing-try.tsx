@@ -1,11 +1,11 @@
 "use client";
 
-import { Film, Loader2, UserRound } from "lucide-react";
+import { Film, Loader2, UserRound, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import { DEFAULT_GENJUTSU_MODEL, DEFAULT_SWAP_QUALITY, SWAP_MAX_BYTES, TRIAL_SECONDS } from "@/lib/generation";
+import { DEFAULT_GENJUTSU_MODEL, DEFAULT_SWAP_QUALITY, GENJUTSU_MAX_IMAGES, SWAP_MAX_BYTES, TRIAL_SECONDS } from "@/lib/generation";
 import { saveDraft } from "./(app)/dashboard/generate/draft";
 import { isAccepted, readDuration, toSupportedImage } from "./(app)/dashboard/generate/media-files";
 import s from "./landing.module.css";
@@ -31,7 +31,11 @@ export function TryCard({
   const T = t.trial;
   const router = useRouter();
   const [video, setVideo] = useState<Picked | null>(null);
-  const [image, setImage] = useState<Picked | null>(null);
+  // Le personnage, et s'il le veut un objet, une tenue ou un lieu : le studio
+  // demandera ce que devient chaque image (voir SwapInput).
+  const [images, setImages] = useState<Picked[]>([]);
+  // Facultatif : repris tel quel dans le prompt du studio.
+  const [prompt, setPrompt] = useState("");
   const [drop, setDrop] = useState<Kind | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -52,25 +56,30 @@ export function TryCard({
     if (file.size > SWAP_MAX_BYTES) return setError(t.generateErrors.swapTooBig);
     const url = URL.createObjectURL(file);
     urls.current.push(url);
-    if (kind === "image") return setImage({ file, url });
+    if (kind === "image") return setImages((list) => [...list, { file, url }].slice(0, GENJUTSU_MAX_IMAGES));
     // Durée illisible (certains .mov) : le serveur la mesurera.
     const seconds = await readDuration(url);
     if (seconds < TRIAL_SECONDS) return setError(fmt(T.tooShort, { s: TRIAL_SECONDS }));
     setVideo({ file, url, seconds });
   }
 
+  async function pickAll(kind: Kind, files: File[]) {
+    const list = kind === "video" ? files.slice(0, 1) : files.slice(0, GENJUTSU_MAX_IMAGES - images.length);
+    for (const file of list) await pick(kind, file);
+  }
+
   async function go() {
-    if (!video || !image || leaving) return;
+    if (!video || !images.length || leaving) return;
     setLeaving(true);
     const kept = await saveDraft({
       video: { file: video.file, seconds: video.seconds, start: 0 },
-      images: [{ file: image.file }],
+      images: images.map(({ file }) => ({ file })),
       decor: null,
       mode: "replace",
       model: DEFAULT_GENJUTSU_MODEL,
       quality: DEFAULT_SWAP_QUALITY,
       fidelity: false,
-      instructions: "",
+      instructions: prompt.trim(),
       length: null,
     });
     if (!kept) {
@@ -81,7 +90,9 @@ export function TryCard({
     router.push(loggedIn ? studio : `/login?next=${encodeURIComponent(studio)}&from=studio`);
   }
 
-  const slot = (kind: Kind, value: Picked | null, title: string, sub: string) => (
+  const full = images.length >= GENJUTSU_MAX_IMAGES;
+
+  const slot = (kind: Kind, value: Picked | undefined, title: string, sub: string) => (
     <label
       className={`${s.trySlot} ${value ? s.tryFilled : ""} ${drop === kind ? s.tryDrop : ""}`}
       onDragOver={(e) => {
@@ -92,32 +103,58 @@ export function TryCard({
       onDrop={(e) => {
         e.preventDefault();
         setDrop(null);
-        void pick(kind, e.dataTransfer.files[0]);
+        void pickAll(kind, Array.from(e.dataTransfer.files));
       }}
     >
       <input
         type="file"
         accept={`${kind}/*`}
         aria-label={title}
+        multiple={kind === "image"}
+        disabled={kind === "image" && full}
         onClick={onEngage}
         onChange={(e) => {
-          const file = e.target.files?.[0];
+          const files = Array.from(e.target.files ?? []);
           e.target.value = "";
-          void pick(kind, file);
+          void pickAll(kind, files);
         }}
       />
       {value &&
         (kind === "video" ? (
           <video src={`${value.url}#t=0.1`} muted loop autoPlay playsInline />
         ) : (
-          // Aperçu local (blob:) : pas d'optimisation Next.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={value.url} alt="" />
+          <span className={s.tryPictures} data-count={images.length}>
+            {images.map((img) => (
+              // Aperçu local (blob:) : pas d'optimisation Next.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={img.url} src={img.url} alt="" />
+            ))}
+          </span>
         ))}
+      {value && kind === "image" && (
+        <button
+          type="button"
+          className={s.tryClear}
+          aria-label={T.clear}
+          title={T.clear}
+          onClick={(e) => {
+            e.preventDefault();
+            setImages([]);
+          }}
+        >
+          <X aria-hidden />
+        </button>
+      )}
       <span className={s.trySlotText}>
         {!value && (kind === "video" ? <Film aria-hidden /> : <UserRound aria-hidden />)}
         <b>{title}</b>
-        <small>{value ? T.change : sub}</small>
+        <small>
+          {!value
+            ? sub
+            : kind === "video"
+              ? T.change
+              : `${images.length}/${GENJUTSU_MAX_IMAGES}${full ? "" : ` · ${T.add}`}`}
+        </small>
       </span>
     </label>
   );
@@ -132,10 +169,20 @@ export function TryCard({
       }}
     >
       <div className={s.trySlots}>
-        {slot("video", video, T.clip, fmt(T.clipSub, { s: TRIAL_SECONDS }))}
-        {slot("image", image, T.photo, T.photoSub)}
+        {slot("video", video ?? undefined, T.clip, fmt(T.clipSub, { s: TRIAL_SECONDS }))}
+        {slot("image", images[0], T.photo, T.photoSub)}
       </div>
-      <button type="submit" disabled={!video || !image || leaving} className={`${s.pill} ${s.hot} ${s.tryGo}`}>
+      <input
+        type="text"
+        className={s.tryPrompt}
+        value={prompt}
+        maxLength={1000}
+        placeholder={images.length > 1 ? T.promptMany : T.prompt}
+        aria-label={T.prompt}
+        onFocus={onEngage}
+        onChange={(e) => setPrompt(e.target.value)}
+      />
+      <button type="submit" disabled={!video || !images.length || leaving} className={`${s.pill} ${s.hot} ${s.tryGo}`}>
         {leaving && <Loader2 className="animate-spin" aria-hidden />}
         {T.go}
       </button>
