@@ -192,7 +192,7 @@ export async function startSwap(input: {
   // L'aperçu gratuit passe toujours en B-Effect 720p.
   const model: GenjutsuModel = trial
     ? DEFAULT_GENJUTSU_MODEL
-    : restyle || input.transfer === true 
+    : restyle || input.transfer === true
       ? "max"
       : isGenjutsuModel(input.model)
         ? input.model
