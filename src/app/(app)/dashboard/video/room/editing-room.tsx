@@ -8,7 +8,8 @@ import { formatTime, ROOM_MAX_SECONDS, ROOM_MIN_SECONDS } from "@/lib/edit-room-
 import { SWAP_MAX_BYTES } from "@/lib/generation";
 import type { CatalogModel } from "@/lib/model-rules";
 import { createClient } from "@/lib/supabase/client";
-import { readDuration, uploadSwapFile } from "../../generate/swap-input";
+import { readDuration } from "../../generate/media-files";
+import { uploadSwapFile } from "../../generate/swap-input";
 import { RoomEditor, ToolCards } from "./room-editor";
 import { createRoom, deleteRoom, openRoom, type RoomSummary, type RoomView } from "./room-actions";
 import s from "./room.module.css";

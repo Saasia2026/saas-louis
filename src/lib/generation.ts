@@ -10,11 +10,11 @@ export const GENERATIONS_BUCKET = "generations";
 // Alignés avec public.start_swap_generation.
 export const SWAP_INPUTS_BUCKET = "swap-inputs";
 // Moteurs du remplacement :
-// - genjutsu (Higgsfield Genjutsu Object Swap) : 0,3446 $ la seconde en 720p
-//   (prix public du 2026-11-16, 0,681 $ avant). Il suit les coupes tout
-//   seul ; le passage est rendu en séquences de quelques secondes, toutes en
-//   même temps (voir GENJUTSU_BLOCK_SECONDS), sans nouvel essai automatique :
-//   21 crédits la seconde, 30 s au plus ;
+// - genjutsu : les deux modèles de l'API Higgsfield derrière « B-Effect »
+//   (Muse Video 2.0 en mode édition) et « B-Effect 2.0 » (Genjutsu Light),
+//   voir GENJUTSU_MODELS. Le passage part entier, en un seul envoi, sans
+//   nouvel essai automatique ; `creditsPerSecond` est le barème historique
+//   du Genjutsu complet, le vrai tarif vient de GENJUTSU_RATES ; 30 s au plus ;
 // - kling (Kling O3 Pro Edit) : 0,168 $ la seconde, plus l'image clé de
 //   chaque plan (~0,15 $) et les plans refaits après contrôle : 10 crédits
 //   la seconde, 15 s au plus ;
@@ -37,42 +37,81 @@ export function isSwapEngine(value: unknown): value is SwapEngine {
   return typeof value === "string" && value in SWAP_ENGINES;
 }
 
-// Deux modèles Genjutsu chez Higgsfield, nommés autrement sur le site :
-// - standard : « Genjutsu Light » chez Higgsfield (sorti le 2026-10-20),
-//   affiché « B-Effect ». Prix publics de l'API lus le 2026-11-16 : 0,0739 /
-//   0,1471 / 0,2936 $ la seconde en 480p / 720p / 1080p (0,05 / 0,10 / 0,20
-//   au lancement), 15 s au plus par requête ;
-// - max : « Genjutsu » chez Higgsfield, affiché « B-Effect 2.0 ». Prix publics
-//   du 2026-11-16 : 0,154 / 0,3446 / 0,8346 $ la seconde (0,318 / 0,681 /
-//   1,632 quand le barème a été posé).
-// B-Effect : barème relevé le 2026-11-16 (5 → 9 en 720p) pour garder ~20 % net
-// après Stripe et l'URSSAF aux prix publics (un crédit rapporte ~0,0235 $
-// net). Un essai à 11 (~30 % net) a été retiré le jour même : trop cher pour
-// le client, au-dessus du moteur complet chez Higgsfield. B-Effect 2.0 :
-// baissé le 2026-11-17 de 14 / 28 / 68 à 10 / 21 / 50, ~20 % net aux prix
-// publics eux aussi. Ces prix n'ont pas été vérifiés sur une facture du
-// compte : si un rendu Max est débité ~0,68 $ la seconde en 720p au lieu de
-// ~0,34 $, remonter à 28 / 68 (à 21, il se vendrait à perte).
-// Alignés avec public.start_swap_generation.
+// Deux modèles de remplacement, nommés autrement sur le site. Les clés
+// `standard` et `max` sont historiques (métadonnées des rendus, brouillons,
+// p_light en base) et ne changent pas ; ce qu'il y a derrière a changé le
+// 2026-12-30 :
+// - standard, affiché « B-Effect » : Muse Video 2.0 de Meta en mode édition
+//   (`meta/muse-video-2.0/edit` chez Higgsfield). 0,16 $ la seconde rendue,
+//   720p seulement, 4 à 30 s. Il modifie le clip en place d'après une
+//   consigne écrite : personnage, objets, tenue, ce que le créateur demande.
+//   Essais du 2026-12-30 (chanteur en voiture, interview) : remplacement
+//   complet, gestes, décor, cadre et coupes gardés, durée exacte. Avant :
+//   Genjutsu Light (0,0739 / 0,1471 / 0,2936 $ la seconde) ;
+// - max, affiché « B-Effect 2.0 » : Genjutsu Light (`genjutsu-light`),
+//   0,0739 / 0,1471 / 0,2936 $ la seconde en 480p / 720p / 1080p (prix
+//   publics du 2026-11-16), 15 s lues au plus par requête. Lui seul a le
+//   1080p, le Motion Transfer (lieu, onglet Transfert du connecteur) et la
+//   méthode du mannequin. Avant : Genjutsu complet (0,154 / 0,3446 /
+//   0,8346 $), qui ne sert plus qu'au Restyle.
+// Barème choisi par le propriétaire le 2027-01-01 (« grille A ») : prix bas
+// pour que 5 s restent une petite dépense (40 crédits), marge nette gardée
+// après Stripe et l'URSSAF, crédits vendus ~3,30 $ les 100. B-Effect : 8 la
+// seconde (0,16 $ de coût, ~13 % net ; à 7 la marge disparaît). B-Effect
+// 2.0 : 4 / 8 / 16 (~18 % net). Même prix en 720p : B-Effect 2.0 se
+// distingue par le 1080p, la haute fidélité et le lieu reconstruit. Le
+// catalogue garde sa propre règle (CREDITS_PER_USD). Ces coûts viennent des
+// pages publiques de l'API, pas d'une facture du compte.
+// Alignés avec public.start_swap_generation (migration swap_muse_light).
 export const GENJUTSU_MODELS = ["standard", "max"] as const;
 export type GenjutsuModel = (typeof GENJUTSU_MODELS)[number];
 export const SWAP_QUALITIES = ["480p", "720p", "1080p"] as const;
 export type SwapQuality = (typeof SWAP_QUALITIES)[number];
 export const GENJUTSU_RATES: Record<GenjutsuModel, Record<SwapQuality, number>> = {
-  standard: { "480p": 5, "720p": 9, "1080p": 18 },
-  max: { "480p": 10, "720p": 21, "1080p": 50 },
+  // Muse ne rend qu'en 720p : les deux autres valeurs ne servent qu'aux types
+  // et aux rendus Light d'avant, refaits aujourd'hui par Muse en 720p.
+  standard: { "480p": 8, "720p": 8, "1080p": 8 },
+  max: { "480p": 4, "720p": 8, "1080p": 16 },
 };
-// B-Effect par défaut depuis le 2026-11-16 : environ 3 fois moins cher la
-// vidéo pour le client ; Max reste l'option qualité.
+// B-Effect par défaut depuis le 2026-11-16.
 export const DEFAULT_GENJUTSU_MODEL: GenjutsuModel = "standard";
 export const DEFAULT_SWAP_QUALITY: SwapQuality = "720p";
 // Qualités proposées au studio ; le 480p ne sert plus qu'aux rendus existants.
 export const STUDIO_QUALITIES: SwapQuality[] = ["720p", "1080p"];
-// Genjutsu Light ne lit que les 15 premières secondes de la vidéo reçue.
+// Genjutsu Light (B-Effect 2.0) ne lit que les 15 premières secondes de la
+// vidéo reçue.
 export const GENJUTSU_LIGHT_MAX_SECONDS = 15;
+// Muse Video 2.0 (B-Effect) : `duration` entière de 4 à 30 s, qui est la
+// durée rendue (et facturée).
+export const MUSE_MIN_SECONDS = 4;
+export const MUSE_MAX_SECONDS = 30;
 
-// Restyle : troisième mode de Genjutsu (Max seulement), toute la vidéo est
-// refaite dans un style choisi. Prix publics de l'API lus le 2026-11-17 :
+// Fournisseur réel derrière un réglage : Muse pour B-Effect, Genjutsu pour
+// B-Effect 2.0 et le Restyle.
+export function swapBackend(settings: GenjutsuSettings = {}): "muse" | "genjutsu" {
+  return (settings.model ?? DEFAULT_GENJUTSU_MODEL) === "standard" && !settings.restyle ? "muse" : "genjutsu";
+}
+
+// Secondes lues d'un clip par chaque modèle : 30 pour Muse, 15 pour Genjutsu Light.
+export function swapModelMaxSeconds(model: GenjutsuModel) {
+  return model === "max" ? GENJUTSU_LIGHT_MAX_SECONDS : MUSE_MAX_SECONDS;
+}
+
+// Qualités qu'un modèle rend : Muse en 720p seulement.
+export function swapModelQualities(model: GenjutsuModel): SwapQuality[] {
+  return model === "max" ? STUDIO_QUALITIES : ["720p"];
+}
+
+// Durée demandée à Muse pour un passage : la seconde entamée (comme la
+// facturation de Higgsfield, à la marge d'encodage près), 4 s au moins. Le
+// passage envoyé est prolongé jusque-là (voir prepareMuseClip), le montage
+// ramène le rendu à la durée réelle.
+export function museSeconds(seconds: number) {
+  return Math.min(MUSE_MAX_SECONDS, Math.max(MUSE_MIN_SECONDS, Math.ceil(seconds - 0.01)));
+}
+
+// Restyle : troisième mode de Genjutsu (le Genjutsu complet, en une passe),
+// toute la vidéo est refaite dans un style choisi. Prix publics de l'API lus le 2026-11-17 :
 // 0,318 / 0,681 / 1,632 $ la seconde en 480p / 720p / 1080p, le double des
 // deux autres modes ; barème à ~20 % net comme eux. 5 images de personnage
 // au plus, facultatives. Aligné avec public.start_swap_generation, qui lit
@@ -127,11 +166,11 @@ export function swapRate(engine: SwapEngine, settings: GenjutsuSettings = {}) {
     : GENJUTSU_RATES[settings.model ?? DEFAULT_GENJUTSU_MODEL][quality];
 }
 
-// Crédits par seconde d'un remplacement : une passe Genjutsu par défaut ; en
-// haute fidélité (méthode du mannequin), deux passes, celle des mannequins
-// puis celle des personnages.
+// Crédits par seconde d'un remplacement : une passe par défaut ; en haute
+// fidélité (méthode du mannequin, B-Effect 2.0 seulement), deux passes, celle
+// des mannequins puis celle des personnages.
 export function swapMethodRate(settings: GenjutsuSettings = {}, fidelity = false) {
-  return swapRate("genjutsu", settings) * (fidelity ? 2 : 1);
+  return swapRate("genjutsu", settings) * (fidelity && swapBackend(settings) === "genjutsu" ? 2 : 1);
 }
 
 // Photos d'un personnage envoyées à Genjutsu (en pied, visage, profil…) :
@@ -192,6 +231,10 @@ export function genjutsuBilledSeconds(partSeconds: number[]) {
 export function klingBilledSeconds(partSeconds: number[]) {
   return partSeconds.reduce((sum, s) => sum + Math.max(s, KLING_MIN_PART_SECONDS), 0);
 }
+
+// Aperçu gratuit : un vrai remplacement de 4 secondes, le minimum de
+// Higgsfield, avec filigrane, une fois par compte (voir trial.ts).
+export const TRIAL_SECONDS = 4;
 
 // Taille alignée avec le bucket swap-inputs : une vidéo de téléphone de 30 s
 // (4K, 60 i/s) passe, Genjutsu la reçoit telle quelle.

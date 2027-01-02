@@ -1142,7 +1142,13 @@ html {
 
 /* Bandeau d'offre (offer-bar.tsx) : tant qu'il est affiché, sa hauteur
    décale le corps de page et les éléments fixés en haut. */
-:root:has([data-offer-bar]) {
+/* Aperçu gratuit en cours ou terminé (studio.tsx) : il porte sa propre offre,
+   ni bandeau ni pop-up à côté. */
+:root:has([data-quiet-offers]) :is([data-offer-bar], [data-offer-popup]) {
+  display: none;
+}
+
+:root:has([data-offer-bar]):not(:has([data-quiet-offers])) {
   --offer-bar: 2.5rem;
 }
 

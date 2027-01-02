@@ -20,7 +20,7 @@
 /* Les deux dépôts, côte à côte. */
 .slots {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 .slot {
@@ -557,13 +557,17 @@
     padding: 8px;
   }
   .slots {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .slot {
     min-height: 60px;
   }
   .slotButton {
     padding: 8px 12px;
+  }
+  .slotText b {
+    white-space: normal;
+    line-height: 1.25;
   }
   .body {
     flex-direction: column;

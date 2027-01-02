@@ -81,17 +81,22 @@ export function findCreditPack(id: unknown): CreditPack | undefined {
 
 export type SubscriptionPlan = {
   id: string;
-  tier: Exclude<Tier, "basic">;
+  tier: Tier;
   credits: number;
   month: number;
   year: number;
 };
 
-// Abonnements : Pro (1 000 crédits par mois) et Creator en trois tailles.
-// ~5 % sous les recharges des mêmes crédits au mois ; l'annuel livre les 12
-// mois de crédits d'un coup, ~11 % dessous. Les crédits d'une période (le
-// mois, ou l'année) expirent à sa fin ; ceux des packs jamais.
+// Abonnements : Basic (300 crédits par mois, ajouté le 2027-01-01 pour
+// que tout le monde puisse s'abonner : 37 s de B-Effect, même marge nette
+// par crédit que Pro), Pro (1 000) et Creator en trois tailles. ~5 % sous
+// les recharges des mêmes crédits au mois ; l'annuel livre les 12 mois de
+// crédits d'un coup, ~11 % dessous. Les crédits d'une période (le mois, ou
+// l'année) expirent à sa fin ; ceux des packs jamais. Du moins cher au plus
+// cher : plan-access.ts s'en sert pour trouver l'abonnement qui couvre un
+// rendu.
 export const SUBSCRIPTION_PLANS: readonly SubscriptionPlan[] = [
+  { id: "basic-300", tier: "basic", credits: 300, month: 999, year: 10990 },
   { id: "pro-1k", tier: "pro", credits: 1000, month: 3199, year: 34990 },
   { id: "creator-3k", tier: "creator", credits: 3000, month: 9399, year: 104990 },
   { id: "creator-6k", tier: "creator", credits: 6000, month: 18499, year: 207990 },

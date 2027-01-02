@@ -8,6 +8,7 @@ import { DirectorButton } from "./director-button";
 import { KindSwitch } from "./kind-switch";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
+import type { SubscriptionPlan } from "@/lib/credit-packs";
 import { draftFinalizer, promptMax, type CatalogModel, type MediaKind, type ModelFamily, type ModelField } from "@/lib/model-rules";
 import type { CreationView } from "./actions";
 import { SelectPill } from "./cinema-studio";
@@ -31,12 +32,15 @@ export function ImageStudio({
   userId,
   start,
   edit,
+  plan = null,
 }: {
   families: ModelFamily[];
   initial: CreationView[];
   userId: string;
   start?: string;
   edit?: boolean;
+  // Abonnement du compte (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
 }) {
   const { t } = useI18n();
   const c = t.create;
@@ -53,9 +57,9 @@ export function ImageStudio({
     return scoped[0]?.variants.find((v) => v.variant === "edit")?.id;
   }, [edit, scoped, start]);
 
-  const studio = useCreation({ families: scoped, initial, userId, start: startId, page: "image" });
+  const studio = useCreation({ families: scoped, initial, userId, start: startId, page: "image", plan });
   const kinds = useKinds(scoped, studio);
-  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, items } = studio;
+  const { family, model, params, setParam, media, cost, empty, pending, busyUpload, missing, error, planBlocked, items } = studio;
   const [menu, setMenu] = useState(false);
   const files = useRef<HTMLInputElement>(null);
   const modelPill = useRef<HTMLSpanElement>(null);
@@ -172,10 +176,10 @@ export function ImageStudio({
       </div>
 
       <div className={s.dock}>
-        {error && (
+        {(error || planBlocked) && (
           <p className={s.error}>
-            {error.text}{" "}
-            {error.topUp && (
+            {error?.text ?? planBlocked}{" "}
+            {error?.topUp && (
               <Link href="/dashboard/credits" className={s.errorLink}>
                 {t.shell.nav.credits}
               </Link>
@@ -287,6 +291,7 @@ export function ImageStudio({
                     placement="up"
                     onPick={pickFamily}
                     onClose={() => setMenu(false)}
+                    plan={plan}
                   />
                 )}
               </span>

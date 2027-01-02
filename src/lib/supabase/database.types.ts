@@ -942,6 +942,35 @@ export type Database = {
           },
         ]
       }
+      swap_trials: {
+        Row: {
+          created_at: string
+          generation_id: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          generation_id: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          generation_id?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "swap_trials_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tiktok_analyses: {
         Row: {
           created_at: string
@@ -1379,6 +1408,15 @@ export type Database = {
       start_swap_redo: {
         Args: { p_credits: number; p_generation_id: string; p_user_id: string }
         Returns: undefined
+      }
+      start_swap_trial: {
+        Args: {
+          p_daily_limit: number
+          p_duration_seconds: number
+          p_metadata?: Json
+          p_user_id: string
+        }
+        Returns: string
       }
       start_viral_question: {
         Args: { p_content: string; p_credits: number; p_user_id: string }

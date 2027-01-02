@@ -15,12 +15,14 @@ import {
   type BillingInterval,
   type SubscriptionPlan,
 } from "@/lib/credit-packs";
+import { planRenderCap, swapExclusions } from "@/lib/plan-access";
 import { subscribe } from "./actions";
 import s from "./credits.module.css";
 
 // Vidéo de fond de chaque abonnement (sans extension).
-const PLAN_PHOTO = { pro: "/photos/chess.jpg", creator: "/photos/shelves.jpg" } as const;
+const PLAN_PHOTO = { basic: "/photos/mirror.jpg", pro: "/photos/chess.jpg", creator: "/photos/shelves.jpg" } as const;
 
+const BASIC = SUBSCRIPTION_PLANS.filter((p) => p.tier === "basic");
 const PRO = SUBSCRIPTION_PLANS.filter((p) => p.tier === "pro");
 const CREATOR = SUBSCRIPTION_PLANS.filter((p) => p.tier === "creator");
 const MAX_YEARLY_OFF = Math.max(...SUBSCRIPTION_PLANS.map((p) => subscriptionOff(p, "year")));
@@ -28,7 +30,17 @@ const MAX_YEARLY_OFF = Math.max(...SUBSCRIPTION_PLANS.map((p) => subscriptionOff
 // Les deux abonnements, au style de la landing : une carte sur une vidéo
 // (nom, accroche en italique, prix barré face aux recharges, bouton blanc
 // avec la réduction réelle), puis les crédits et ce qui est compris.
-export function PricingPlans({ enabled, initialBilling }: { enabled: boolean; initialBilling: BillingInterval }) {
+export function PricingPlans({
+  enabled,
+  initialBilling,
+  catalogExcluded,
+}: {
+  enabled: boolean;
+  initialBilling: BillingInterval;
+  // Par abonnement : modèles vidéo du catalogue qu'il ne comprend pas (voir
+  // catalogExcludedCount), comptés côté serveur.
+  catalogExcluded: Record<string, number>;
+}) {
   const { t, locale } = useI18n();
   const P = t.creditsPage;
   const S = P.subscriptions;
@@ -60,13 +72,15 @@ export function PricingPlans({ enabled, initialBilling }: { enabled: boolean; in
         </div>
       </div>
 
-      <ul className="mt-8 grid gap-6 md:grid-cols-2">
-        <PlanCard plan={PRO[0]} billing={billing} enabled={enabled} popular locale={locale} />
+      <ul className="mt-8 grid gap-6 md:grid-cols-3">
+        <PlanCard plan={BASIC[0]} billing={billing} enabled={enabled} locale={locale} catalogExcluded={catalogExcluded[BASIC[0].id] ?? 0} />
+        <PlanCard plan={PRO[0]} billing={billing} enabled={enabled} popular locale={locale} catalogExcluded={catalogExcluded[PRO[0].id] ?? 0} />
         <PlanCard
           plan={CREATOR[creatorSize]}
           billing={billing}
           enabled={enabled}
           locale={locale}
+          catalogExcluded={catalogExcluded[CREATOR[creatorSize].id] ?? 0}
           sizes={
             <div role="radiogroup" aria-label={P.sizeLabel} className={s.sizes}>
               {CREATOR.map((plan, i) => (
@@ -89,6 +103,7 @@ function PlanCard({
   popular,
   sizes,
   locale,
+  catalogExcluded,
 }: {
   plan: SubscriptionPlan;
   billing: BillingInterval;
@@ -96,6 +111,7 @@ function PlanCard({
   popular?: boolean;
   sizes?: React.ReactNode;
   locale: keyof typeof INTL_LOCALES;
+  catalogExcluded: number;
 }) {
   const { t } = useI18n();
   const P = t.creditsPage;
@@ -108,6 +124,14 @@ function PlanCard({
   const saving = subscriptionYearlySaving(plan, billing);
   const credits = planCredits(plan, billing);
   const n = (x: number) => x.toLocaleString(intl);
+  // Ce que l'abonnement comprend, calculé avec la même règle que le studio et
+  // le catalogue (voir plan-access.ts) : jamais écrit à la main.
+  const A = P.access;
+  const excluded = [
+    ...swapExclusions(plan).map((k) => A.items[k]),
+    ...(catalogExcluded === 1 ? [A.items.catalogOne] : []),
+    ...(catalogExcluded > 1 ? [fmt(A.items.catalog, { n: n(catalogExcluded) })] : []),
+  ];
 
   return (
     <li className="flex flex-col">
@@ -167,7 +191,7 @@ function PlanCard({
         <div className="mt-5">
           <p className="text-sm text-muted">{P.included}</p>
           <ul className="mt-3 space-y-2.5 text-[0.9375rem]">
-            {P.features.map((line) => (
+            {[fmt(A.cap, { n: n(planRenderCap(plan)) }), ...P.features].map((line) => (
               <li key={line} className="flex items-center gap-3">
                 <span className="grid size-5 shrink-0 place-items-center rounded-full border border-line-strong">
                   <Check className="size-3" strokeWidth={3} />
@@ -176,6 +200,9 @@ function PlanCard({
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-sm text-muted">
+            {excluded.length ? fmt(A.excluded, { list: excluded.join(", ") }) : A.all}
+          </p>
         </div>
       </div>
     </li>

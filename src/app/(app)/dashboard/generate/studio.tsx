@@ -4,28 +4,36 @@ import { CalendarClock, Check, CirclePlay, Coins, Download, Film, History, Loade
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { fmt, INTL_LOCALES, plural } from "@/i18n/config";
-import { formatPrice, usageCharge } from "@/lib/credit-packs";
+import { formatPrice, usageCharge, type SubscriptionPlan } from "@/lib/credit-packs";
+import { planAllows, planCovering, planForVideo, planLabel, swapTypicalCredits } from "@/lib/plan-access";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/i18n/provider";
 import {
   DEFAULT_SWAP_QUALITY,
   GENJUTSU_MODELS,
-  SWAP_ENGINES,
+
   DEFAULT_GENJUTSU_MODEL,
-  GENJUTSU_LIGHT_MAX_SECONDS,
+
   GENJUTSU_MAX_IMAGES,
   RESTYLE_MAX_IMAGES,
   STUDIO_QUALITIES,
+  swapModelMaxSeconds,
+  swapModelQualities,
   SWAP_INPUTS_BUCKET,
   SWAP_MAX_CHARACTERS,
+  TRIAL_SECONDS,
   swapCredits,
   swapMethodRate,
   swapShotCredits,
   type AspectRatio,
   type GenjutsuModel,
+  type GenjutsuSettings,
   type SwapEngine,
   type SwapQuality,
 } from "@/lib/generation";
+import { finishOnboarding } from "@/app/welcome/actions";
+import { objectiveLine } from "@/app/welcome/objective";
+import { WELCOME_PLAN, type OnboardingAnswers } from "@/lib/onboarding";
 import type { SwapPreset } from "@/lib/presets";
 import type { SwapHistoryItem } from "../swap-history";
 import { getGeneration, type GenerationView } from "./actions";
@@ -38,11 +46,14 @@ import { BarMenu, BarOption, StyleMenu } from "./bar-menus";
 import { PanelTabs } from "./studio-controls";
 import type { StudioStyle } from "./style-picker";
 import sb from "./studio-bar.module.css";
-import { SwapInput, keptSeconds, readDuration, uploadSwapFile, type SwapFile } from "./swap-input";
+import { readDuration } from "./media-files";
+import { SwapInput, keptSeconds, uploadSwapFile, type SwapFile } from "./swap-input";
 import Link from "next/link";
 import { PromptText, RefStrip } from "../generation-details";
 import R from "./result.module.css";
 import L from "./studio-layout.module.css";
+import { TrialOffer } from "./trial-offer";
+import { TrialQuestions } from "./trial-questions";
 
 const POLL_INTERVAL_MS = 5_000;
 // Durée annoncée d'un rendu. Les séquences se rendent en même temps (quelques
@@ -60,7 +71,7 @@ function pollTimeoutMs(job: Job) {
 }
 
 // vessel : base neutre, deux rendus à la suite (délais doublés).
-export type Job = { aspectRatio: AspectRatio; durationSeconds: number; vessel?: boolean };
+export type Job = { aspectRatio: AspectRatio; durationSeconds: number; vessel?: boolean; trial?: boolean };
 
 // Plan prêt avec l'URL signée de son clip, pour l'aperçu (voir GeneratePage).
 export type StudioPreset = SwapPreset & { previewUrl: string };
@@ -79,6 +90,11 @@ type Active = { id: string; job: Job };
 export function Studio({
   userId,
   credits,
+  trial = "none",
+  wantsTrial = false,
+  answers: savedAnswers = null,
+  paymentsEnabled = false,
+  plan = null,
   payAsYouGo = false,
   engines,
   styles = [],
@@ -94,6 +110,17 @@ export function Studio({
   // est gardé dans le navigateur et il passe par la connexion (voir draft.ts).
   userId: string | null;
   credits: number;
+  // Aperçu gratuit (voir trial.ts) : disponible, complet aujourd'hui, ou non.
+  trial?: "available" | "full" | "none";
+  // Venu de l'accueil pour son aperçu : proposé même avec assez de crédits.
+  wantsTrial?: boolean;
+  // Réponses déjà données au questionnaire d'accueil ; null : posées pendant
+  // l'aperçu gratuit.
+  answers?: OnboardingAnswers | null;
+  paymentsEnabled?: boolean;
+  // Abonnement du compte : un réglage dont le rendu de 5 s dépasse le tiers
+  // des crédits du mois est fermé (voir plan-access.ts) ; null sans abonnement.
+  plan?: SubscriptionPlan | null;
   // Paiement à l'usage : un solde trop bas ne bloque pas le lancement, la
   // carte paie ce qui manque (voir payShortfall).
   payAsYouGo?: boolean;
@@ -124,19 +151,41 @@ export function Studio({
   // qui (voir planSwapCast).
   const [video, setVideo] = useState<SwapFile | null>(null);
   const [images, setImages] = useState<SwapFile[]>([]);
-  // Genjutsu (par défaut) ou Genjutsu Max, et qualité du rendu.
+  // B-Effect (Muse Video 2.0, par défaut) ou B-Effect 2.0 (Genjutsu Light),
+  // et qualité du rendu.
   const [chosenModel, setModel] = useState<GenjutsuModel>(DEFAULT_GENJUTSU_MODEL);
-  const [quality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
-  // Haute fidélité : méthode du mannequin, deux passes, au double du prix.
+  const [chosenQuality, setQuality] = useState<SwapQuality>(DEFAULT_SWAP_QUALITY);
+  // Haute fidélité : méthode du mannequin, deux passes, au double du prix
+  // (B-Effect 2.0 seulement ; plus de réglage dans la barre, repris des
+  // brouillons et des rendus réutilisés).
   const [chosenFidelity, setFidelity] = useState(false);
-  // Pas de mode à choisir : tout passe par le remplacement (Object Swap).
+  // Pas de mode à choisir : tout passe par le remplacement en place.
   // Style optionnel (Restyle) : quand un style est choisi, le rendu passe en
-  // mode restyle côté API (B-Effect 2.0, une passe).
+  // mode restyle côté API (Genjutsu, réglage « max », une passe).
   const [style, setStyle] = useState<StudioStyle | null>(null);
   const restyle = Boolean(style);
   const model: GenjutsuModel = restyle ? "max" : chosenModel;
-  const fidelity = chosenFidelity && !restyle;
+  // Qualités du modèle choisi : B-Effect ne rend qu'en 720p.
+  const qualities = swapModelQualities(model).filter((q) => STUDIO_QUALITIES.includes(q));
+  const quality: SwapQuality = qualities.includes(chosenQuality) ? chosenQuality : DEFAULT_SWAP_QUALITY;
+  // Réglages hors de l'abonnement du compte (voir plan-access.ts).
+  const planNames = t.creditsPage.subscriptions.plans;
+  const allowed = (s: GenjutsuSettings, f = false) => planAllows(plan, swapTypicalCredits(s, f));
+  const offLabel = plan ? fmt(t.studio.planExcluded, { plan: planLabel(plan, planNames) }) : "";
+  const fidelity = chosenFidelity && !restyle && model === "max" && allowed({ model, quality, restyle }, true);
   const settings = { model, quality, restyle };
+  const planOff = !allowed(settings, fidelity);
+  const planNote =
+    plan && planOff
+      ? (() => {
+          const typical = swapTypicalCredits(settings, fidelity);
+          const next = planCovering(typical);
+          const vars = { plan: planLabel(plan, planNames), cost: typical };
+          return next
+            ? fmt(t.generateErrors.planExcluded, { ...vars, next: planLabel(next, planNames) })
+            : fmt(t.generateErrors.planExcludedTop, vars);
+        })()
+      : null;
   // Le prompt unique : qui remplace qui et toute autre demande, reformulé
   // côté serveur (voir planSwapCast).
   const [prompt, setPrompt] = useState("");
@@ -170,11 +219,20 @@ export function Studio({
   const [launching, setLaunching] = useState(false);
   // Notification éphémère après un lancement réussi.
   const [launched, setLaunched] = useState(false);
+  // Questions de l'aperçu gratuit : les réponses, et si c'est réglé.
+  const [answers, setAnswers] = useState(savedAnswers);
+  const [asked, setAsked] = useState(savedAnswers !== null);
+  function answer(given: OnboardingAnswers | null) {
+    setAsked(true);
+    if (!given) return;
+    setAnswers(given);
+    void finishOnboarding(given);
+  }
   const started = phase.kind !== "idle";
-  // Genjutsu lit au plus 30 s (15 s pour B-Effect) du clip, ou du passage
-  // choisi dans la fenêtre de découpe. Même calcul que le serveur (voir
+  // Secondes lues du clip, ou du passage choisi dans la fenêtre de découpe :
+  // 30 s en B-Effect, 15 s en B-Effect 2.0. Même calcul que le serveur (voir
   // startSwap).
-  const maxSeconds = model === "standard" ? GENJUTSU_LIGHT_MAX_SECONDS : SWAP_ENGINES[engine].maxSeconds;
+  const maxSeconds = swapModelMaxSeconds(model);
   const durationKnown = Number.isFinite(video?.seconds);
   const clipSeconds = durationKnown ? keptSeconds(video!, maxSeconds) : NaN;
   const seconds = durationKnown
@@ -191,7 +249,11 @@ export function Studio({
   const short = !guest && ready && credits < gate && !payAsYouGo;
   // Paiement à l'usage : ce que la carte paiera, annoncé avant de lancer.
   const byCard = !guest && ready && credits < gate && payAsYouGo;
-  const canSend = available && !launching && !restoring && ready;
+  // Aperçu gratuit : proposé à qui n'a pas de quoi payer la vidéo. Un style ne
+  // tourne que sur B-Effect 2.0, l'aperçu non.
+  const canTry = trial === "available" && !restyle && !preset && (guest || wantsTrial || (!byCard && credits < gate));
+  // L'aperçu passe toujours en B-Effect 720p : l'abonnement ne le bloque pas.
+  const canSend = available && !launching && !restoring && ready && (canTry || !planOff);
 
   // Lancement, fin ou erreur : le rendu suivi revient à l'écran (sur mobile,
   // il est sous le formulaire).
@@ -241,6 +303,7 @@ export function Studio({
 
   // Projet courant gardé dans le navigateur, pour la connexion ou le détour
   // par la page Crédits.
+  const everHadVideo = useRef(false);
   async function keepDraft() {
     const draftFile = (f: SwapFile): DraftFile => ({
       file: f.file,
@@ -252,8 +315,8 @@ export function Studio({
     // Chaque fichier est gardé lui-même, ou par son chemin s'il vient de la
     // bibliothèque.
     const kept = (f: SwapFile) => Boolean(f.file || f.path);
-    if (!video || !kept(video) || !images.every(kept)) return;
-    await saveDraft({
+    if (!video || !kept(video) || !images.every(kept)) return false;
+    return saveDraft({
       video: draftFile(video),
       images: images.map(draftFile),
       decor: null,
@@ -277,7 +340,8 @@ export function Studio({
   const startPath = startImage?.path;
   const startUrl = startImage?.previewUrl;
   useEffect(() => {
-    if (!userId || resume) return;
+    // Un projet déjà à l'écran n'est pas remplacé par sa copie.
+    if (!userId || resume || everHadVideo.current) return;
     let cancelled = false;
     const start = startPath && startUrl ? { path: startPath, previewUrl: startUrl } : null;
     (async () => {
@@ -341,8 +405,11 @@ export function Studio({
     };
   }, [userId, resume, supabase, startPath, startUrl]);
 
+  // Clip retiré : le projet gardé s'efface. Pas à l'ouverture de la page, où le
+  // clip n'est pas encore revenu.
   useEffect(() => {
-    if (!video) clearDraft();
+    if (video) everHadVideo.current = true;
+    else if (everHadVideo.current) clearDraft();
   }, [video]);
 
 
@@ -418,12 +485,49 @@ export function Studio({
     router.push(`/dashboard/credits?need=${Math.max(1, missing)}#packs`);
   }
 
-  async function launch() {
+  // Aperçu gratuit : un vrai rendu de quelques secondes. Le projet est gardé,
+  // pour lancer ensuite la vidéo complète.
+  async function launchTrial() {
     if (!canSend || !video) return;
+    setLaunching(true);
+    try {
+      await keepDraft();
+      const res = await startSwap({
+        videoPath: video.path,
+        characters: [],
+        photos: images.map((f) => f.path),
+        instructions: prompt.trim() || undefined,
+        start: video.start ?? 0,
+        trial: true,
+      });
+      router.refresh();
+      if (res.error !== undefined) {
+        setPhase({ kind: "error", message: res.error });
+        return;
+      }
+      const job: Job = { aspectRatio: res.data.aspectRatio, durationSeconds: res.data.durationSeconds, trial: true };
+      setPhase({ kind: "generating", job, id: res.data.generationId });
+      setActive({ id: res.data.generationId, job });
+    } finally {
+      setLaunching(false);
+    }
+  }
+
+  // « Débloquer » sous un aperçu : la vidéo complète part si le solde suffit,
+  // sinon direction les crédits, avec ce qui manque.
+  async function unlock() {
+    if (video && imagesReady) return launch(true);
+    // Page rechargée entre-temps : le projet reviendra de lui-même.
+    router.push("/dashboard/credits#packs");
+  }
+
+  async function launch(full = false) {
+    if (!canSend || !video) return;
+    if (canTry && !guest && !full) return launchTrial();
     // Visiteur : le projet est gardé, la connexion d'abord.
     if (guest) {
       await keepDraft();
-      router.push(`/login?next=${encodeURIComponent("/dashboard/generate")}&from=studio`);
+      router.push(`/login?next=${encodeURIComponent(`/dashboard/generate${canTry ? "?trial=1" : ""}`)}&from=studio`);
       return;
     }
     if (short) {
@@ -561,7 +665,8 @@ export function Studio({
                     selected={model === m}
                     title={modelName(m)}
                     detail={modelTagline(m)}
-                    aside={rate(swapMethodRate({ model: m, quality, restyle }, fidelity))}
+                    aside={allowed({ model: m, quality, restyle }, fidelity) ? rate(swapMethodRate({ model: m, quality, restyle }, fidelity)) : offLabel}
+                    disabled={!allowed({ model: m, quality, restyle }, fidelity)}
                     onSelect={() => {
                       setModel(m);
                       close();
@@ -581,16 +686,19 @@ export function Studio({
                 label={t.studio.styleLabel}
                 title={t.studio.styleSelect}
                 noneLabel={t.studioBar.styleNone}
+                disabled={!restyle && !allowed({ model: "max", quality, restyle: true })}
               />
             )}
-            <BarMenu label={quality} title={t.studio.qualityLabel}>
+            {/* B-Effect ne rend qu'en 720p : le menu n'a alors rien à choisir. */}
+            <BarMenu label={quality} title={t.studio.qualityLabel} disabled={qualities.length < 2}>
               {(close) =>
-                STUDIO_QUALITIES.map((q) => (
+                qualities.map((q) => (
                   <BarOption
                     key={q}
                     selected={quality === q}
                     title={q}
-                    aside={rate(swapMethodRate({ model, quality: q, restyle }, fidelity))}
+                    aside={allowed({ model, quality: q, restyle }, fidelity) ? rate(swapMethodRate({ model, quality: q, restyle }, fidelity)) : offLabel}
+                    disabled={!allowed({ model, quality: q, restyle }, fidelity)}
                     onSelect={() => {
                       setQuality(q);
                       close();
@@ -607,27 +715,41 @@ export function Studio({
             type="submit"
             disabled={!canSend}
             title={
-              video ? fmt(t.studio.costFrom, { cost, credits: plural(cost, t.common.credit, t.common.credits) }) : undefined
+              video && !canTry ? fmt(t.studio.costFrom, { cost, credits: plural(cost, t.common.credit, t.common.credits) }) : undefined
             }
             className={`btn btn-accent ${sb.generate}`}
           >
             <span className={sb.generateLabel}>
               {launching && <Loader2 className="animate-spin" />}
-              {t.studio.launch}
+              {canTry ? t.trial.launch : t.studio.launch}
             </span>
             <span className={sb.price}>
-              <Coins aria-hidden />
-              {video ? costLabel : rate(swapMethodRate(settings, fidelity))}
+              {canTry ? (
+                fmt(t.trial.free, { s: TRIAL_SECONDS })
+              ) : (
+                <>
+                  <Coins aria-hidden />
+                  {video ? costLabel : rate(swapMethodRate(settings, fidelity))}
+                </>
+              )}
             </span>
           </button>
         }
       />
 
       {/* Ce qu'il faut savoir avant de lancer, sous la barre. */}
-      {(restoring || short || byCard || (durationKnown && seconds > 15)) && (
+      {(restoring || canTry || trial === "full" || short || byCard || planNote) && (
         <div className={sb.notes}>
           {restoring && <p>{t.studio.restoring}</p>}
-          {short && <p className={sb.danger}>{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>}
+          {canTry && <p>{fmt(t.trial.note, { s: TRIAL_SECONDS })}</p>}
+          {canTry && !guest && ready && !planOff && (
+            <button type="button" onClick={() => launch(true)} className="underline underline-offset-4">
+              {fmt(t.trial.skip, { cost: costLabel })}
+            </button>
+          )}
+          {planNote && !canTry && <p className={sb.danger}>{planNote}</p>}
+          {trial === "full" && (guest || credits < gate) && <p>{t.trial.full}</p>}
+          {short && !canTry && <p className={sb.danger}>{fmt(t.studio.notEnoughCredits, { n: gate - credits })}</p>}
           {byCard && (
             <p>
               {fmt(t.studio.payByCard, {
@@ -636,7 +758,7 @@ export function Studio({
               })}
             </p>
           )}
-          {durationKnown && seconds > 15 && <p className={sb.warning}>{t.studio.longClipWarning}</p>}
+
         </div>
       )}
     </form>
@@ -677,6 +799,20 @@ export function Studio({
             onReset={() => setPhase({ kind: "idle" })}
             onRedo={redo}
             onCancel={cancel}
+            onUnlock={unlock}
+            unlockCost={video ? costLabel : undefined}
+            answers={answers}
+            onAnswer={asked ? undefined : answer}
+            offer={
+              paymentsEnabled && !payAsYouGo && (!video || credits < gate) ? (
+                <TrialOffer
+                  plan={(video && planForVideo(gate, swapTypicalCredits(settings, fidelity))) || WELCOME_PLAN}
+                  cost={video ? costLabel : undefined}
+                  keepDraft={keepDraft}
+                  onAllOffers={() => (video ? goPay(gate - credits) : router.push("/dashboard/credits#packs"))}
+                />
+              ) : undefined
+            }
           />
         )}
         {/* Les onglets posés sur la page, sans cadre autour : chaque rendu
@@ -722,6 +858,11 @@ function Result({
   onReset,
   onRedo,
   onCancel,
+  onUnlock,
+  unlockCost,
+  answers,
+  onAnswer,
+  offer,
 }: {
   phase: Exclude<Phase, { kind: "idle" }>;
   credits: number;
@@ -738,8 +879,16 @@ function Result({
   // Refait une séquence d'un remplacement terminé.
   onRedo: (index: number) => void;
   onCancel: () => Promise<void>;
+  // Aperçu gratuit terminé : lancer la vidéo complète, et son prix.
+  onUnlock: () => void;
+  unlockCost?: string;
+  // Questions posées pendant l'aperçu (absent : déjà réglées), et réponses.
+  answers: OnboardingAnswers | null;
+  onAnswer?: (answers: OnboardingAnswers | null) => void;
+  // Offre à la place du lancement, faute de crédits.
+  offer?: React.ReactNode;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [cancelling, setCancelling] = useState(false);
 
   // Scène du rendu, au style de la landing : l'image à gauche, à droite le
@@ -763,14 +912,17 @@ function Result({
 
   const making = phase.kind === "generating";
   // Pas pendant le montage : trop tard, la vidéo arrive.
-  const cancellable = making && Boolean(phase.id) && phase.view?.stage !== "assembling";
+  // Ni un aperçu gratuit : l'essai est déjà engagé.
+  const trial = phase.job.trial === true;
+  const asking = making && trial ? onAnswer : undefined;
+  const cancellable = making && !trial && Boolean(phase.id) && phase.view?.stage !== "assembling";
   // Ambiance : la vidéo (ou le clip pendant la fabrication), très floue,
   // éclaire toute la carte.
   const ambient = phase.kind === "done" ? phase.view.mediaUrl : sourcePreview;
   const settings = phase.kind === "done" ? phase.view.settings : undefined;
 
   return (
-    <section className={`${R.card} animate-fade-up`}>
+    <section data-quiet-offers={trial ? "" : undefined} className={`${R.card} animate-fade-up`}>
       {ambient && (
         <video key={ambient} src={ambient} muted loop autoPlay playsInline aria-hidden className={R.ambient} />
       )}
@@ -798,16 +950,26 @@ function Result({
           />
         </div>
 
-        <aside className={R.side}>
+        <aside className={`${R.side} ${asking ? R.asking : ""}`}>
           <div>
-            <p className="eyebrow">{making ? t.studio.makingEyebrow : t.studio.doneEyebrow}</p>
+            <p className="eyebrow">{trial ? t.trial.badge : making ? t.studio.makingEyebrow : t.studio.doneEyebrow}</p>
             <h2 className={`${R.title} mt-3`}>
-              {making ? t.studio.makingTop : t.studio.doneTop} <em>{making ? t.studio.makingBottom : t.studio.doneBottom}</em>
+              {making ? t.studio.makingTop : trial ? t.trial.doneTop : t.studio.doneTop}{" "}
+              <em>{making ? t.studio.makingBottom : trial ? t.trial.doneBottom : t.studio.doneBottom}</em>
             </h2>
+            {trial && !making && (
+              <>
+                {answers && <p className="mt-3 font-semibold">{objectiveLine(t.welcome, locale, answers)}</p>}
+                <p className="mt-3 text-sm text-white/75">{t.trial.doneText}</p>
+              </>
+            )}
           </div>
 
           {making ? (
-            <Process phase={phase} />
+            <>
+              <Process phase={phase} compact={Boolean(asking)} />
+              {asking && <TrialQuestions onDone={asking} />}
+            </>
           ) : (
             <>
               <ul className={R.facts}>
@@ -825,11 +987,14 @@ function Result({
                 </p>
               )}
               {phase.view.notice && <p className={R.note}>{phase.view.notice}</p>}
-              <div className={R.block}>
-                <p className={R.label}>{t.studio.yourPrompt}</p>
-                <PromptText prompt={prompt} />
-              </div>
-              {references && (references.clip || references.refs.length > 0 || references.decor) && (
+              {/* Aperçu gratuit : la suite (lancer la vidéo) passe avant le rappel. */}
+              {!trial && (
+                <div className={R.block}>
+                  <p className={R.label}>{t.studio.yourPrompt}</p>
+                  <PromptText prompt={prompt} />
+                </div>
+              )}
+              {!trial && references && (references.clip || references.refs.length > 0 || references.decor) && (
                 <div className={R.block}>
                   <p className={R.label}>{t.studio.references}</p>
                   <RefStrip item={references} />
@@ -871,7 +1036,27 @@ function Result({
           )}
 
           <div className={R.actions}>
-            {phase.kind === "done" && (
+            {phase.kind === "done" && trial && (
+              <>
+                {offer ?? (
+                  <button type="button" onClick={onUnlock} className="btn btn-accent">
+                    <Sparkles />
+                    {t.trial.unlock}
+                    {unlockCost && (
+                      <span className="inline-flex items-center gap-1 tabular-nums opacity-85">
+                        <Coins aria-hidden />
+                        {unlockCost}
+                      </span>
+                    )}
+                  </button>
+                )}
+                <a href={phase.view.downloadUrl ?? phase.view.mediaUrl} className="btn btn-secondary">
+                  <Download />
+                  {t.trial.download}
+                </a>
+              </>
+            )}
+            {phase.kind === "done" && !trial && (
               <>
                 <a href={phase.view.downloadUrl ?? phase.view.mediaUrl} className="btn btn-primary">
                   <Download />
@@ -913,7 +1098,8 @@ function Result({
 // Fabrication en cours : un chrono, une barre (remplie quand l'avancée est
 // connue, sinon un trait qui court), le délai annoncé, et les quatre étapes
 // qui se cochent l'une après l'autre.
-function Process({ phase }: { phase: Extract<Phase, { kind: "generating" }> }) {
+// compact : sans les étapes, quand des questions suivent.
+function Process({ phase, compact }: { phase: Extract<Phase, { kind: "generating" }>; compact?: boolean }) {
   const { t } = useI18n();
   const view = phase.view;
   // Passé le délai annoncé depuis que le créateur regarde ce rendu, on le dit
@@ -963,7 +1149,7 @@ function Process({ phase }: { phase: Extract<Phase, { kind: "generating" }> }) {
         {progress === null ? <span className={R.run} /> : <span className={R.fill} style={{ width: `${Math.max(progress, 4)}%` }} />}
       </div>
       <p className={R.hint}>{hint}</p>
-      <ol className={R.steps}>
+      {!compact && <ol className={R.steps}>
         {steps.map((step, i) => {
           const st = state(i);
           return (
@@ -973,7 +1159,7 @@ function Process({ phase }: { phase: Extract<Phase, { kind: "generating" }> }) {
             </li>
           );
         })}
-      </ol>
+      </ol>}
     </div>
   );
 }

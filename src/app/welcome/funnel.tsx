@@ -23,8 +23,9 @@ import {
   PACE_VIDEOS,
   PACES,
   PLATFORMS,
-  recommendedPlan,
+  planVideos,
   targetsAbove,
+  WELCOME_PLAN,
   type Audience,
   type Goal,
   type Pace,
@@ -33,6 +34,8 @@ import {
 } from "@/lib/onboarding";
 import { InfluencerCreator, type CreatedInfluencer } from "@/app/(app)/dashboard/influencer/creator";
 import { finishOnboarding } from "./actions";
+import { objectiveLine } from "./objective";
+import { Option } from "./option";
 import { TitleLines } from "@/app/title-lines";
 import F from "./funnel.module.css";
 
@@ -72,7 +75,7 @@ export function Funnel({
   const [audience, setAudience] = useState<Audience>();
   const [target, setTarget] = useState<Target>();
   const [pace, setPace] = useState<Pace>();
-  const [billing, setBilling] = useState<BillingInterval>("year");
+  const [billing, setBilling] = useState<BillingInterval>("month");
   const [hasDraft, setHasDraft] = useState(false);
   const [influencer, setInfluencer] = useState<CreatedInfluencer>();
   // Influenceur créé : le studio l'ouvre comme personnage.
@@ -119,7 +122,6 @@ export function Funnel({
   }
 
   // Le plan qui se construit : ses propres réponses, une par une.
-  const plan = pace ? recommendedPlan(pace) : undefined;
   const where = new Intl.ListFormat(locale, { type: "conjunction" }).format(
     platforms.filter((p) => p !== "other").map((p) => W.platforms.options[p]),
   );
@@ -127,7 +129,7 @@ export function Funnel({
     goal && { label: W.building.goal, value: target ? W.target.options[target] : W.goal.options[goal].label },
     where && { label: W.building.where, value: where },
     pace && { label: W.building.pace, value: fmt(W.pace.perMonth, { n: PACE_VIDEOS[pace] }) },
-    plan && { label: W.building.offer, value: t.creditsPage.subscriptions.plans[plan.tier] },
+    { label: W.building.offer, value: t.creditsPage.subscriptions.plans[WELCOME_PLAN.tier] },
   ].filter((l): l is { label: string; value: string } => Boolean(l));
 
   function later() {
@@ -322,33 +324,6 @@ function Question({ title, hint, children }: { title: string; hint?: string; chi
   );
 }
 
-function Option({
-  label,
-  hint,
-  selected,
-  onClick,
-}: {
-  label: string;
-  hint?: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`${F.option} ${selected ? F.selected : ""}`}
-    >
-      <span className="min-w-0">
-        <span className={F.optionLabel}>{label}</span>
-        {hint && <span className={F.optionHint}>{hint}</span>}
-      </span>
-      <span className={F.tick}>{selected && <Check />}</span>
-    </button>
-  );
-}
-
 // Accroche : ce que l'outil fait, montré par les vraies démos qui défilent
 // dans un téléphone, et un seul bouton pour commencer.
 function IntroStep({ credits, onStart }: { credits: number; onStart: () => void }) {
@@ -449,14 +424,9 @@ function PlanStep({
   const W = t.welcome;
   const P = t.creditsPage;
   const S = P.subscriptions;
-  const plan = recommendedPlan(pace);
-  const named = platforms.filter((p) => p !== "other").map((p) => W.platforms.options[p]);
-  const where = named.length ? new Intl.ListFormat(locale, { type: "conjunction" }).format(named) : "";
-
-  const objective =
-    asksAudience(goal) && target
-      ? fmt(where ? W.plan.targetOn : W.plan.target, { target: W.target.options[target], platforms: where })
-      : W.plan.goals[goal];
+  const plan = WELCOME_PLAN;
+  const videos = planVideos(plan);
+  const objective = objectiveLine(W, locale, { goal, platforms, target });
   const pct = subscriptionOff(plan, billing);
   const monthly = price(subscriptionMonthly(plan, billing));
   const planName = S.plans[plan.tier];
@@ -479,6 +449,7 @@ function PlanStep({
     fmt(billing === "year" ? S.creditsPerYear : S.creditsPerMonth, {
       credits: planCredits(plan, billing).toLocaleString(INTL_LOCALES[locale]),
     }),
+    fmt(W.plan.covers, { n: videos }),
     W.plan.unlockSwap,
     W.plan.unlockEngines,
     W.plan.unlockSchedule,
@@ -509,7 +480,12 @@ function PlanStep({
           </p>
           {asksAudience(goal) && pace === "weekly" && <p className="mt-2 text-sm text-muted">{W.plan.tip}</p>}
 
-          {/* L'offre qui couvre ce rythme, et tout ce qu'elle débloque. */}
+          {/* Rythme au-dessus de l'offre : on le dit, sans pousser plus cher. */}
+          {PACE_VIDEOS[pace] > videos && (
+            <p className="mt-2 text-sm text-muted">{fmt(W.plan.startSmall, { plan: planName, n: videos })}</p>
+          )}
+
+          {/* La plus petite offre, au mois par défaut, et ce qu'elle débloque. */}
           <div className={`mt-8 ${F.offer}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">

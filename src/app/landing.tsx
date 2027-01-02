@@ -4,6 +4,7 @@ import { Box, Clapperboard, Image as ImageIcon, Scissors, UserRound, Wand2, type
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { LanguageSwitcher } from "@/app/language-switcher";
+import { TryCard } from "./landing-try";
 import s from "./landing.module.css";
 
 // Landing plein cadre : cinq écrans (accueil, exemples, comment ça marche,
@@ -70,6 +71,8 @@ type Props = {
   startHref: string;
   creditsHref: string;
   loggedIn: boolean;
+  // Il reste des aperçus gratuits aujourd'hui (voir trial.ts).
+  freeTrial: boolean;
 };
 
 // Fond de chaque écran : vidéo horizontale (h) et verticale (v), sans extension.
@@ -116,12 +119,15 @@ function play(el: HTMLElement | null, on: boolean) {
   });
 }
 
-export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, loggedIn }: Props) {
+export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, loggedIn, freeTrial }: Props) {
   const [cur, setCur] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [origin, setOrigin] = useState({ x: "92%", y: "92%" });
   const [ready, setReady] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setPaused] = useState(false);
+  // Visiteur en train de préparer sa vidéo : plus d'avance automatique.
+  const [engaged, setEngaged] = useState(false);
+  const paused = hovered || engaged;
   const [tall, setTall] = useState(false);
   const bgRefs = useRef<(HTMLDivElement | null)[]>([]);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
@@ -197,7 +203,7 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
     };
     let t0: { x: number; y: number } | null = null;
     const onTouchStart = (e: TouchEvent) => {
-      t0 = (e.target as HTMLElement)?.closest("a, button, [data-compare]")
+      t0 = (e.target as HTMLElement)?.closest("a, button, [data-compare], [data-studio]")
         ? null
         : { x: e.touches[0].clientX, y: e.touches[0].clientY };
     };
@@ -286,7 +292,7 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
         ref={(el) => {
           slideRefs.current[0] = el;
         }}
-        className={slideClass(0)}
+        className={cx(slideClass(0), s.s0)}
         inert={cur !== 0}
         aria-label={c.home}
       >
@@ -302,13 +308,15 @@ export function Landing({ copy: c, packs, studioHref, startHref, creditsHref, lo
             </h1>
             <p className={cx(s.lead, s.rise)}>{c.heroText}</p>
             <div className={cx(s.actions, s.rise)} style={{ "--d": "0.1s" } as CSSProperties}>
-              <Link href={studioHref} className={cx(s.pill, s.lg, s.hot, "sheen sheen-auto")} {...hold}>
-                {c.ctaFirst}
-                <Arrow />
-              </Link>
               <button type="button" className={s.ghost} onClick={(e) => go(1, e.currentTarget)} {...hold}>
                 {c.seeExamples}
               </button>
+            </div>
+          </div>
+          <div className={s.tryCol} {...hold}>
+            <Compare before={c.compareBefore} after={c.compareAfter} hold={hold} />
+            <div className={s.rise} style={{ "--d": "0.1s" } as CSSProperties}>
+              <TryCard loggedIn={loggedIn} free={freeTrial} onEngage={() => setEngaged(true)} />
             </div>
           </div>
         </div>

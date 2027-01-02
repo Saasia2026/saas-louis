@@ -9,6 +9,7 @@ import { createFalSwap, createFalSwapKeyframe, getFalPrediction } from "@/lib/fa
 import {
   FORMATS,
   GENERATIONS_BUCKET,
+  TRIAL_SECONDS,
   GENJUTSU_BLOCK_MAX_SECONDS,
   GENJUTSU_BLOCK_SECONDS,
   GENJUTSU_BLOCK_WHOLE_SECONDS,
@@ -20,6 +21,8 @@ import {
   genjutsuSettingsOf,
   type GenjutsuModel,
   type SwapQuality,
+  museSeconds,
+  swapBackend,
   swapShotCredits,
   SWAP_INPUTS_BUCKET,
   type AspectRatio,
@@ -49,6 +52,7 @@ import {
 } from "@/lib/predictions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { swapWebhookUrl } from "@/lib/swap-webhook";
+import { WATERMARK_PNG } from "@/lib/watermark";
 
 // Remplacement de personnage dans un vrai clip (Kling O3 Pro Edit, voir
 // createFalSwap). Kling ne respecte pas les coupes d'un clip monté : il
@@ -64,13 +68,17 @@ import { swapWebhookUrl } from "@/lib/swap-webhook";
 // 2. vidéo : Kling part de l'image clé et suit les gestes du plan ;
 // 3. contrôle : Claude vérifie le plan rendu, refait une fois s'il est raté.
 //
-// Moteur genjutsu (Higgsfield, voir createGenjutsuSwap) : il suit les coupes
-// tout seul. Le passage est découpé en séquences de quelques secondes (voir
-// groupIntoBlocks), rendues toutes en même temps à partir de la fiche
-// personnage (les photos déposées par le créateur), sans image clé. Un rendu
-// raté n'est pas facturé par Higgsfield et se retente ; un rendu réussi coûte
+// Moteur genjutsu (Higgsfield, voir createGenjutsuSwap) : B-Effect (Muse
+// Video 2.0) ou B-Effect 2.0 (Genjutsu Light), tous deux suivent les coupes
+// tout seuls. Le passage part entier, en une seule séquence, à partir des
+// photos déposées par le créateur, sans image clé (le découpage en séquences,
+// voir groupIntoBlocks, ne sert plus qu'aux rendus d'avant). Un rendu raté
+// n'est pas facturé par Higgsfield et se retente ; un rendu réussi coûte
 // trop cher pour être refait d'office : le contrôle le signale, et le
-// créateur peut refaire la séquence seule.
+// créateur peut refaire la séquence seule. Muse rend exactement la durée
+// demandée, à la seconde entière : le passage lui est envoyé prolongé jusque
+// là (voir prepareMuseClip) et le montage le ramène à sa durée réelle, sur
+// le son d'origine (Muse resynthétise une partie du sien).
 //
 // Moteur magichour (Magic Hour, voir createMagicHourSwap) : seul le visage
 // change. Le passage entier part en une seule requête, découpé par Magic Hour
@@ -105,6 +113,10 @@ function genjutsuFormatFilter(hd?: boolean) {
   const side = hd ? 1080 : 720;
   return `scale='if(lt(iw,ih),trunc(min(iw,${side})/2)*2,-2)':'if(lt(iw,ih),-2,trunc(min(ih,${side})/2)*2)',setsar=1,fps=30,format=yuv420p`;
 }
+// Vidéo HDR (iPhone en HLG, Dolby Vision) ramenée en couleurs ordinaires.
+// ffmpeg compilé sans zscale : le filtre échoue, l'appelant repasse sans lui.
+const HDR_TO_SDR_FILTER =
+  "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv";
 // Magic Hour rend à la cadence du clip : le montage ramène tout à 30 images/s.
 const OUTPUT_FPS: Record<SwapEngine, number> = { kling: 30, genjutsu: 24, magichour: 30 };
 
@@ -200,19 +212,27 @@ export type SwapPart = {
 export type SwapMetadata = {
   // Absent : remplacement lancé avant le choix du moteur (kling).
   engine?: SwapEngine;
+  // Aperçu gratuit (voir trial.ts) : livré avec un filigrane, et son rendu brut
+  // rangé hors du dossier de l'utilisateur.
+  trial?: boolean;
   // Genjutsu en 1080p (remplacements d'avant `quality`).
   hd?: boolean;
-  // Genjutsu (Light chez Higgsfield) ou Genjutsu Max, et qualité du rendu.
-  // Absents : Max, qualité tirée de `hd` (voir genjutsuSettingsOf).
+  // B-Effect (standard : Muse Video 2.0 depuis le 2026-12-30, Genjutsu Light
+  // avant) ou B-Effect 2.0 (max : Genjutsu Light depuis le 2026-12-30, le
+  // Genjutsu complet avant), et qualité du rendu. Absents : max, qualité
+  // tirée de `hd` (voir genjutsuSettingsOf).
   model?: GenjutsuModel;
   quality?: SwapQuality;
+  // Format du clip (voir probeVideo), demandé tel quel à Muse.
+  aspect_ratio?: AspectRatio;
   // Option « + visage exact » : passe Magic Hour sur chaque morceau rendu,
   // avec la photo du visage si elle est donnée, sinon celle du personnage.
   face?: boolean;
   face_image_path?: string;
   // Changement de décor (moteur genjutsu) : photo du lieu déposée par le
-  // créateur, et son URL chez Higgsfield. La scène est reconstruite dans ce
-  // décor via Motion Transfer (voir createGenjutsuSwap) ; absent, le décor
+  // créateur, et son URL chez Higgsfield. Muse (B-Effect) y met
+  // l'arrière-plan en place ; Genjutsu (B-Effect 2.0) reconstruit la scène
+  // dedans via Motion Transfer (voir createGenjutsuSwap) ; absent, le décor
   // du clip est gardé.
   decor_image_path?: string;
   decor_url?: string;
@@ -297,6 +317,54 @@ export async function probeVideo(url: string) {
   return { seconds, aspectRatio: nearestFormat(width / height), hdr };
 }
 
+
+// Passage d'un aperçu gratuit : exactement TRIAL_SECONDS secondes, en 720p. Le
+// nombre d'images est imposé et le son s'arrête un souffle avant : le fichier
+// ne déborde pas sur une seconde de plus, que Higgsfield facturerait.
+export async function trimTrial(url: string, start: number, hdr = false) {
+  if (!ffmpegPath) throw new Error("ffmpeg indisponible sur cette plateforme");
+  const ffmpeg = ffmpegPath;
+  const dir = await mkdtemp(path.join(tmpdir(), "owarde-trial-"));
+  const output = path.join(dir, "trial.mp4");
+  const encode = (filter: string) =>
+    execFileAsync(
+      ffmpeg,
+      [
+        "-hide_banner", "-loglevel", "error", "-y",
+        "-threads", "2",
+        "-ss", start.toFixed(3),
+        "-i", url,
+        "-map", "0:v:0",
+        "-map", "0:a:0?",
+        // La dernière image comble un clip un rien trop court.
+        "-vf", `${filter},tpad=stop_mode=clone:stop_duration=1`,
+        "-frames:v", String(TRIAL_SECONDS * 30),
+        "-af", `atrim=end=${TRIAL_SECONDS - 0.1}`,
+        "-c:v", "libx264",
+        "-threads", "2",
+        "-preset", "veryfast",
+        "-crf", "16",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-movflags", "+faststart",
+        output,
+      ],
+      { timeout: 120_000 },
+    ).catch((e) => {
+      // Jamais la commande (elle porte l'URL signée) : seulement la raison.
+      const stderr = (e as { stderr?: unknown }).stderr;
+      throw new Error(`ffmpeg (aperçu) : ${typeof stderr === "string" ? stderr.trim().slice(-300) : "échec"}`);
+    });
+  try {
+    const fit = genjutsuFormatFilter(false);
+    if (hdr) await encode(`${HDR_TO_SDR_FILTER},${fit}`).catch(() => encode(fit));
+    else await encode(fit);
+    return { data: await readFile(output), seconds: TRIAL_SECONDS };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 // Passage du clip choisi par le créateur (fenêtre de découpe du studio),
 // envoyé à la place du clip entier. Renvoie le fichier et sa durée réelle :
 // Higgsfield facture la durée reçue à la seconde entamée, le débit se fonde
@@ -331,8 +399,6 @@ export async function trimClip(url: string, start: number, seconds: number, hdr 
       throw new Error(`ffmpeg (découpe) : code ${String(err.code)}, signal ${String(err.signal)}${stderr ? ` · ${stderr}` : ""}`);
     });
   const fit = "scale='trunc(iw*min(1,1920/max(iw,ih))/2)*2':'trunc(ih*min(1,1920/max(iw,ih))/2)*2'";
-  const tonemap =
-    "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv";
   const encode = (filter: string) =>
     run([
       "-threads", "2",
@@ -362,9 +428,65 @@ export async function trimClip(url: string, start: number, seconds: number, hdr 
     }
     // Sans le filtre de couleurs (ffmpeg compilé sans zscale), l'HDR sort
     // délavé mais le passage part quand même.
-    if (hdr) await encode(`${fit},${tonemap}`).catch(() => encode(fit));
+    if (hdr) await encode(`${fit},${HDR_TO_SDR_FILTER}`).catch(() => encode(fit));
     else await encode(fit);
     return { data: await readFile(output), seconds: await measured() };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+// Passage envoyé à Muse Video 2.0 (B-Effect) : Muse rend exactement
+// `duration` secondes entières (4 à 30, voir museSeconds), le passage est donc
+// réencodé à cette longueur, sa dernière image et un silence prolongeant la
+// fin jusqu'à la seconde pleine ; le montage ramène le rendu à la durée réelle
+// (voir concatenateParts). Petit côté de 720 px au plus, ce que Muse rend.
+// Renvoie le fichier et la durée demandée.
+export async function prepareMuseClip(url: string, start: number, seconds: number, hdr = false) {
+  if (!ffmpegPath) throw new Error("ffmpeg indisponible sur cette plateforme");
+  const ffmpeg = ffmpegPath;
+  const whole = museSeconds(seconds);
+  const dir = await mkdtemp(path.join(tmpdir(), "twinpost-muse-"));
+  const output = path.join(dir, "muse.mp4");
+  const fit = "scale='if(lt(iw,ih),trunc(min(iw,720)/2)*2,-2)':'if(lt(iw,ih),-2,trunc(min(ih,720)/2)*2)'";
+  const encode = (filter: string) =>
+    execFileAsync(
+      ffmpeg,
+      [
+        "-hide_banner",
+        "-loglevel", "error",
+        "-y",
+        "-threads", "2",
+        "-ss", start.toFixed(3),
+        "-t", seconds.toFixed(3),
+        "-i", url,
+        "-map", "0:v:0",
+        "-map", "0:a:0?",
+        // tpad : la dernière image tient jusqu'à la seconde pleine ; apad : le
+        // son aussi ; -t coupe les deux à la durée demandée.
+        "-vf", `${filter},setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=${whole}`,
+        "-af", "apad",
+        "-t", String(whole),
+        "-c:v", "libx264",
+        "-threads", "2",
+        "-preset", "veryfast",
+        "-crf", "16",
+        "-c:a", "aac",
+        "-b:a", "192k",
+        "-movflags", "+faststart",
+        output,
+      ],
+      { timeout: 240_000 },
+    ).catch((e) => {
+      // Jamais la commande (elle porte l'URL signée) : seulement la raison.
+      const err = e as { code?: unknown; signal?: unknown; stderr?: unknown };
+      const stderr = typeof err.stderr === "string" ? err.stderr.trim().slice(-300) : "";
+      throw new Error(`ffmpeg (Muse) : code ${String(err.code)}, signal ${String(err.signal)}${stderr ? ` · ${stderr}` : ""}`);
+    });
+  try {
+    if (hdr) await encode(`${fit},${HDR_TO_SDR_FILTER}`).catch(() => encode(fit));
+    else await encode(fit);
+    return { data: await readFile(output), seconds: whole };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -712,19 +834,25 @@ export async function advanceSwap(generationId: string) {
   await persist({ busy_until: null });
 
   if (outcome === "failed") {
-    await removeParts(generation);
+    await removeParts(generation, metadata);
     await admin.rpc("fail_generation", { p_generation_id: generation.id });
     return;
   }
   if (outcome === "assemble") await assembleSwap(generation, metadata);
 }
 
+// Dossier des morceaux rendus. Ceux d'un aperçu gratuit n'ont pas encore leur
+// filigrane : ils restent hors du dossier de l'utilisateur, qu'il peut lire.
+function partsFolder(generation: { id: string; user_id: string }, metadata: SwapMetadata) {
+  return metadata.trial ? `trials/${generation.id}` : `${generation.user_id}/${generation.id}`;
+}
+
 // Remplacement abandonné et remboursé : ses morceaux rendus ne restent pas
 // téléchargeables.
-async function removeParts(generation: { id: string; user_id: string }) {
+async function removeParts(generation: { id: string; user_id: string }, metadata: SwapMetadata) {
   try {
     const bucket = createAdminClient().storage.from(GENERATIONS_BUCKET);
-    const folder = `${generation.user_id}/${generation.id}`;
+    const folder = partsFolder(generation, metadata);
     const { data: files } = await bucket.list(folder, { limit: 1000 });
     if (files?.length) await bucket.remove(files.map((f) => `${folder}/${f.name}`));
   } catch (e) {
@@ -885,6 +1013,8 @@ async function advanceParts(
               : mannequinPass
               ? await createGenjutsuSwap({
                   videoUrl: part.videoUrl!,
+                  durationSeconds: part.seconds,
+                  aspectRatio: metadata.aspect_ratio,
                   characters: mannequins!.map((m, k) => ({ imageUrls: [m.sheet_url], target: people[k]?.target })),
                   mannequins: mannequins!.map(({ figure, color }) => ({ figure, color })),
                   ...genjutsuSettingsOf(metadata),
@@ -892,6 +1022,8 @@ async function advanceParts(
                 })
               : await createGenjutsuSwap({
                   videoUrl: part.vesselUrl ?? part.videoUrl!,
+                  durationSeconds: part.seconds,
+                  aspectRatio: metadata.aspect_ratio,
                   characters: people.map((c, k) => ({
                     imageUrls: c.urls,
                     target: part.vesselUrl && mannequins?.[k] ? mannequinTarget(mannequins[k].color) : c.target,
@@ -1062,7 +1194,7 @@ async function advanceParts(
       // Un plan refait ne prend pas le fichier de l'ancien, gardé en secours.
       const name = `part-${String(i).padStart(2, "0")}-${part.attempts ?? 1}${part.redo ? `-${Date.now()}` : ""}`;
       copies.push(
-        copyOutputToStorage(url, `${generation.user_id}/${generation.id}/${name}`).then(
+        copyOutputToStorage(url, `${partsFolder(generation, metadata)}/${name}`).then(
           (clipPath) => {
             part.clipPath = clipPath;
             part.face = undefined;
@@ -1276,6 +1408,8 @@ export async function cancelSwap(generationId: string, userId: string) {
 
   const metadata = (generation.metadata ?? {}) as SwapMetadata;
   const parts = metadata.swap_parts ?? [];
+  // Aperçu gratuit : déjà payé à Higgsfield, l'annuler rendrait l'essai.
+  if (metadata.trial) return false;
 
   if (generation.storage_path) {
     const redone = parts.filter((p) => p.redo);
@@ -1319,7 +1453,7 @@ export async function cancelSwap(generationId: string, userId: string) {
       0,
     );
   if (!kept) {
-    await removeParts(generation);
+    await removeParts(generation, metadata);
     await admin.rpc("fail_generation", { p_generation_id: generation.id });
     return true;
   }
@@ -1331,7 +1465,7 @@ export async function cancelSwap(generationId: string, userId: string) {
     .eq("stage", "image")
     .select("id");
   if (!claimed?.length) return false;
-  await removeParts(generation);
+  await removeParts(generation, metadata);
   const refund = generation.credits_cost - kept;
   if (refund > 0) {
     await admin.rpc("refund_swap_redo", { p_generation_id: generation.id, p_credits: refund });
@@ -1416,7 +1550,9 @@ async function assembleSwap(generation: { id: string; user_id: string }, metadat
     }
     // Genjutsu ou Magic Hour, une seule séquence : le rendu, déjà payé, est
     // livré tel quel plutôt que perdu.
+    // Pas un aperçu gratuit : il sortirait sans filigrane.
     if (
+      !metadata.trial &&
       (metadata.engine === "genjutsu" || metadata.engine === "magichour") &&
       parts.length === 1 &&
       parts[0].clipPath
@@ -1428,7 +1564,7 @@ async function assembleSwap(generation: { id: string; user_id: string }, metadat
         .eq("status", "processing");
       return;
     }
-    await removeParts(generation);
+    await removeParts(generation, metadata);
     await admin.rpc("fail_generation", { p_generation_id: generation.id });
   };
 
@@ -1448,7 +1584,11 @@ async function assembleSwap(generation: { id: string; user_id: string }, metadat
       parts: metadata.swap_parts!,
       sourceUrl: source?.signedUrl,
       sourceStart: metadata.source_start ?? 0,
-      asIs: metadata.engine === "genjutsu",
+      // Muse (B-Effect) : jamais tel quel. Son rendu dure la seconde pleine
+      // et porte un son resynthétisé : le montage le recoupe à la durée du
+      // passage, sur le son d'origine.
+      asIs: !metadata.trial && metadata.engine === "genjutsu" && swapBackend(genjutsuSettingsOf(metadata)) === "genjutsu",
+      watermark: metadata.trial,
     });
     for (const part of metadata.swap_parts!) part.redo = undefined;
     await admin
@@ -1460,6 +1600,8 @@ async function assembleSwap(generation: { id: string; user_id: string }, metadat
       })
       .eq("id", generation.id)
       .eq("status", "processing");
+    // Aperçu livré : le rendu brut, sans filigrane, ne sert plus.
+    if (metadata.trial) await removeParts(generation, metadata);
   } catch (e) {
     console.error("advanceSwap: montage", errorMessage(e));
     if (attempts < ASSEMBLE_ATTEMPTS) {
@@ -1488,6 +1630,8 @@ async function concatenateParts(input: {
   sourceStart: number;
   // Genjutsu : une séquence seule est livrée sans être recompressée.
   asIs?: boolean;
+  // Aperçu gratuit : le nom du site par-dessus l'image.
+  watermark?: boolean;
 }) {
   if (!ffmpegPath) throw new Error("ffmpeg indisponible sur cette plateforme");
   const bucket = createAdminClient().storage.from(GENERATIONS_BUCKET);
@@ -1584,7 +1728,14 @@ async function concatenateParts(input: {
         })
         .join("") +
       files.map((_, i) => `[v${i}]`).join("") +
-      `concat=n=${files.length}:v=1:a=0[outv]`;
+      `concat=n=${files.length}:v=1:a=0${input.watermark ? "[joined];" : "[outv]"}` +
+      // Aux deux tiers de la hauteur, sous le visage, sur 60 % de la largeur.
+      (input.watermark
+        ? `[${files.length + (input.sourceUrl ? 1 : 0)}:v]scale=${Math.round(width * 0.6)}:-1[mark];` +
+          "[joined][mark]overlay=(W-w)/2:H*0.68-h/2[outv]"
+        : "");
+    const mark = path.join(dir, "mark.png");
+    if (input.watermark) await writeFile(mark, WATERMARK_PNG);
 
     await execFileAsync(
       ffmpegPath,
@@ -1593,6 +1744,7 @@ async function concatenateParts(input: {
         "-loglevel", "error",
         ...files.flatMap((f) => ["-i", f]),
         ...source,
+        ...(input.watermark ? ["-i", mark] : []),
         "-filter_complex", filter,
         "-map", "[outv]",
         // apad : la vidéo fixe la durée, même si le son du clip s'arrête avant.

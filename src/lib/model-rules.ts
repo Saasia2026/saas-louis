@@ -107,8 +107,10 @@ export function billsInputVideo(model: CatalogModel) {
   return model.prices.some((p) => p.i !== undefined);
 }
 
-// Crédits par dollar de coût : le même rapport que B-Effect (9 crédits la
-// seconde pour 0,1471 $ en 720p), soit ~20 % net après Stripe et URSSAF.
+// Crédits par dollar de coût : ~20 % net après Stripe et URSSAF (le rapport
+// de l'ancien B-Effect 2.0, 9 crédits la seconde pour 0,1471 $ en 720p). Les
+// deux modes du remplacement ont depuis leur propre barème, plus bas (voir
+// GENJUTSU_RATES) ; le catalogue garde celui-ci.
 export const CREDITS_PER_USD = 61;
 
 // Ce qui est facturé : des secondes de sortie (ou de clip lu, quand le
