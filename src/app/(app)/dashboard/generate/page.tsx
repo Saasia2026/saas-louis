@@ -7,6 +7,9 @@ import { magichourEnabled } from "@/lib/magichour";
 import { SWAP_PRESETS } from "@/lib/presets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { parseAnswers } from "@/lib/onboarding";
+import { stripeEnabled } from "@/lib/stripe";
+import { trialStatus } from "@/lib/trial";
 import { listSwapHistory } from "../swap-history";
 import { Studio, type Job } from "./studio";
 
@@ -29,7 +32,8 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
   // ?v= : remplacement en cours rouvert depuis l'historique ; ?reuse= : rendu à
   // reprendre dans le studio ; ?influencer= : personnage créé sur la page
   // Influenceur IA, posé comme image du personnage.
-  const { v, reuse, influencer } = await props.searchParams;
+  // ?trial= : arrivée de la landing ou du studio sans compte, pour l'aperçu.
+  const { v, reuse, influencer, trial: fromTrial } = await props.searchParams;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) {
@@ -49,20 +53,30 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
     .lt("created_at", stalePendingBefore());
   for (const g of stale ?? []) await admin.rpc("fail_generation", { p_generation_id: g.id });
 
-  const [{ data: profile }, history, styles] = await Promise.all([
+  const [{ data: profile }, history, styles, trial] = await Promise.all([
     supabase
       .from("profiles")
-      .select("credits_remaining, stripe_customer_id, pay_as_you_go, auto_recharge_failed, onboarded_at")
+      .select("credits_remaining, stripe_customer_id, pay_as_you_go, auto_recharge_failed, onboarded_at, onboarding")
       .eq("id", auth.claims.sub)
       .single(),
     listSwapHistory(),
     // Styles du mode Restyle, gardés dix minutes en mémoire.
     studioRestyleStyles(),
+    trialStatus(auth.claims.sub),
   ]);
 
   // Nouvel inscrit : le tunnel d'accueil d'abord (le projet préparé dans le
-  // studio reste gardé dans le navigateur).
-  if (profile && !profile.onboarded_at) redirect("/welcome?next=/dashboard/generate");
+  // studio reste gardé dans le navigateur). Venu voir son aperçu, il le voit
+  // tout de suite et répond pendant l'attente : le tunnel est réglé, il ne
+  // tombera pas dessus plus tard, par exemple en revenant de payer.
+  if (profile && !profile.onboarded_at) {
+    if (fromTrial === undefined) redirect("/welcome?next=/dashboard/generate");
+    const { error } = await admin
+      .from("profiles")
+      .update({ onboarded_at: new Date().toISOString() })
+      .eq("id", auth.claims.sub);
+    if (error) console.error("onboarded_at", error.message);
+  }
 
   // Influenceur choisi : son image, lue avec les droits de l'utilisateur.
   let startImage: { path: string; previewUrl: string } | undefined;
@@ -93,12 +107,13 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const aspectRatio = (running?.metadata as { aspect_ratio?: unknown } | null)?.aspect_ratio;
+  const runningMeta = running?.metadata as { aspect_ratio?: unknown; trial?: unknown } | null;
+  const aspectRatio = runningMeta?.aspect_ratio;
   const resume =
     running?.duration_seconds && isAspectRatio(aspectRatio)
       ? {
           id: running.id,
-          job: { aspectRatio, durationSeconds: running.duration_seconds } satisfies Job,
+          job: { aspectRatio, durationSeconds: running.duration_seconds, trial: runningMeta?.trial === true } satisfies Job,
         }
       : undefined;
 
@@ -124,6 +139,10 @@ export default async function GeneratePage(props: PageProps<"/dashboard/generate
       styles={styles}
       history={history}
       userId={auth.claims.sub}
+      trial={trial}
+      wantsTrial={fromTrial !== undefined}
+      answers={parseAnswers(profile?.onboarding)}
+      paymentsEnabled={stripeEnabled()}
       resume={resume}
       reuseId={typeof reuse === "string" ? reuse : undefined}
       startImage={startImage}

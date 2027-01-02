@@ -134,7 +134,7 @@ function Details({ item, onReuse }: { item: SwapHistoryItem; onReuse?: (item: Sw
     <div className={H.side}>
       <h3 className={H.title}>
         {mode}
-        <em>{engine}</em>
+        <em>{item.trial ? t.trial.badge : engine}</em>
       </h3>
 
       <div className={H.block}>

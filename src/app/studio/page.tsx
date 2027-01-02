@@ -9,6 +9,7 @@ import { StudioStage } from "@/app/studio-stage";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { higgsfieldEnabled, studioRestyleStyles } from "@/lib/higgsfield";
 import { createClient } from "@/lib/supabase/server";
+import { trialStatus } from "@/lib/trial";
 import { Studio } from "../(app)/dashboard/generate/studio";
 
 export const metadata: Metadata = {
@@ -25,7 +26,12 @@ export default async function GuestStudioPage(props: PageProps<"/studio">) {
     const { reel } = await props.searchParams;
     redirect(typeof reel === "string" ? `/dashboard/generate?reel=${encodeURIComponent(reel)}` : "/dashboard/generate");
   }
-  const [t, locale, styles] = await Promise.all([getDictionary(), getLocale(), studioRestyleStyles()]);
+  const [t, locale, styles, trial] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+    studioRestyleStyles(),
+    trialStatus(null),
+  ]);
 
   return (
     <div className="video-page flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-clip bg-bg">
@@ -48,6 +54,7 @@ export default async function GuestStudioPage(props: PageProps<"/studio">) {
           <StudioStage>
             <Studio
               userId={null}
+              trial={trial}
               credits={0}
               engines={higgsfieldEnabled() ? ["genjutsu"] : []}
               styles={styles}

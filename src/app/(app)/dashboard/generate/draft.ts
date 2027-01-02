@@ -54,11 +54,13 @@ async function run<T>(mode: IDBTransactionMode, act: (store: IDBObjectStore) => 
   }
 }
 
+// Faux si le projet n'a pas pu être gardé (navigation privée, stockage refusé).
 export async function saveDraft(draft: Omit<StudioDraft, "savedAt">) {
   try {
     await run("readwrite", (s) => s.put({ ...draft, savedAt: Date.now() }, KEY));
+    return true;
   } catch {
-    // Navigation privée ou stockage refusé : le projet ne sera pas repris.
+    return false;
   }
 }
 

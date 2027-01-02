@@ -193,6 +193,10 @@ export function klingBilledSeconds(partSeconds: number[]) {
   return partSeconds.reduce((sum, s) => sum + Math.max(s, KLING_MIN_PART_SECONDS), 0);
 }
 
+// Aperçu gratuit : un vrai remplacement de 4 secondes, le minimum de
+// Higgsfield, avec filigrane, une fois par compte (voir trial.ts).
+export const TRIAL_SECONDS = 4;
+
 // Taille alignée avec le bucket swap-inputs : une vidéo de téléphone de 30 s
 // (4K, 60 i/s) passe, Genjutsu la reçoit telle quelle.
 export const SWAP_MAX_BYTES = 500 * 1024 * 1024;

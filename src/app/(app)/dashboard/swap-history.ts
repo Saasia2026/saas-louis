@@ -20,6 +20,8 @@ export type SwapRef = { path: string; url: string };
 export type SwapHistoryItem = {
   id: string;
   running: boolean;
+  // Aperçu gratuit : quelques secondes, avec filigrane.
+  trial: boolean;
   mediaUrl?: string;
   downloadUrl?: string;
   seconds: number | null;
@@ -48,6 +50,7 @@ export type SwapHistoryItem = {
 };
 
 type HistoryMetadata = {
+  trial?: boolean;
   aspect_ratio?: unknown;
   hd?: boolean;
   model?: unknown;
@@ -128,6 +131,7 @@ export async function listSwapHistory(limit = 24): Promise<SwapHistoryItem[]> {
       return {
         id: g.id,
         running: g.status === "processing",
+        trial: g.meta.trial === true,
         mediaUrl: media?.data?.signedUrl,
         downloadUrl: download?.data?.signedUrl,
         seconds: g.duration_seconds,
@@ -156,6 +160,8 @@ export async function listSwapHistory(limit = 24): Promise<SwapHistoryItem[]> {
 
   function source(meta: HistoryMetadata): SwapHistoryItem["source"] {
     const original = ref(meta.source_original_path ?? meta.source_video_path);
+    // Aperçu repris : le clip entier, pas ses seules 4 secondes.
+    if (original && meta.trial) return { ...original, start: 0 };
     return original && { ...original, start: meta.source_trim?.start ?? 0, seconds: meta.source_trim?.seconds };
   }
 }

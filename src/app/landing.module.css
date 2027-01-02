@@ -1111,3 +1111,191 @@
     display: none;
   }
 }
+
+/* Écran 1 : le studio, posé à côté du titre, et un avant / après au-dessus. */
+.s0 .heroText {
+  grid-column: 1 / 8;
+}
+
+.s0 .title {
+  font-size: min(clamp(2.6rem, 5.6vw, 6rem), 12.5vh);
+}
+
+.tryCol {
+  grid-column: 8 / 13;
+  justify-self: end;
+  display: grid;
+  gap: 14px;
+  width: min(100%, 420px);
+}
+
+.s0 .compare {
+  grid-column: auto;
+  justify-self: end;
+  width: auto;
+  height: min(34vh, 300px);
+  max-height: none;
+}
+
+.try {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: rgb(14 14 20 / 0.55);
+}
+
+.trySlots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trySlot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(112px, 18vh, 168px);
+  overflow: hidden;
+  border: 1.5px dashed rgb(255 255 255 / 0.45);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.trySlot:hover,
+.tryDrop {
+  border-color: var(--white);
+  background: rgb(255 255 255 / 0.1);
+}
+
+.trySlot:focus-within {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+.trySlot input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.trySlot video,
+.trySlot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tryFilled {
+  border-style: solid;
+}
+
+.trySlotText {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px;
+}
+
+.trySlotText svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+}
+
+.trySlotText b {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.trySlotText small {
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+
+.tryFilled .trySlotText {
+  align-self: end;
+  width: 100%;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), transparent);
+  padding-top: 24px;
+}
+
+.tryGo {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 1rem;
+}
+
+.tryGo:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.tryNote,
+.tryError {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--soft);
+}
+
+.tryError {
+  color: #ffb4b4;
+}
+
+@media (max-width: 1080px) and (min-width: 761px) {
+  .s0 .heroText {
+    grid-column: 1 / 7;
+  }
+
+  .tryCol {
+    grid-column: 7 / 13;
+  }
+}
+
+@media (max-width: 760px) {
+  .s0 .heroText {
+    grid-column: 1;
+  }
+
+  .s0 .title {
+    font-size: min(clamp(2.1rem, 10vw, 3.2rem), 7.5vh);
+  }
+
+  .s0 .lead,
+  .s0 .actions {
+    display: none;
+  }
+
+  .tryCol {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .s0 .compare {
+    position: fixed;
+    top: calc(var(--offer-bar, 0px) + 72px + var(--top));
+    width: 31vw;
+    height: auto;
+  }
+
+  .trySlot {
+    height: clamp(96px, 16vh, 140px);
+  }
+}
+
+/* Écran bas : la carte d'abord, l'exemple reste sur l'écran suivant. */
+@media (max-height: 760px) {
+  .s0 .compare {
+    display: none;
+  }
+}

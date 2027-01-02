@@ -12,6 +12,7 @@ import {
   DEFAULT_GENJUTSU_MODEL,
   DEFAULT_SWAP_QUALITY,
   GENJUTSU_LIGHT_MAX_SECONDS,
+  TRIAL_SECONDS,
   RESTYLE_MAX_IMAGES,
   genjutsuSettingsOf,
   isGenjutsuModel,
@@ -40,6 +41,7 @@ import {
   isRateLimited,
 } from "@/lib/predictions";
 import { payShortfall } from "@/lib/stripe";
+import { trialsPerDay } from "@/lib/trial";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -48,6 +50,7 @@ import {
   cancelSwap as cancelSwapGeneration,
   probeVideo,
   trimClip,
+  trimTrial,
   type SwapMetadata,
   type SwapPart,
 } from "@/lib/swap";
@@ -139,6 +142,9 @@ export async function startSwap(input: {
   start?: number;
   // Durée du passage voulue, en secondes (au plus celle du moteur).
   seconds?: number;
+  // Aperçu gratuit : TRIAL_SECONDS secondes depuis `start`, B-Effect en 720p,
+  // filigrane, une fois par compte (voir trial.ts). Les réglages sont ignorés.
+  trial?: boolean;
 }): Promise<Result<{ generationId: string; aspectRatio: AspectRatio; durationSeconds: number }>> {
   const t = await getDictionary();
   const errors = t.generateErrors;
@@ -149,6 +155,15 @@ export async function startSwap(input: {
   if (!userId) return { error: t.common.sessionExpired };
   if (!higgsfieldEnabled()) return { error: errors.startFailed };
   const engine: SwapEngine = "genjutsu";
+  // L'essai ne se lance que depuis le studio, avec un clip et des photos déposés.
+  const trial = input.trial === true;
+  if (
+    trial &&
+    (viaConnector || input.presetId !== undefined || input.restyle || input.decorImagePath || input.transfer ||
+      !Array.isArray(input.photos) || !input.photos.length)
+  ) {
+    return { error: errors.swapFiles };
+  }
   // Restyle : le style doit être dans le catalogue du moment ; ce mode
   // n'existe qu'avec B-Effect 2.0, en une passe.
   const restyleId = typeof input.restyle?.presetId === "string" ? input.restyle.presetId : undefined;
@@ -157,15 +172,17 @@ export async function startSwap(input: {
     ? (await listRestyleStyles().catch(() => [])).find((s) => s.id === restyleId)
     : undefined;
   if (restyle && (!style || input.presetId !== undefined)) return { error: errors.restyleStyle };
-  const model = restyle ? "max" : isGenjutsuModel(input.model) ? input.model : DEFAULT_GENJUTSU_MODEL;
-  const quality = isSwapQuality(input.quality)
-    ? input.quality
-    : input.hd === true
-      ? "1080p"
-      : DEFAULT_SWAP_QUALITY;
+  const model = trial ? DEFAULT_GENJUTSU_MODEL : restyle ? "max" : isGenjutsuModel(input.model) ? input.model : DEFAULT_GENJUTSU_MODEL;
+  const quality = trial
+    ? DEFAULT_SWAP_QUALITY
+    : isSwapQuality(input.quality)
+      ? input.quality
+      : input.hd === true
+        ? "1080p"
+        : DEFAULT_SWAP_QUALITY;
   const hd = quality === "1080p";
   const settings = { model, quality, restyle };
-  let vessel = input.vessel === true && !restyle;
+  let vessel = input.vessel === true && !restyle && !trial;
 
   // Chemins sous le dossier de l'utilisateur uniquement.
   const own = (p: unknown) =>
@@ -261,12 +278,15 @@ export async function startSwap(input: {
   // du studio, seul le passage choisi part (voir trimClip).
   const maxSeconds = model === "standard" ? GENJUTSU_LIGHT_MAX_SECONDS : SWAP_ENGINES[engine].maxSeconds;
   const asked = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
-  const askedStart = preset ? 0 : Math.min(asked(input.start) ?? 0, Math.max(0, probe.seconds - 1));
+  // Aperçu : le début recule s'il ne reste pas TRIAL_SECONDS secondes après lui.
+  const askedStart = preset
+    ? 0
+    : Math.min(asked(input.start) ?? 0, Math.max(0, probe.seconds - (trial ? TRIAL_SECONDS : 1)));
   const start = askedStart < 0.05 ? 0 : askedStart;
   const remaining = probe.seconds - start;
-  const askedSeconds = preset ? undefined : asked(input.seconds);
+  const askedSeconds = preset ? undefined : trial ? TRIAL_SECONDS : asked(input.seconds);
   // Découpe : un début choisi, ou une fin avant celle du clip.
-  const trimmed = start > 0 || (askedSeconds !== undefined && askedSeconds < remaining - 0.15);
+  const trimmed = trial || start > 0 || (askedSeconds !== undefined && askedSeconds < remaining - 0.15);
   let clipSeconds = Math.min(
     trimmed ? (askedSeconds ?? remaining) : probe.seconds,
     remaining,
@@ -274,12 +294,15 @@ export async function startSwap(input: {
     // Plan prêt : sa durée annoncée, donc son prix.
     preset?.seconds ?? Infinity,
   );
-  if (clipSeconds < GENJUTSU_MIN_SECONDS - 0.5) {
+  if (clipSeconds < GENJUTSU_MIN_SECONDS - 0.5 - (trial ? 0.1 : 0)) {
     return { error: fmt(errors.swapTooShort, { min: Math.ceil(GENJUTSU_MIN_SECONDS - 0.5) }) };
   }
   // Le passage est découpé avant le débit : le prix suit sa durée réelle.
   const cut = trimmed
-    ? await trimClip(sourceUrl, start, clipSeconds, probe.hdr).catch((e) => {
+    ? await (trial
+        ? trimTrial(sourceUrl, start, probe.hdr)
+        : trimClip(sourceUrl, start, clipSeconds, probe.hdr)
+      ).catch((e) => {
         console.error("trimClip", errorMessage(e));
         return null;
       })
@@ -318,6 +341,7 @@ export async function startSwap(input: {
 
   const metadata = {
     engine,
+    ...(trial && { trial: true }),
     ...(hd && { hd: true }),
     model,
     quality,
@@ -360,7 +384,22 @@ export async function startSwap(input: {
       // Restyle : son barème est lu dans p_metadata (« restyle »), voir la
       // migration swap_restyle.
     });
-  let { data: generationId, error: rpcError } = await debit();
+  const book = () =>
+    admin.rpc("start_swap_trial", {
+      p_user_id: userId,
+      p_duration_seconds: durationSeconds,
+      p_daily_limit: trialsPerDay(),
+      p_metadata: metadata,
+    });
+  let { data: generationId, error: rpcError } = await (trial ? book() : debit());
+  if (trial && (rpcError || !generationId)) {
+    const reason = rpcError?.message ?? "";
+    if (reason.includes("trial_used")) return { error: t.trial.used };
+    if (reason.includes("trial_full")) return { error: t.trial.full };
+    if (reason.includes("trial_unconfirmed")) return { error: t.trial.unconfirmed };
+    console.error("start_swap_trial", errorMessage(rpcError));
+    return { error: t.trial.failed };
+  }
   // Solde trop bas et paiement à l'usage accepté : la carte paie ce qui manque,
   // puis on réessaie une fois.
   if (
@@ -453,6 +492,7 @@ export async function startSwap(input: {
   } catch (e) {
     console.error("startSwap", errorMessage(e));
     await admin.rpc("fail_generation", { p_generation_id: generationId });
+    if (trial) return { error: isContentRefused(e) ? t.trial.refused : t.trial.failed };
     return {
       error: isOutOfCredit(e)
         ? errors.outOfCredit
@@ -492,7 +532,7 @@ export async function redoSwapShot(input: {
   const metadata = (generation?.metadata ?? {}) as SwapMetadata & { aspect_ratio?: AspectRatio };
   const parts = metadata.swap_parts ?? [];
   const part = parts[input.index];
-  if (!generation || generation.status !== "completed" || !part?.clipPath || !part.videoUrl) {
+  if (!generation || metadata.trial || generation.status !== "completed" || !part?.clipPath || !part.videoUrl) {
     return { error: errors.swapRedoUnavailable };
   }
   const genjutsu = metadata.engine === "genjutsu";

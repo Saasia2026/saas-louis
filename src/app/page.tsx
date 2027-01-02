@@ -4,6 +4,7 @@ import { fmt, INTL_LOCALES } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { CREDIT_PACKS, SUBSCRIPTION_PLANS, bonusCredits, creditsPerEuro, formatPrice, subscriptionOff } from "@/lib/credit-packs";
 import { createClient } from "@/lib/supabase/server";
+import { trialStatus } from "@/lib/trial";
 
 // Meilleure réduction réelle d'un abonnement (annuel) sur le pack aux mêmes
 // crédits — le même calcul que la page Crédits.
@@ -35,6 +36,7 @@ export default async function Home() {
   const [t, locale, supabase] = await Promise.all([getDictionary(), getLocale(), createClient()]);
   const { data } = await supabase.auth.getClaims();
   const loggedIn = Boolean(data?.claims);
+  const trial = await trialStatus(data?.claims?.sub ?? null);
   // Le studio s'ouvre sans compte : la connexion vient au lancement.
   const studioHref = loggedIn ? "/dashboard/generate" : "/studio";
   const startHref = loggedIn ? "/dashboard/credits" : "/login";
@@ -62,6 +64,7 @@ export default async function Home() {
     <>
       <Landing
         loggedIn={loggedIn}
+        freeTrial={trial === "available"}
         studioHref={studioHref}
         startHref={startHref}
         creditsHref={loggedIn ? "/dashboard/credits" : "/login"}

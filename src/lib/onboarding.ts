@@ -46,16 +46,14 @@ export function clipCredits(max = false) {
   return CLIP_SECONDS * swapMethodRate({ model: max ? "max" : "standard", quality: "720p" });
 }
 
-// Crédits par mois au rythme choisi, en B-Effect 720p.
-export function monthlyCredits(pace: Pace) {
-  return PACE_VIDEOS[pace] * clipCredits();
-}
+// Offre montrée à la fin du tunnel, quel que soit le rythme : la plus petite.
+// Un nouvel inscrit n'a encore rien vu sortir du studio ; les grandes offres
+// restent sur la page Crédits.
+export const WELCOME_PLAN: SubscriptionPlan = SUBSCRIPTION_PLANS[0];
 
-// Plus petit abonnement qui couvre le rythme (à 10 % près), sinon le plus
-// grand.
-export function recommendedPlan(pace: Pace): SubscriptionPlan {
-  const need = monthlyCredits(pace);
-  return SUBSCRIPTION_PLANS.find((p) => need <= p.credits * 1.1) ?? SUBSCRIPTION_PLANS[SUBSCRIPTION_PLANS.length - 1];
+// Vidéos de 15 s en 720p que l'offre couvre chaque mois, arrondies en dessous.
+export function planVideos(plan: SubscriptionPlan, max = false) {
+  return Math.floor(plan.credits / clipCredits(max));
 }
 
 // Réponses venues du navigateur, gardées seulement si elles sont connues.

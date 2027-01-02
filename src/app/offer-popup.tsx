@@ -59,6 +59,8 @@ export function OfferPopup({
     const timer = window.setTimeout(() => {
       // La fenêtre d'une offre est déjà ouverte sur la page des crédits.
       if (new URLSearchParams(window.location.search).has("promo")) return;
+      // Un aperçu gratuit est à l'écran, avec sa propre offre : pas de pop-up.
+      if (document.querySelector("[data-quiet-offers]")) return;
       setOffer(offers[Math.min(turn, offers.length - 1)]);
       write(TURN, String(turn + 1));
     }, DELAY_MS);
@@ -105,7 +107,7 @@ export function OfferPopup({
   // 3 · Fenêtre au centre, sur la vidéo : la meilleure offre.
   if (offer.look === "spotlight") {
     return (
-      <div className={[s.backdrop, leaving && s.leaving].filter(Boolean).join(" ")} onClick={(e) => e.target === e.currentTarget && close()}>
+      <div data-offer-popup className={[s.backdrop, leaving && s.leaving].filter(Boolean).join(" ")} onClick={(e) => e.target === e.currentTarget && close()}>
         <aside role="dialog" aria-modal="true" aria-label={t.offers.label} className={s.spotlight}>
           {video}
           {offer.kicker && <span className={s.tag}>{offer.kicker}</span>}
@@ -131,7 +133,7 @@ export function OfferPopup({
   // 2 · Affiche plein cadre, avec le gros chiffre.
   if (offer.look === "poster") {
     return (
-      <aside role="dialog" aria-label={t.offers.label} className={[s.card, s.poster, ...place].filter(Boolean).join(" ")}>
+      <aside data-offer-popup role="dialog" aria-label={t.offers.label} className={[s.card, s.poster, ...place].filter(Boolean).join(" ")}>
         <div className={s.media}>{video}</div>
         <span className={s.tag}>{t.offers.label}</span>
         <div className={s.body}>
@@ -149,7 +151,7 @@ export function OfferPopup({
 
   // 1 · Petite carte vidéo.
   return (
-    <aside role="dialog" aria-label={t.offers.label} className={[s.card, ...place].filter(Boolean).join(" ")}>
+    <aside data-offer-popup role="dialog" aria-label={t.offers.label} className={[s.card, ...place].filter(Boolean).join(" ")}>
       <div className={s.media}>
         {video}
         <span className={s.tag}>{t.offers.label}</span>

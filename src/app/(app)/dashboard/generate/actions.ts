@@ -46,6 +46,8 @@ function partReason(check: string | undefined, t: Dictionary) {
 export type GenerationView = {
   status: GenerationStatus;
   stage: "image" | "assembling";
+  // Aperçu gratuit : quelques secondes, avec filigrane.
+  trial: boolean;
   // Moteur du remplacement : genjutsu rend le passage d'un bloc, sans étapes.
   engine: SwapEngine;
   // Modèle et qualité Genjutsu (prix d'une séquence refaite).
@@ -105,6 +107,7 @@ export async function getGeneration(generationId: string): Promise<Result<Genera
   const view: GenerationView = {
     status: generation.status as GenerationStatus,
     stage: generation.stage === "assembling" ? "assembling" : "image",
+    trial: metadata.trial === true,
     engine: metadata.engine ?? "kling",
     settings: genjutsuSettingsOf(metadata),
     face: Boolean(metadata.face),
@@ -118,7 +121,12 @@ export async function getGeneration(generationId: string): Promise<Result<Genera
       flagged: Boolean(p.check || p.face?.skipped),
       reason: partReason(p.check, t) ?? (p.face?.skipped ? t.studio.partNoFace : undefined),
     })),
-    error: translateStoredError(generation.error, t),
+    // Aperçu : rien n'a été débité, l'essai peut être relancé.
+    error: metadata.trial
+      ? generation.error === CONTENT_REFUSED_ERROR || generation.error === GENJUTSU_REFUSED_ERROR
+        ? t.trial.refused
+        : t.trial.failed
+      : translateStoredError(generation.error, t),
     notice:
       failedRedo < 0
         ? undefined
