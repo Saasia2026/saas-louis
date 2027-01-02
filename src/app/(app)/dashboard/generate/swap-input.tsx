@@ -161,6 +161,22 @@ export function SwapInput({
   // son envoi encore en cours.
   const [trim, setTrim] = useState<{ file: SwapFile; stored?: Promise<string | null> } | null>(null);
   const [placing, setPlacing] = useState(false);
+  // Plusieurs images : sans texte, elles passent pour le même personnage sous
+  // plusieurs angles. On demande donc ce que devient chacune ; « c'est le même »
+  // vaut pour ce nombre d'images.
+  const [sameFor, setSameFor] = useState(0);
+  const asking = images.length > 1 && !imagesOptional && sameFor !== images.length;
+  const promptArea = useRef<HTMLDivElement>(null);
+
+  // Début de phrase posé dans le prompt, le curseur au bout.
+  function startSentence() {
+    onPrompt(B.castStart);
+    requestAnimationFrame(() => {
+      const el = promptArea.current?.querySelector("textarea");
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    });
+  }
   const hasLibrary = Boolean(userId);
   const minSeconds = GENJUTSU_MIN_SECONDS;
   const trimmable = (seconds: number | undefined) =>
@@ -398,6 +414,11 @@ export function SwapInput({
                     {/* Aperçu local (blob:) : pas d'optimisation Next. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={f.previewUrl} alt={imageTag(i)} />
+                    {images.length > 1 && (
+                      <i className={b.pictureN} aria-hidden>
+                        {i + 1}
+                      </i>
+                    )}
                     <button
                       type="button"
                       className={b.pictureX}
@@ -436,7 +457,21 @@ export function SwapInput({
       {error && <p className={b.error}>{error}</p>}
 
       <div className={b.body}>
-        <div className={b.main}>
+        <div className={b.main} ref={promptArea}>
+          {asking && (
+            <div className={b.cast}>
+              <b>{B.castTitle}</b>
+              <small>{images.length > 2 ? B.castExample3 : B.castExample2}</small>
+              <span>
+                <button type="button" onClick={startSentence} disabled={Boolean(prompt.trim())}>
+                  {B.castWrite}
+                </button>
+                <button type="button" onClick={() => setSameFor(images.length)}>
+                  {B.castSame}
+                </button>
+              </span>
+            </div>
+          )}
           <PromptBox
             value={prompt}
             onChange={onPrompt}
